@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import factory
 
+from apps.authz.models import RoleAssignment
+from apps.authz.roles import Role
 from apps.core.models import Department, User
 
 
@@ -33,3 +35,12 @@ class DepartmentFactory(factory.django.DjangoModelFactory[Department]):
 
     code = factory.Sequence(lambda n: f"DEP{n}")
     name = factory.LazyAttribute(lambda d: f"Département {d.code}")
+
+
+class RoleAssignmentFactory(factory.django.DjangoModelFactory[RoleAssignment]):
+    class Meta:
+        model = RoleAssignment
+
+    user = factory.SubFactory(UserFactory)
+    role = Role.DIRECTOR
+    department = factory.SubFactory(DepartmentFactory)

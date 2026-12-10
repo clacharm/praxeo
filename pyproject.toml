@@ -12,6 +12,7 @@ dependencies = [
     "drf-spectacular>=0.28",
     "psycopg[binary]>=3.2",
     "python-dotenv>=1.0",
+    "rules>=3.5",
 ]
 
 [dependency-groups]

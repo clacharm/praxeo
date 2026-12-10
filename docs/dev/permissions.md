@@ -1,0 +1,92 @@
+# Permissions par périmètre
+
+Règle de base de Praxeo : **aucune donnée n'est lue sans filtre de
+périmètre.** Une vue de l'API qui sert un modèle hérite de `ScopedViewSet` ;
+un test de garde (`tests/authz/test_all_views_scoped.py`) échoue sinon.
+
+## Les rôles
+
+Un enseignant reçoit des **affectations de rôle** (`RoleAssignment`) dans un
+département, éventuellement limitées à un périmètre plus étroit et à une
+période de validité. Les étudiants n'ont pas de rôle : ils sont
+**propriétaires** de leurs objets (traces, PAÉ…).
+
+| Rôle | Périmètres permis |
+|---|---|
+| `admin`, `director` | tout le département |
+| `pae_referent`, `ppp_teacher` | département, semestre ou groupe |
+| `situation_lead`, `academic_tutor`, `animator` | une situation |
+| `competence_lead` | une compétence |
+| `jury_member` | un jury |
+
+La liste fait foi dans `apps/authz/roles.py` (`ROLE_SCOPES`). Une affectation
+expirée, pas encore commencée, ou portée par un compte désactivé ne donne
+aucun droit (`RoleAssignment.objects.active()`).
+
+L'administrateur technique n'a pas accès au contenu pédagogique sans rôle
+pédagogique.
+
+## Brancher un nouveau modèle
+
+1. **Fonction de périmètre** : ce que l'utilisateur peut *voir*. Sans elle,
+   le modèle ne peut pas être servi (`ScopeNotRegistered`).
+
+   ```python
+   # apps/traces/apps.py, dans ready()
+   from apps.authz.scoping import register_scope
+
+   def scope_traces(user, qs):
+       departments = RoleAssignment.objects.active().filter(user=user).values("department")
+       return qs.filter(Q(owner=user) | Q(situation__department__in=departments))
+
+   register_scope(Trace, scope_traces)
+   ```
+
+2. **Règles d'écriture** avec django-rules, dans `apps/<app>/rules.py`
+   (chargé automatiquement). Noms : `<app>.add_<modèle>`,
+   `<app>.change_<modèle>`, `<app>.delete_<modèle>`.
+
+   ```python
+   import rules
+   from apps.authz.rules import is_director_of, is_owner
+
+   rules.add_perm("traces.change_trace", is_owner)
+   rules.add_perm("traces.delete_trace", is_owner | is_director_of)
+   ```
+
+   Prédicats communs (`apps/authz/rules.py`) : `is_director_of`,
+   `has_role_in_department`, `is_owner`. Ils lisent l'attribut
+   `department` (ou `owner`) de l'objet.
+
+3. **Vue** : hériter de `ScopedModelViewSet` (ou de `ScopedViewSet` et des
+   mixins voulus, **`ScopedViewSet` en premier**) et définir
+   `base_queryset()`. Ne jamais redéfinir `get_queryset()` : la classe le
+   refuse.
+
+   ```python
+   class TraceViewSet(ScopedModelViewSet):
+       serializer_class = TraceSerializer
+
+       def base_queryset(self):
+           return Trace.objects.select_related("situation").order_by("-created_at")
+   ```
+
+4. **Tests** : reprendre la matrice de `tests/authz/test_scoping.py` (rôle ×
+   liste, lecture, création, modification, suppression) avec les rôles qui
+   comptent pour le modèle, et toujours un utilisateur d'un autre
+   département et un inconnu.
+
+## Comportements garantis
+
+- Un objet **hors périmètre** renvoie **404**, exactement comme un objet
+  inexistant : on ne révèle pas son existence.
+- Une **création refusée** renvoie 403 et n'enregistre rien (la règle est
+  vérifiée sur l'objet réel, dans une transaction annulée en cas de refus).
+- Un utilisateur **anonyme** reçoit 401 ; un utilisateur connecté sans droit
+  d'écriture reçoit 403.
+
+## Vues dispensées
+
+Seules quelques vues de `/api/v1/` ne servent aucun modèle filtrable. Elles
+sont listées avec leur justification dans `UNSCOPED_VIEWS_ALLOWED`
+(`apps/authz/api.py`) : la santé de l'API et `/me`.

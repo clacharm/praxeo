@@ -5,6 +5,8 @@
  * API de Praxeo : démarche PAÉ et approche par compétences.
  * OpenAPI spec version: 0.1.0
  */
+import type { DepartmentSummary } from './departmentSummary';
+import type { Role } from './role';
 
 /**
  * Utilisateur connecté. Le numéro étudiant (NIP) n'est jamais exposé.
@@ -17,5 +19,6 @@ export interface Me {
   readonly last_name: string;
   readonly email: string;
   readonly is_student: boolean;
-  readonly departments: readonly string[];
+  readonly roles: readonly Role[];
+  readonly departments: readonly DepartmentSummary[];
 }
