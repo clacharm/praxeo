@@ -5,7 +5,7 @@ import { useMe } from "../../hooks/useMe";
 
 /** Coquille de l'application : lien d'évitement, en-tête, contenu principal. */
 export function AppShell() {
-  const { hasRole } = useMe();
+  const { me, hasRole } = useMe();
   return (
     <div className="min-h-screen bg-white text-slate-900">
       <a
@@ -31,6 +31,13 @@ export function AppShell() {
                   Situations
                 </NavLink>
               </li>
+              {me?.is_student && (
+                <li>
+                  <NavLink to="/bibliotheque" className={({ isActive }) => (isActive ? "font-semibold underline" : "")}>
+                    Bibliothèque
+                  </NavLink>
+                </li>
+              )}
               {hasRole && (
                 <li>
                   <NavLink to="/etudiants" className={({ isActive }) => (isActive ? "font-semibold underline" : "")}>

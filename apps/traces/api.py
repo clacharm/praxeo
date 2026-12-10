@@ -2,16 +2,28 @@
 
 from __future__ import annotations
 
+import uuid
+from typing import Any, cast
+
 from django.conf import settings
+from django.db.models import Prefetch, Q, QuerySet
 from django.http import FileResponse, Http404, HttpResponse, HttpResponseBase
+from django.utils import timezone
 from django.utils.http import content_disposition_header
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
+from rest_framework.exceptions import ValidationError
+from rest_framework.parsers import JSONParser, MultiPartParser
 from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.serializers import BaseSerializer
 from rest_framework.views import APIView
 
+from apps.authz.api import ScopedModelViewSet
+from apps.core.models import User
 from apps.traces.access import can_read_file
-from apps.traces.models import StoredFile
+from apps.traces.models import StoredFile, Trace, TraceFile
+from apps.traces.serializers import TraceCreateSerializer, TraceSerializer, TraceUpdateSerializer
 from apps.traces.services.images import ImageRejected
 from apps.traces.services.storage import protected_storage
 from apps.traces.tasks import THUMBNAIL_SIZES, ensure_thumbnail
@@ -64,3 +76,73 @@ class ThumbnailView(APIView):
         mime = "image/png" if thumb.storage_key.endswith(".png") else "image/jpeg"
         ext = thumb.storage_key.rsplit(".", 1)[-1]
         return protected_response(thumb.storage_key, mime, f"vignette-{sha[:12]}-{size}.{ext}")
+
+
+@extend_schema_view(
+    list=extend_schema(
+        parameters=[
+            OpenApiParameter("situation", OpenApiTypes.UUID, description="Situation"),
+            OpenApiParameter("student", OpenApiTypes.UUID, description="Étudiant (uuid)"),
+            OpenApiParameter("kind", str, enum=Trace.Kind.values, description="Type"),
+            OpenApiParameter("context_status", str, enum=Trace.ContextStatus.values, description="Contextualisation"),
+            OpenApiParameter("q", str, description="Recherche dans le titre et le texte"),
+        ]
+    ),
+    create=extend_schema(
+        request={"multipart/form-data": TraceCreateSerializer},
+        responses={200: TraceSerializer, 201: TraceSerializer},
+    ),
+    partial_update=extend_schema(request=TraceUpdateSerializer, responses=TraceSerializer),
+)
+class TraceViewSet(ScopedModelViewSet):
+    """Traces : bibliothèque de l'étudiant, traces suivies par l'équipe."""
+
+    lookup_field = "uuid"
+    parser_classes = [JSONParser, MultiPartParser]
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_serializer_class(self) -> type[BaseSerializer[Any]]:
+        if self.action == "create":
+            return TraceCreateSerializer
+        if self.action == "partial_update":
+            return TraceUpdateSerializer
+        return TraceSerializer
+
+    def base_queryset(self) -> QuerySet[Any]:
+        qs = Trace.objects.select_related("situation", "owner").prefetch_related(
+            Prefetch("files", queryset=TraceFile.objects.select_related("stored_file"))
+        )
+        params = self.request.query_params
+        for name, field in (("situation", "situation"), ("student", "owner__uuid")):
+            if value := params.get(name):
+                try:
+                    qs = qs.filter(**{field: uuid.UUID(value)})
+                except ValueError:  # identifiant mal formé : aucun résultat
+                    return qs.none()
+        if (kind := params.get("kind")) in Trace.Kind.values:
+            qs = qs.filter(kind=kind)
+        if (status := params.get("context_status")) in Trace.ContextStatus.values:
+            qs = qs.filter(context_status=status)
+        if q := params.get("q", "").strip():
+            qs = qs.filter(Q(title__icontains=q) | Q(body__icontains=q))
+        return qs
+
+    def create(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        # Envoi répété (même client_uuid) : on renvoie la trace déjà créée, sans doublon.
+        client_uuid = cast(dict[str, Any], request.data).get("client_uuid")
+        if client_uuid:
+            try:
+                owner = cast(User, request.user)
+                existing = Trace.objects.filter(owner=owner, client_uuid=uuid.UUID(str(client_uuid))).first()
+            except ValueError:
+                existing = None
+            if existing is not None:
+                if existing.deleted_at is not None:
+                    raise ValidationError({"client_uuid": "Cette trace a déjà été envoyée, puis supprimée."})
+                return Response(TraceSerializer(existing, context=self.get_serializer_context()).data)
+        return super().create(request, *args, **kwargs)
+
+    def perform_destroy(self, instance: Trace) -> None:
+        # Suppression douce : la trace disparaît partout, ses fichiers restent pour le ménage.
+        instance.deleted_at = timezone.now()
+        instance.save(update_fields=["deleted_at", "updated_at"])

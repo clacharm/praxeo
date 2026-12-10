@@ -1,10 +1,9 @@
 from __future__ import annotations
 
-from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.core.models import User
+from apps.core.serializers import UploadField
 
 from .importer import YEAR_RE, ImportReport, RejectedLine
 from .models import Enrollment, Group, Semester
@@ -47,11 +46,6 @@ class EnrollmentSerializer(serializers.ModelSerializer[Enrollment]):
         model = Enrollment
         fields = ["uuid", "student", "semester", "track", "groups", "status"]
         read_only_fields = fields
-
-
-@extend_schema_field(OpenApiTypes.BINARY)
-class UploadField(serializers.FileField):
-    """Fichier envoyé en multipart : décrit comme binaire (et non comme une URL) dans le schéma."""
 
 
 class StudentImportRequestSerializer(serializers.Serializer[None]):

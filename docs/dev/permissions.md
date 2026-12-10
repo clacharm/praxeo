@@ -110,6 +110,21 @@ Le NIP n'est jamais servi par l'API.
 déplacer une SAÉ vers le semestre d'un département que l'on ne dirige pas
 est refusé (403) et annulé.
 
+## Traces (`apps/traces`)
+
+| Qui | Voit | Modifie |
+|---|---|---|
+| Étudiant | ses traces | ses traces (dépôt, modification, suppression douce) |
+| Directeur | les traces des situations de son département | — |
+| `situation_lead` | les traces de **sa** situation | — |
+| `pae_referent` | les traces des étudiants qu'il suit | — |
+
+Un étudiant ne dépose que dans ses situations personnelles ou dans une
+situation institutionnelle d'un semestre où son inscription est active
+(`can_deposit`). Une trace supprimée (suppression douce) n'est plus vue de
+personne. Les fichiers d'une trace sont lisibles par qui voit la trace
+(`trace_file_referent`, enregistré avec `register_file_referent`).
+
 ## Vues dispensées
 
 Seules quelques vues de `/api/v1/` ne servent aucun modèle filtrable. Elles
