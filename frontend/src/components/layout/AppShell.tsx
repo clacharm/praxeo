@@ -38,6 +38,13 @@ export function AppShell() {
                   </NavLink>
                 </li>
               )}
+              {me?.is_student && (
+                <li>
+                  <NavLink to="/pae" className={({ isActive }) => (isActive ? "font-semibold underline" : "")}>
+                    Mon PAÉ
+                  </NavLink>
+                </li>
+              )}
               {hasRole && (
                 <li>
                   <NavLink to="/etudiants" className={({ isActive }) => (isActive ? "font-semibold underline" : "")}>

@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Any, cast
 
 from django.db import transaction
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
 
@@ -54,6 +55,14 @@ class TraceOwnerSerializer(serializers.ModelSerializer[User]):
         read_only_fields = fields
 
 
+class TraceUseSerializer(serializers.Serializer[Any]):
+    """Un usage de la trace comme preuve."""
+
+    proof = serializers.UUIDField()
+    portfolio = serializers.UUIDField()
+    competence = serializers.CharField()
+
+
 class TraceSerializer(serializers.ModelSerializer[Trace]):
     """Trace telle qu'on la lit."""
 
@@ -63,6 +72,7 @@ class TraceSerializer(serializers.ModelSerializer[Trace]):
     # « context » est déjà un attribut des serializers DRF : le champ s'appelle contextualization.
     contextualization = TraceContextSerializer(source="context", read_only=True)
     can_edit = serializers.SerializerMethodField()
+    uses = serializers.SerializerMethodField()
 
     class Meta:
         model = Trace
@@ -81,12 +91,24 @@ class TraceSerializer(serializers.ModelSerializer[Trace]):
             "created_at",
             "updated_at",
             "can_edit",
+            "uses",
         ]
         read_only_fields = fields
 
     def get_can_edit(self, obj: Trace) -> bool:
         request = self.context.get("request")
         return bool(request and request.user.has_perm("traces.change_trace", obj))
+
+    @extend_schema_field(TraceUseSerializer(many=True))
+    def get_uses(self, obj: Trace) -> list[dict[str, Any]]:
+        """Où la trace sert de preuve : montré à son propriétaire seulement."""
+        request = self.context.get("request")
+        if not (request and obj.owner_id == request.user.pk):
+            return []
+        return [
+            {"proof": p.uuid, "portfolio": p.portfolio_id, "competence": p.portfolio.competence.short_name}
+            for p in obj.proofs.all()
+        ]
 
 
 class _SituationChoice(serializers.PrimaryKeyRelatedField[Situation]):

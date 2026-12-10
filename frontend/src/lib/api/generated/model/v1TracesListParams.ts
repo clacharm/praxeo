@@ -21,4 +21,6 @@ export type V1TracesListParams = {
   situation?: string;
   /** Étudiant (uuid) */
   student?: string;
+  /** Déjà utilisée comme preuve, ou non */
+  used?: boolean;
 };

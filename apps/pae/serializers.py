@@ -1,0 +1,236 @@
+from __future__ import annotations
+
+from typing import Any, cast
+
+from django.db.models import Max
+from drf_spectacular.utils import extend_schema_field
+from rest_framework import serializers
+
+from apps.authz.scoping import scope_queryset
+from apps.referentials.models import Competence, EssentialComponent, LearningOutcome
+from apps.traces.models import Trace
+from apps.traces.serializers import TraceOwnerSerializer, TraceSerializer
+
+from .models import PROVE_QUESTIONS, Portfolio, Proof
+from .services import open_outcomes, student_level
+
+
+class ProofAnalysisSerializer(serializers.Serializer[dict[str, str]]):
+    """Analyse « prouver » : pourquoi c'est de qualité, comment je m'y suis pris, ce qui montre que c'est moi."""
+
+    why = serializers.CharField(max_length=5000, allow_blank=True, required=False, default="")
+    how = serializers.CharField(max_length=5000, allow_blank=True, required=False, default="")
+    mine = serializers.CharField(max_length=5000, allow_blank=True, required=False, default="")
+
+
+class CompetenceRefSerializer(serializers.ModelSerializer[Competence]):
+    class Meta:
+        model = Competence
+        fields = ["uuid", "number", "short_name", "name"]
+        read_only_fields = fields
+
+
+class OutcomeRefSerializer(serializers.ModelSerializer[LearningOutcome]):
+    level = serializers.IntegerField(source="level.number", read_only=True)
+
+    class Meta:
+        model = LearningOutcome
+        fields = ["uuid", "code", "text", "level"]
+        read_only_fields = fields
+
+
+class ComponentRefSerializer(serializers.ModelSerializer[EssentialComponent]):
+    class Meta:
+        model = EssentialComponent
+        fields = ["id", "code", "text"]
+        read_only_fields = fields
+
+
+class PortfolioSerializer(serializers.ModelSerializer[Portfolio]):
+    """PAÉ dans une liste : compétence, niveau ouvert et compteurs."""
+
+    student = TraceOwnerSerializer(read_only=True)
+    competence = CompetenceRefSerializer(read_only=True)
+    level = serializers.SerializerMethodField()
+    proof_count = serializers.SerializerMethodField()
+    complete_count = serializers.SerializerMethodField()
+    outcome_count = serializers.SerializerMethodField()
+    proven_outcome_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Portfolio
+        fields = [
+            "uuid",
+            "student",
+            "competence",
+            "level",
+            "proof_count",
+            "complete_count",
+            "outcome_count",
+            "proven_outcome_count",
+        ]
+        read_only_fields = fields
+
+    def _proofs(self, obj: Portfolio) -> list[Proof]:
+        return [p for p in obj.proofs.all() if p.trace.deleted_at is None]
+
+    def get_level(self, obj: Portfolio) -> int:
+        # Niveau ouvert de l'étudiant, calculé une fois par réponse (liste comprise).
+        levels: dict[int, int] = self.root.__dict__.setdefault("_pae_levels", {})
+        if obj.student_id not in levels:
+            levels[obj.student_id] = student_level(obj.student)
+        return levels[obj.student_id]
+
+    def get_proof_count(self, obj: Portfolio) -> int:
+        return len(self._proofs(obj))
+
+    def get_complete_count(self, obj: Portfolio) -> int:
+        return sum(p.status == Proof.Status.COMPLETE for p in self._proofs(obj))
+
+    def _open_outcome_ids(self, obj: Portfolio) -> set[Any]:
+        cache: dict[Any, set[Any]] = self.root.__dict__.setdefault("_pae_outcomes", {})
+        if obj.pk not in cache:
+            cache[obj.pk] = set(open_outcomes(obj, self.get_level(obj)).values_list("pk", flat=True))
+        return cache[obj.pk]
+
+    def get_outcome_count(self, obj: Portfolio) -> int:
+        return len(self._open_outcome_ids(obj))
+
+    def get_proven_outcome_count(self, obj: Portfolio) -> int:
+        proven = {o.pk for p in self._proofs(obj) for o in p.outcomes.all()}
+        return len(proven & self._open_outcome_ids(obj))
+
+
+class PortfolioOutcomeSerializer(OutcomeRefSerializer):
+    proof_count = serializers.IntegerField(read_only=True)
+
+    class Meta(OutcomeRefSerializer.Meta):
+        fields = [*OutcomeRefSerializer.Meta.fields, "proof_count"]
+        read_only_fields = fields
+
+
+class PortfolioDetailSerializer(PortfolioSerializer):
+    """PAÉ : AC ouverts (avec le nombre de preuves) et CE de la compétence."""
+
+    outcomes = serializers.SerializerMethodField()
+    components = ComponentRefSerializer(source="competence.components", many=True, read_only=True)
+    can_edit = serializers.SerializerMethodField()
+
+    class Meta(PortfolioSerializer.Meta):
+        fields = [*PortfolioSerializer.Meta.fields, "outcomes", "components", "can_edit"]
+        read_only_fields = fields
+
+    @extend_schema_field(PortfolioOutcomeSerializer(many=True))
+    def get_outcomes(self, obj: Portfolio) -> list[dict[str, Any]]:
+        counts: dict[Any, int] = {}
+        for proof in self._proofs(obj):
+            for outcome in proof.outcomes.all():
+                counts[outcome.pk] = counts.get(outcome.pk, 0) + 1
+        outcomes = list(open_outcomes(obj, self.get_level(obj)))
+        for outcome in outcomes:
+            outcome.proof_count = counts.get(outcome.pk, 0)  # type: ignore[attr-defined]
+        return list(PortfolioOutcomeSerializer(outcomes, many=True).data)
+
+    def get_can_edit(self, obj: Portfolio) -> bool:
+        request = self.context.get("request")
+        return bool(request and obj.student_id == request.user.pk)
+
+
+class ProofSerializer(serializers.ModelSerializer[Proof]):
+    """Preuve telle qu'on la lit, avec sa trace."""
+
+    portfolio = serializers.UUIDField(source="portfolio_id", read_only=True)
+    competence = CompetenceRefSerializer(source="portfolio.competence", read_only=True)
+    trace = TraceSerializer(read_only=True)
+    outcomes = OutcomeRefSerializer(many=True, read_only=True)
+    components = ComponentRefSerializer(many=True, read_only=True)
+    analysis = ProofAnalysisSerializer(read_only=True)
+    status = serializers.ChoiceField(choices=Proof.Status.choices, read_only=True)
+    can_edit = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Proof
+        fields = [
+            "uuid",
+            "portfolio",
+            "competence",
+            "trace",
+            "outcomes",
+            "components",
+            "analysis",
+            "status",
+            "order",
+            "created_at",
+            "updated_at",
+            "can_edit",
+        ]
+        read_only_fields = fields
+
+    def get_can_edit(self, obj: Proof) -> bool:
+        request = self.context.get("request")
+        return bool(request and request.user.has_perm("pae.change_proof", obj))
+
+
+class _ProofWriteMixin(serializers.ModelSerializer[Proof]):
+    analysis = ProofAnalysisSerializer(required=False)
+    outcomes = serializers.SlugRelatedField[LearningOutcome](
+        slug_field="uuid", many=True, required=False, queryset=LearningOutcome.objects.select_related("level")
+    )
+    components = serializers.PrimaryKeyRelatedField[EssentialComponent](
+        many=True, required=False, queryset=EssentialComponent.objects.all()
+    )
+
+    def _portfolio(self, attrs: dict[str, Any]) -> Portfolio:
+        return cast(Portfolio, attrs.get("portfolio") or cast(Proof, self.instance).portfolio)
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        portfolio = self._portfolio(attrs)
+        if "outcomes" in attrs:
+            allowed = set(open_outcomes(portfolio, student_level(portfolio.student)).values_list("pk", flat=True))
+            if any(o.pk not in allowed for o in attrs["outcomes"]):
+                raise serializers.ValidationError({"outcomes": "Choisissez des AC ouverts de la compétence de ce PAÉ."})
+        if "components" in attrs and any(c.competence_id != portfolio.competence_id for c in attrs["components"]):
+            raise serializers.ValidationError({"components": "Choisissez des CE de la compétence de ce PAÉ."})
+        if "analysis" in attrs:
+            attrs["analysis"] = {q: attrs["analysis"].get(q, "").strip() for q in PROVE_QUESTIONS}
+        return attrs
+
+    def to_representation(self, instance: Proof) -> dict[str, Any]:
+        return ProofSerializer(instance, context=self.context).data
+
+
+class _OwnPortfolio(serializers.PrimaryKeyRelatedField[Portfolio]):
+    def get_queryset(self) -> Any:
+        user = self.context["request"].user
+        return Portfolio.objects.filter(student=user)
+
+
+class _OwnTrace(serializers.PrimaryKeyRelatedField[Trace]):
+    def get_queryset(self) -> Any:
+        user = self.context["request"].user
+        return scope_queryset(user, Trace.objects.filter(owner=user))
+
+
+class ProofCreateSerializer(_ProofWriteMixin):
+    """Ajout d'une preuve : une de ses traces, dans un de ses PAÉ."""
+
+    portfolio = _OwnPortfolio()
+    trace = _OwnTrace()
+
+    class Meta:
+        model = Proof
+        fields = ["portfolio", "trace", "outcomes", "components", "analysis"]
+
+    def create(self, validated_data: dict[str, Any]) -> Proof:
+        portfolio = validated_data["portfolio"]
+        last = portfolio.proofs.aggregate(m=Max("order"))["m"]
+        validated_data["order"] = 0 if last is None else last + 1
+        return super().create(validated_data)
+
+
+class ProofUpdateSerializer(_ProofWriteMixin):
+    """Modification : AC, CE, analyse et ordre. La trace et le PAÉ ne changent pas."""
+
+    class Meta:
+        model = Proof
+        fields = ["outcomes", "components", "analysis", "order"]

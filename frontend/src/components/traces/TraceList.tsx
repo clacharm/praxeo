@@ -30,9 +30,16 @@ export function TraceList({ traces, empty, show }: Props) {
                   formatDate(t.captured_at),
                 ].join(" · ")}
               </p>
-              {t.context_status === "to_contextualize" && (
-                <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-900">à contextualiser</span>
-              )}
+              <p className="flex flex-wrap gap-1">
+                {t.context_status === "to_contextualize" && (
+                  <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-900">à contextualiser</span>
+                )}
+                {t.uses.length > 0 && (
+                  <span className="rounded bg-green-100 px-1.5 py-0.5 text-xs text-green-900">
+                    preuve : {[...new Set(t.uses.map((u) => u.competence))].join(", ")}
+                  </span>
+                )}
+              </p>
             </div>
           </li>
         );

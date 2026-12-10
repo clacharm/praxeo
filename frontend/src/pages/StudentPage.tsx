@@ -1,9 +1,10 @@
 import { Link, useParams } from "react-router";
 
+import { PortfolioCards } from "../components/pae/PortfolioCards";
 import { SituationList } from "../components/situations/SituationList";
 import { TraceList } from "../components/traces/TraceList";
 import { usePageTitle } from "../hooks/usePageTitle";
-import { useV1EnrollmentsList, useV1SituationsList, useV1TracesList } from "../lib/api/generated/endpoints/v1/v1";
+import { useV1EnrollmentsList, useV1PortfoliosList, useV1SituationsList, useV1TracesList } from "../lib/api/generated/endpoints/v1/v1";
 
 /** Fiche d'un étudiant, côté équipe : inscriptions, situations personnelles, traces. */
 export default function StudentPage() {
@@ -11,6 +12,7 @@ export default function StudentPage() {
   const enrollments = useV1EnrollmentsList({ student: uuid });
   const situations = useV1SituationsList({ student: uuid, origin: "personal" });
   const traces = useV1TracesList({ student: uuid });
+  const portfolios = useV1PortfoliosList({ student: uuid });
   const student = enrollments.data?.results[0]?.student;
   usePageTitle(student ? `${student.first_name} ${student.last_name}` : "Étudiant");
 
@@ -47,6 +49,14 @@ export default function StudentPage() {
           </li>
         ))}
       </ul>
+
+      <section aria-labelledby="titre-pae-etudiant" className="space-y-2">
+        <h2 id="titre-pae-etudiant" className="text-lg font-semibold">
+          PAÉ
+        </h2>
+        {portfolios.isError && <p>Impossible de charger les PAÉ.</p>}
+        {portfolios.data && <PortfolioCards portfolios={portfolios.data.results} empty="Aucun PAÉ visible." />}
+      </section>
 
       <section aria-labelledby="titre-traces-etudiant" className="space-y-2">
         <h2 id="titre-traces-etudiant" className="text-lg font-semibold">

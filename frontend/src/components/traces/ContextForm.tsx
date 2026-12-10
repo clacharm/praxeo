@@ -7,7 +7,7 @@ import { apiErrorMessages } from "../../lib/situations";
 import { CONTEXT_QUESTIONS } from "../../lib/traces";
 
 /** Contextualisation d'une trace : qui, quand, quoi, où. Lecture seule sans droit de modifier. */
-export function ContextForm({ trace }: { trace: Trace }) {
+export function ContextForm({ trace, onSaved }: { trace: Trace; onSaved?: () => void }) {
   const id = useId();
   const queryClient = useQueryClient();
   const [values, setValues] = useState<TraceContext>({ ...trace.contextualization });
@@ -19,6 +19,7 @@ export function ContextForm({ trace }: { trace: Trace }) {
       queryClient.setQueryData(getV1TracesRetrieveQueryKey(trace.uuid), updated);
       setValues({ ...updated.contextualization }); // valeurs nettoyées par le serveur
       setSaved(true);
+      onSaved?.();
     },
   });
 

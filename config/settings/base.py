@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     "apps.organization",
     "apps.situations",
     "apps.traces",
+    "apps.pae",
     "django_tasks_db",
 ]
 

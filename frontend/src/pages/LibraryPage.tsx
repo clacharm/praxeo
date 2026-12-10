@@ -13,11 +13,13 @@ export default function LibraryPage() {
   const { me } = useMe();
   const [situation, setSituation] = useState("");
   const [todo, setTodo] = useState(false);
+  const [used, setUsed] = useState<"" | "true" | "false">("");
   const [q, setQ] = useState("");
   const params: V1TracesListParams = {
     ...(me ? { student: me.uuid } : {}),
     ...(situation ? { situation } : {}),
     ...(todo ? { context_status: "to_contextualize" } : {}),
+    ...(used ? { used: used === "true" } : {}),
     ...(q.trim() ? { q: q.trim() } : {}),
   };
   const traces = useV1TracesList(params, { query: { enabled: me !== undefined } });
@@ -44,6 +46,19 @@ export default function LibraryPage() {
         <div className="flex flex-col">
           <label htmlFor={`${id}-q`}>Rechercher</label>
           <input id={`${id}-q`} type="search" className="rounded border border-slate-300 px-2 py-1" value={q} onChange={(e) => setQ(e.target.value)} />
+        </div>
+        <div className="flex flex-col">
+          <label htmlFor={`${id}-used`}>Utilisation</label>
+          <select
+            id={`${id}-used`}
+            className="rounded border border-slate-300 px-2 py-1"
+            value={used}
+            onChange={(e) => setUsed(e.target.value as "" | "true" | "false")}
+          >
+            <option value="">Toutes</option>
+            <option value="true">Déjà utilisées comme preuve</option>
+            <option value="false">Pas encore utilisées</option>
+          </select>
         </div>
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={todo} onChange={(e) => setTodo(e.target.checked)} />
