@@ -21,11 +21,19 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  Enrollment,
   Health,
+  ImportReport,
   Me,
+  PaginatedEnrollmentList,
   PaginatedProgrammeSummaryList,
+  PaginatedSemesterList,
   Programme,
-  V1ProgrammesListParams
+  Semester,
+  StudentImportRequest,
+  V1EnrollmentsListParams,
+  V1ProgrammesListParams,
+  V1SemestersListParams
 } from '../../model';
 
 import { apiClient } from '../../../../http';
@@ -50,6 +58,304 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+/**
+ * Import CSV des étudiants d'un département, réservé à son directeur des études.
+ */
+export const v1DepartmentsStudentImportsCreate = (
+    code: string,
+    studentImportRequest: StudentImportRequest,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+formData.append(`file`, studentImportRequest.file);
+formData.append(`academic_year`, studentImportRequest.academic_year);
+if(studentImportRequest.programme_version !== undefined) {
+ formData.append(`programme_version`, studentImportRequest.programme_version);
+ }
+if(studentImportRequest.dry_run !== undefined) {
+ formData.append(`dry_run`, studentImportRequest.dry_run.toString())
+ }
+if(studentImportRequest.archive_missing !== undefined) {
+ formData.append(`archive_missing`, studentImportRequest.archive_missing.toString())
+ }
+
+      return apiClient<ImportReport>(
+      {url: `/api/v1/departments/${code}/student-imports`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1DepartmentsStudentImportsCreateQueryKey = (code: string,
+    studentImportRequest?: StudentImportRequest,) => {
+    return [
+    'POST', `/api/v1/departments/${code}/student-imports`, studentImportRequest
+    ] as const;
+    }
+
+
+export const getV1DepartmentsStudentImportsCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1DepartmentsStudentImportsCreate>>, TError = ErrorType<unknown>>(code: string,
+    studentImportRequest: StudentImportRequest, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsStudentImportsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1DepartmentsStudentImportsCreateQueryKey(code,studentImportRequest);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1DepartmentsStudentImportsCreate>>> = ({ signal }) => v1DepartmentsStudentImportsCreate(code,studentImportRequest, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: code !== null && code !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsStudentImportsCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1DepartmentsStudentImportsCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1DepartmentsStudentImportsCreate>>>
+export type V1DepartmentsStudentImportsCreateQueryError = ErrorType<unknown>
+
+
+/** Import CSV des étudiants d'un département, réservé à son directeur des études. */
+export function useV1DepartmentsStudentImportsCreate<TData = Awaited<ReturnType<typeof v1DepartmentsStudentImportsCreate>>, TError = ErrorType<unknown>>(
+ code: string,
+    studentImportRequest: StudentImportRequest, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsStudentImportsCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1DepartmentsStudentImportsCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1DepartmentsStudentImportsCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Import CSV des étudiants d'un département, réservé à son directeur des études. */
+export function useV1DepartmentsStudentImportsCreate<TData = Awaited<ReturnType<typeof v1DepartmentsStudentImportsCreate>>, TError = ErrorType<unknown>>(
+ code: string,
+    studentImportRequest: StudentImportRequest, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsStudentImportsCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1DepartmentsStudentImportsCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1DepartmentsStudentImportsCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Import CSV des étudiants d'un département, réservé à son directeur des études. */
+export function useV1DepartmentsStudentImportsCreate<TData = Awaited<ReturnType<typeof v1DepartmentsStudentImportsCreate>>, TError = ErrorType<unknown>>(
+ code: string,
+    studentImportRequest: StudentImportRequest, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsStudentImportsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Import CSV des étudiants d'un département, réservé à son directeur des études. */
+export function useV1DepartmentsStudentImportsCreate<TData = Awaited<ReturnType<typeof v1DepartmentsStudentImportsCreate>>, TError = ErrorType<unknown>>(
+ code: string,
+    studentImportRequest: StudentImportRequest, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsStudentImportsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1DepartmentsStudentImportsCreateQueryOptions(code,studentImportRequest,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Inscriptions visibles (lecture seule). Le NIP n'est jamais exposé.
+ */
+export const v1EnrollmentsList = (
+    params?: V1EnrollmentsListParams,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<PaginatedEnrollmentList>(
+      {url: `/api/v1/enrollments/`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1EnrollmentsListQueryKey = (params?: V1EnrollmentsListParams,) => {
+    return [
+    `/api/v1/enrollments/`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getV1EnrollmentsListQueryOptions = <TData = Awaited<ReturnType<typeof v1EnrollmentsList>>, TError = ErrorType<unknown>>(params?: V1EnrollmentsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1EnrollmentsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1EnrollmentsListQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1EnrollmentsList>>> = ({ signal }) => v1EnrollmentsList(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1EnrollmentsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1EnrollmentsListQueryResult = NonNullable<Awaited<ReturnType<typeof v1EnrollmentsList>>>
+export type V1EnrollmentsListQueryError = ErrorType<unknown>
+
+
+/** Inscriptions visibles (lecture seule). Le NIP n'est jamais exposé. */
+export function useV1EnrollmentsList<TData = Awaited<ReturnType<typeof v1EnrollmentsList>>, TError = ErrorType<unknown>>(
+ params: undefined |  V1EnrollmentsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1EnrollmentsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1EnrollmentsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1EnrollmentsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Inscriptions visibles (lecture seule). Le NIP n'est jamais exposé. */
+export function useV1EnrollmentsList<TData = Awaited<ReturnType<typeof v1EnrollmentsList>>, TError = ErrorType<unknown>>(
+ params?: V1EnrollmentsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1EnrollmentsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1EnrollmentsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1EnrollmentsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Inscriptions visibles (lecture seule). Le NIP n'est jamais exposé. */
+export function useV1EnrollmentsList<TData = Awaited<ReturnType<typeof v1EnrollmentsList>>, TError = ErrorType<unknown>>(
+ params?: V1EnrollmentsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1EnrollmentsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Inscriptions visibles (lecture seule). Le NIP n'est jamais exposé. */
+export function useV1EnrollmentsList<TData = Awaited<ReturnType<typeof v1EnrollmentsList>>, TError = ErrorType<unknown>>(
+ params?: V1EnrollmentsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1EnrollmentsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1EnrollmentsListQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Inscriptions visibles (lecture seule). Le NIP n'est jamais exposé.
+ */
+export const v1EnrollmentsRetrieve = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Enrollment>(
+      {url: `/api/v1/enrollments/${uuid}/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1EnrollmentsRetrieveQueryKey = (uuid: string,) => {
+    return [
+    `/api/v1/enrollments/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1EnrollmentsRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1EnrollmentsRetrieve>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1EnrollmentsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1EnrollmentsRetrieveQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1EnrollmentsRetrieve>>> = ({ signal }) => v1EnrollmentsRetrieve(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1EnrollmentsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1EnrollmentsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1EnrollmentsRetrieve>>>
+export type V1EnrollmentsRetrieveQueryError = ErrorType<unknown>
+
+
+/** Inscriptions visibles (lecture seule). Le NIP n'est jamais exposé. */
+export function useV1EnrollmentsRetrieve<TData = Awaited<ReturnType<typeof v1EnrollmentsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1EnrollmentsRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1EnrollmentsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1EnrollmentsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Inscriptions visibles (lecture seule). Le NIP n'est jamais exposé. */
+export function useV1EnrollmentsRetrieve<TData = Awaited<ReturnType<typeof v1EnrollmentsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1EnrollmentsRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1EnrollmentsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1EnrollmentsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Inscriptions visibles (lecture seule). Le NIP n'est jamais exposé. */
+export function useV1EnrollmentsRetrieve<TData = Awaited<ReturnType<typeof v1EnrollmentsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1EnrollmentsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Inscriptions visibles (lecture seule). Le NIP n'est jamais exposé. */
+export function useV1EnrollmentsRetrieve<TData = Awaited<ReturnType<typeof v1EnrollmentsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1EnrollmentsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1EnrollmentsRetrieveQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
 
 /**
  * Contenu d'un fichier stocké.
@@ -602,6 +908,191 @@ export function useV1ProgrammesRetrieve<TData = Awaited<ReturnType<typeof v1Prog
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1ProgrammesRetrieveQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Semestres visibles, avec leurs groupes (lecture seule).
+ */
+export const v1SemestersList = (
+    params?: V1SemestersListParams,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<PaginatedSemesterList>(
+      {url: `/api/v1/semesters/`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1SemestersListQueryKey = (params?: V1SemestersListParams,) => {
+    return [
+    `/api/v1/semesters/`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getV1SemestersListQueryOptions = <TData = Awaited<ReturnType<typeof v1SemestersList>>, TError = ErrorType<unknown>>(params?: V1SemestersListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SemestersList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1SemestersListQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1SemestersList>>> = ({ signal }) => v1SemestersList(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1SemestersList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1SemestersListQueryResult = NonNullable<Awaited<ReturnType<typeof v1SemestersList>>>
+export type V1SemestersListQueryError = ErrorType<unknown>
+
+
+/** Semestres visibles, avec leurs groupes (lecture seule). */
+export function useV1SemestersList<TData = Awaited<ReturnType<typeof v1SemestersList>>, TError = ErrorType<unknown>>(
+ params: undefined |  V1SemestersListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SemestersList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SemestersList>>,
+          TError,
+          Awaited<ReturnType<typeof v1SemestersList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Semestres visibles, avec leurs groupes (lecture seule). */
+export function useV1SemestersList<TData = Awaited<ReturnType<typeof v1SemestersList>>, TError = ErrorType<unknown>>(
+ params?: V1SemestersListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SemestersList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SemestersList>>,
+          TError,
+          Awaited<ReturnType<typeof v1SemestersList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Semestres visibles, avec leurs groupes (lecture seule). */
+export function useV1SemestersList<TData = Awaited<ReturnType<typeof v1SemestersList>>, TError = ErrorType<unknown>>(
+ params?: V1SemestersListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SemestersList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Semestres visibles, avec leurs groupes (lecture seule). */
+export function useV1SemestersList<TData = Awaited<ReturnType<typeof v1SemestersList>>, TError = ErrorType<unknown>>(
+ params?: V1SemestersListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SemestersList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1SemestersListQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Semestres visibles, avec leurs groupes (lecture seule).
+ */
+export const v1SemestersRetrieve = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Semester>(
+      {url: `/api/v1/semesters/${uuid}/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1SemestersRetrieveQueryKey = (uuid: string,) => {
+    return [
+    `/api/v1/semesters/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1SemestersRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1SemestersRetrieve>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SemestersRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1SemestersRetrieveQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1SemestersRetrieve>>> = ({ signal }) => v1SemestersRetrieve(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1SemestersRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1SemestersRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1SemestersRetrieve>>>
+export type V1SemestersRetrieveQueryError = ErrorType<unknown>
+
+
+/** Semestres visibles, avec leurs groupes (lecture seule). */
+export function useV1SemestersRetrieve<TData = Awaited<ReturnType<typeof v1SemestersRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SemestersRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SemestersRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1SemestersRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Semestres visibles, avec leurs groupes (lecture seule). */
+export function useV1SemestersRetrieve<TData = Awaited<ReturnType<typeof v1SemestersRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SemestersRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SemestersRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1SemestersRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Semestres visibles, avec leurs groupes (lecture seule). */
+export function useV1SemestersRetrieve<TData = Awaited<ReturnType<typeof v1SemestersRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SemestersRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Semestres visibles, avec leurs groupes (lecture seule). */
+export function useV1SemestersRetrieve<TData = Awaited<ReturnType<typeof v1SemestersRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SemestersRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1SemestersRetrieveQueryOptions(uuid,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

@@ -24,7 +24,8 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/lib/http.ts", "src/lib/http.test.ts"],
+    // Le client HTTP lui-même et les aides de test (erreurs simulées).
+    files: ["src/lib/http.ts", "src/lib/http.test.ts", "src/test/**"],
     rules: { "no-restricted-imports": "off" },
   },
   {

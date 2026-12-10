@@ -1,8 +1,11 @@
 import { Suspense } from "react";
 import { Link, NavLink, Outlet } from "react-router";
 
+import { useMe } from "../../hooks/useMe";
+
 /** Coquille de l'application : lien d'évitement, en-tête, contenu principal. */
 export function AppShell() {
+  const { hasRole } = useMe();
   return (
     <div className="min-h-screen bg-white text-slate-900">
       <a
@@ -23,6 +26,13 @@ export function AppShell() {
                   Référentiel
                 </NavLink>
               </li>
+              {hasRole && (
+                <li>
+                  <NavLink to="/etudiants" className={({ isActive }) => (isActive ? "font-semibold underline" : "")}>
+                    Étudiants
+                  </NavLink>
+                </li>
+              )}
             </ul>
           </nav>
         </div>

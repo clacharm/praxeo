@@ -4,6 +4,93 @@ info:
   version: 0.1.0
   description: 'API de Praxeo : démarche PAÉ et approche par compétences.'
 paths:
+  /api/v1/departments/{code}/student-imports:
+    post:
+      operationId: v1_departments_student_imports_create
+      description: Import CSV des étudiants d'un département, réservé à son directeur
+        des études.
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StudentImportRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportReport'
+          description: ''
+  /api/v1/enrollments/:
+    get:
+      operationId: v1_enrollments_list
+      description: Inscriptions visibles (lecture seule). Le NIP n'est jamais exposé.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - in: query
+        name: semester
+        schema:
+          type: string
+          format: uuid
+        description: Semestre
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - active
+          - archived
+        description: Statut
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEnrollmentList'
+          description: ''
+  /api/v1/enrollments/{uuid}/:
+    get:
+      operationId: v1_enrollments_retrieve
+      description: Inscriptions visibles (lecture seule). Le NIP n'est jamais exposé.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) inscription.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Enrollment'
+          description: ''
   /api/v1/files/{sha}:
     get:
       operationId: v1_files_retrieve
@@ -131,6 +218,51 @@ paths:
               schema:
                 $ref: '#/components/schemas/Programme'
           description: ''
+  /api/v1/semesters/:
+    get:
+      operationId: v1_semesters_list
+      description: Semestres visibles, avec leurs groupes (lecture seule).
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSemesterList'
+          description: ''
+  /api/v1/semesters/{uuid}/:
+    get:
+      operationId: v1_semesters_retrieve
+      description: Semestres visibles, avec leurs groupes (lecture seule).
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) semestre.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Semester'
+          description: ''
 components:
   schemas:
     BlankEnum:
@@ -195,6 +327,51 @@ components:
       - code
       - name
       - uuid
+    Enrollment:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        student:
+          allOf:
+          - $ref: '#/components/schemas/Student'
+          readOnly: true
+        semester:
+          type: string
+          format: uuid
+          readOnly: true
+        track:
+          type: string
+          readOnly: true
+          nullable: true
+        groups:
+          type: array
+          items:
+            type: string
+            title: Nom
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/EnrollmentStatusEnum'
+          readOnly: true
+          title: Statut
+      required:
+      - groups
+      - semester
+      - status
+      - student
+      - track
+      - uuid
+    EnrollmentStatusEnum:
+      enum:
+      - active
+      - archived
+      type: string
+      description: |-
+        * `active` - Inscrit
+        * `archived` - Archivé
     EssentialComponent:
       type: object
       properties:
@@ -214,6 +391,26 @@ components:
       - code
       - source
       - text
+    Group:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/KindEnum'
+          readOnly: true
+          title: Type
+        name:
+          type: string
+          readOnly: true
+          title: Nom
+      required:
+      - kind
+      - name
+      - uuid
     Health:
       type: object
       properties:
@@ -224,6 +421,58 @@ components:
       required:
       - database
       - status
+    ImportReport:
+      type: object
+      properties:
+        dry_run:
+          type: boolean
+        applied:
+          type: boolean
+        rows:
+          type: integer
+        students_created:
+          type: integer
+        students_updated:
+          type: integer
+        enrollments_created:
+          type: integer
+        enrollments_updated:
+          type: integer
+        enrollments_unchanged:
+          type: integer
+        enrollments_archived:
+          type: integer
+        semesters_created:
+          type: integer
+        groups_created:
+          type: integer
+        rejected:
+          type: array
+          items:
+            $ref: '#/components/schemas/RejectedLine'
+      required:
+      - applied
+      - dry_run
+      - enrollments_archived
+      - enrollments_created
+      - enrollments_unchanged
+      - enrollments_updated
+      - groups_created
+      - rejected
+      - rows
+      - semesters_created
+      - students_created
+      - students_updated
+    KindEnum:
+      enum:
+      - td
+      - tp
+      - other
+      type: string
+      description: |-
+        * `td` - TD
+        * `tp` - TP
+        * `other` - Autre
     LearningOutcome:
       type: object
       properties:
@@ -328,6 +577,29 @@ components:
       - roles
       - username
       - uuid
+    PaginatedEnrollmentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Enrollment'
     PaginatedProgrammeSummaryList:
       type: object
       required:
@@ -351,6 +623,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ProgrammeSummary'
+    PaginatedSemesterList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Semester'
     Programme:
       type: object
       properties:
@@ -370,7 +665,7 @@ components:
           readOnly: true
         status:
           allOf:
-          - $ref: '#/components/schemas/StatusEnum'
+          - $ref: '#/components/schemas/ProgrammeStatusEnum'
           readOnly: true
           title: Statut
         notice:
@@ -396,6 +691,14 @@ components:
       - tracks
       - uuid
       - version
+    ProgrammeStatusEnum:
+      enum:
+      - draft
+      - official
+      type: string
+      description: |-
+        * `draft` - Pré-version
+        * `official` - Officiel
     ProgrammeSummary:
       type: object
       properties:
@@ -415,7 +718,7 @@ components:
           readOnly: true
         status:
           allOf:
-          - $ref: '#/components/schemas/StatusEnum'
+          - $ref: '#/components/schemas/ProgrammeStatusEnum'
           readOnly: true
           title: Statut
       required:
@@ -424,6 +727,18 @@ components:
       - status
       - uuid
       - version
+    RejectedLine:
+      type: object
+      properties:
+        line:
+          type: integer
+        reasons:
+          type: array
+          items:
+            type: string
+      required:
+      - line
+      - reasons
     Role:
       type: object
       properties:
@@ -484,6 +799,35 @@ components:
         * `situation` - Situation
         * `competence` - Compétence
         * `jury` - Jury
+    Semester:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        department:
+          type: string
+          readOnly: true
+        academic_year:
+          type: string
+          title: Année universitaire
+          readOnly: true
+        number:
+          type: integer
+          readOnly: true
+          title: Numéro
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/Group'
+          readOnly: true
+      required:
+      - academic_year
+      - department
+      - groups
+      - number
+      - uuid
     SourceEnum:
       enum:
       - pn2027
@@ -496,14 +840,53 @@ components:
         * `pn2022` - Repris du PN 2022 (à vérifier)
         * `inferred` - Déduit (à vérifier)
         * `missing` - Absent des sources (à compléter)
-    StatusEnum:
-      enum:
-      - draft
-      - official
-      type: string
-      description: |-
-        * `draft` - Pré-version
-        * `official` - Officiel
+    Student:
+      type: object
+      description: Étudiant tel que l'équipe le voit. Le NIP n'est jamais exposé.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        last_name:
+          type: string
+          readOnly: true
+          title: Nom
+        first_name:
+          type: string
+          readOnly: true
+          title: Prénom
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: Adresse électronique
+      required:
+      - email
+      - first_name
+      - last_name
+      - uuid
+    StudentImportRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+        academic_year:
+          type: string
+          description: Année universitaire, ex. 2026-2027.
+          pattern: ^(\d{4})-(\d{4})$
+        programme_version:
+          type: string
+        dry_run:
+          type: boolean
+          default: false
+        archive_missing:
+          type: boolean
+          default: false
+      required:
+      - academic_year
+      - file
     Track:
       type: object
       properties:

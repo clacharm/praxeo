@@ -39,3 +39,8 @@ export type ErrorType<E> = AxiosError<E>;
 export function httpStatus(error: unknown): number | undefined {
   return isAxiosError(error) ? error.response?.status : undefined;
 }
+
+/** Corps de la réponse d'erreur (ex. ``{detail}`` de DRF), ou undefined. */
+export function errorPayload<T>(error: unknown): T | undefined {
+  return isAxiosError(error) ? (error.response?.data as T | undefined) : undefined;
+}

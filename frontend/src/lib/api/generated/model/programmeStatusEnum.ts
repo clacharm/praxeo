@@ -10,10 +10,10 @@
  * * `draft` - Pré-version
  * * `official` - Officiel
  */
-export type StatusEnum = typeof StatusEnum[keyof typeof StatusEnum];
+export type ProgrammeStatusEnum = typeof ProgrammeStatusEnum[keyof typeof ProgrammeStatusEnum];
 
 
-export const StatusEnum = {
+export const ProgrammeStatusEnum = {
   draft: 'draft',
   official: 'official',
 } as const;

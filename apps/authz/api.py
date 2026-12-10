@@ -20,6 +20,7 @@ UNSCOPED_VIEWS_ALLOWED: dict[str, str] = {
     "apps.core.api.MeView": "ne sert que l'utilisateur connecté lui-même",
     "apps.traces.api.FileView": "accès vérifié fichier par fichier par can_read_file (référents de fichiers)",
     "apps.traces.api.ThumbnailView": "accès vérifié fichier par fichier par can_read_file (référents de fichiers)",
+    "apps.organization.api.StudentImportView": "ne sert aucun modèle ; réservée au directeur des études du département",
 }
 
 

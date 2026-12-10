@@ -1,0 +1,7 @@
+nip;nom;prenom;email;semestre;groupes;parcours
+99000001;Martin;Alice;alice.martin@example.org;1;TD1,TP1A;
+99000002;Durand;Bruno;bruno.durand@example.org;1;TD1,TP1B;
+99000003;Petit;Chloé;chloe.petit@example.org;1;TD2,TP2A;
+99000004;Leroy;David;david.leroy@example.org;3;TD1,TP1A;ESE
+99000005;Moreau;Emma;emma.moreau@example.org;3;TD1,TP1B;EGE
+99000006;Simon;Farid;farid.simon@example.org;5;TD1;ARI

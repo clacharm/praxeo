@@ -87,8 +87,22 @@ pédagogique.
 - Un utilisateur **anonyme** reçoit 401 ; un utilisateur connecté sans droit
   d'écriture reçoit 403.
 
+## Étudiants, semestres et groupes (`apps/organization`)
+
+| Objet | Qui le voit |
+|---|---|
+| `Semester`, `Group` | tout rôle en vigueur dans le département ; l'étudiant, ses semestres et ses groupes |
+| `Enrollment` | directeur ; `pae_referent` et `ppp_teacher` selon leur périmètre (département, semestre, groupe) ; l'étudiant, ses inscriptions |
+
+Un périmètre semestre ou groupe ne compte que s'il appartient au département
+de l'affectation. Dans l'admin Django, le formulaire d'affectation propose le
+semestre ou le groupe dans une liste et refuse celui d'un autre département.
+Le NIP n'est jamais servi par l'API.
+
 ## Vues dispensées
 
 Seules quelques vues de `/api/v1/` ne servent aucun modèle filtrable. Elles
 sont listées avec leur justification dans `UNSCOPED_VIEWS_ALLOWED`
-(`apps/authz/api.py`) : la santé de l'API et `/me`.
+(`apps/authz/api.py`) : la santé de l'API, `/me`, les fichiers (contrôle
+fichier par fichier) et l'import CSV des étudiants (directeur du
+département : 404 sans rôle dans le département, 403 avec un autre rôle).
