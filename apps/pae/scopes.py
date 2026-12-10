@@ -9,10 +9,11 @@ from django.db.models import Exists, OuterRef, Q, QuerySet
 from apps.authz.models import RoleAssignment
 from apps.authz.roles import Role, ScopeType
 from apps.core.models import User
+from apps.organization.models import Enrollment
 from apps.organization.scopes import followed_enrollments
 from apps.traces.models import StoredFile
 
-from .models import Portfolio, Proof
+from .models import Assessment, Portfolio, Proof
 
 
 def scope_portfolios(user: User, qs: QuerySet[Any]) -> QuerySet[Any]:
@@ -45,3 +46,37 @@ def scope_proofs(user: User, qs: QuerySet[Any]) -> QuerySet[Any]:
 def proof_file_referent(user: User, stored: StoredFile) -> bool:
     """Les fichiers d'une trace sont lisibles par qui voit une preuve qui l'utilise."""
     return bool(scope_proofs(user, Proof.objects.filter(trace__files__stored_file=stored)).exists())
+
+
+def followed_students(user: User) -> QuerySet[Any]:
+    """Étudiants dont l'utilisateur suit le PAÉ : directeur et référent PAÉ selon leur périmètre,
+    responsable de compétence dans son département."""
+    lead_departments = (
+        RoleAssignment.objects.active()
+        .filter(user=user, role=Role.COMPETENCE_LEAD, scope_type=ScopeType.COMPETENCE)
+        .values("department")
+    )
+    followed = followed_enrollments(user, (Role.PAE_REFERENT,)).values("student")
+    led = Enrollment.objects.filter(semester__department__in=lead_departments).values("student")
+    return User.objects.filter(Q(pk__in=followed) | Q(pk__in=led)).values("pk")
+
+
+def scope_assessments(user: User, qs: QuerySet[Any]) -> QuerySet[Any]:
+    """Brouillon : ses co-évaluateurs. Publiée : l'étudiant, qui suit son PAÉ, et le responsable de la situation."""
+    situation_lead = RoleAssignment.objects.active().filter(
+        user=user,
+        role=Role.SITUATION_LEAD,
+        scope_type=ScopeType.SITUATION,
+        scope_id=OuterRef("situation_id"),
+        department_id=OuterRef("situation__department_id"),
+    )
+    among_assessors = Assessment.assessors.through.objects.filter(assessment=OuterRef("pk"), user=user)
+    published = Q(published_at__isnull=False) & (
+        Q(student=user) | Q(student__in=followed_students(user)) | Q(Exists(situation_lead))
+    )
+    return qs.filter(Q(Exists(among_assessors)) | published)
+
+
+def scope_positionings(user: User, qs: QuerySet[Any]) -> QuerySet[Any]:
+    """L'étudiant, et qui suit son PAÉ."""
+    return qs.filter(Q(student=user) | Q(student__in=followed_students(user)))

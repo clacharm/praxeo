@@ -126,6 +126,9 @@ SPECTACULAR_SETTINGS = {
         "GroupKindEnum": "apps.organization.models.Group.Kind",
         "SituationKindEnum": "apps.situations.models.Situation.Kind",
         "TraceKindEnum": "apps.traces.models.Trace.Kind",
+        "AssessmentLevelEnum": "apps.pae.models.Level",
+        "PositioningValueEnum": "apps.pae.models.Positioning.Value",
+        "CriterionEnum": "apps.pae.models.CriterionAssessment.Criterion",
     },
 }
 

@@ -219,7 +219,7 @@ describe("page d'une situation", () => {
     renderAt("/situations/x1");
     expect(await screen.findByRole("heading", { level: 1, name: "SAÉ 1.01" })).toBeInTheDocument();
     expect(screen.getByText("Câbler un tableau.")).toBeInTheDocument();
-    expect(screen.getByText("AC11.01")).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "AC visés" })).getByText("AC11.01")).toBeInTheDocument();
     expect(screen.getByText("01/10/2026")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Modifier" })).not.toBeInTheDocument();
     expect(document.title).toBe("SAÉ 1.01 · Praxeo");

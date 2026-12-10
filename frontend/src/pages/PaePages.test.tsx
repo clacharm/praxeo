@@ -43,8 +43,8 @@ function detail(overrides: Partial<PortfolioDetail> = {}): PortfolioDetail {
   return {
     ...summary,
     outcomes: [
-      { uuid: "o1", code: "AC11.01", text: "Produire une analyse fonctionnelle", level: 1, proof_count: 1 },
-      { uuid: "o2", code: "AC11.02", text: "Réaliser un prototype", level: 1, proof_count: 0 },
+      { uuid: "o1", code: "AC11.01", text: "Produire une analyse fonctionnelle", level: 1, proof_count: 1, current: null, validations: [], positioning: null, axes: [] },
+      { uuid: "o2", code: "AC11.02", text: "Réaliser un prototype", level: 1, proof_count: 0, current: null, validations: [], positioning: null, axes: [] },
     ],
     components: [{ id: 7, code: "CE1.01", text: "en respectant les normes" }],
     can_edit: true,

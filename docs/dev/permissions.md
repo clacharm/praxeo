@@ -139,6 +139,19 @@ Une preuve dont la trace est supprimée n'est vue de personne. Une trace qui ser
 de preuve ne peut pas être supprimée. Les fichiers d'une trace sont lisibles par
 qui voit une preuve qui l'utilise (`proof_file_referent`).
 
+## Évaluations et positionnements (`apps/pae`)
+
+| Qui | Évalue (brouillon, publication) | Lit |
+|---|---|---|
+| `situation_lead` | les AC visés par **sa** situation | les évaluations publiées de sa situation |
+| `competence_lead` | les AC de **sa** compétence, pour les étudiants de son département | les évaluations publiées des étudiants de son département |
+| Co-évaluateur (tout rôle dans le département) | modifie le brouillon, ne publie pas | ses brouillons |
+| Directeur, `pae_referent` | — | les évaluations publiées des étudiants qu'ils suivent |
+| Étudiant | se positionne (ajout seul) sur ses AC ouverts | ses évaluations publiées |
+
+Une évaluation publiée est définitive : ni modification ni suppression (403).
+Celui qui publie doit pouvoir évaluer **chaque** AC de l'évaluation.
+
 ## Vues dispensées
 
 Seules quelques vues de `/api/v1/` ne servent aucun modèle filtrable. Elles

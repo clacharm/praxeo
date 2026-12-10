@@ -69,3 +69,163 @@ class Proof(models.Model):
         answered = all((self.analysis or {}).get(q, "").strip() for q in PROVE_QUESTIONS)
         complete = self.trace.context_status == Trace.ContextStatus.DONE and answered and len(self.outcomes.all()) > 0
         return self.Status.COMPLETE if complete else self.Status.INCOMPLETE
+
+
+class Level(models.TextChoices):
+    """Évaluation par l'équipe (AC et critères)."""
+
+    NACQ = "nacq", "Non acquis"
+    IN_PROGRESS = "in_progress", "En cours d'acquisition"
+    ACQUIRED = "acquired", "Acquis"
+    EXCEEDED = "exceeded", "Dépassé"
+
+
+VALIDATED_LEVELS = (Level.ACQUIRED, Level.EXCEEDED)
+# Nombre d'axes exigé par niveau (min, max), réglable par département : settings["axes_by_level"].
+DEFAULT_AXES_BY_LEVEL: dict[str, tuple[int, int]] = {
+    Level.NACQ: (2, 3),
+    Level.IN_PROGRESS: (2, 2),
+    Level.ACQUIRED: (1, 1),
+    Level.EXCEEDED: (0, 0),
+}
+
+
+class Assessment(models.Model):
+    """Évaluation d'un étudiant, souvent à l'oral d'une SAÉ. Commune à ses co-évaluateurs ; définitive une fois publiée."""
+
+    uuid = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="assessments", verbose_name="étudiant"
+    )
+    situation = models.ForeignKey(
+        "situations.Situation", on_delete=models.PROTECT, null=True, blank=True, related_name="assessments"
+    )
+    assessors = models.ManyToManyField(
+        settings.AUTH_USER_MODEL, related_name="assessments_given", verbose_name="évaluateurs"
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", verbose_name="créée par"
+    )
+    comment = models.TextField("commentaire général", blank=True)
+    published_at = models.DateTimeField("publiée le", null=True, blank=True)
+    published_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "évaluation"
+        ordering = ["-published_at", "-created_at"]
+        indexes = [models.Index(fields=["student", "published_at"])]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(published_at__isnull=True) | models.Q(published_by__isnull=False),
+                name="pae_assessment_published_by",
+            )
+        ]
+
+    def __str__(self) -> str:
+        where = f" · {self.situation}" if self.situation_id else ""
+        return f"{self.student}{where}"
+
+    @property
+    def is_published(self) -> bool:
+        return self.published_at is not None
+
+
+class OutcomeAssessment(models.Model):
+    """Niveau atteint sur un AC dans une évaluation."""
+
+    assessment = models.ForeignKey(Assessment, on_delete=models.CASCADE, related_name="outcome_lines")
+    outcome = models.ForeignKey(
+        LearningOutcome, on_delete=models.PROTECT, related_name="assessments", verbose_name="AC"
+    )
+    level = models.CharField("niveau", max_length=12, choices=Level.choices)
+    comment = models.TextField("commentaire", blank=True)
+    proofs = models.ManyToManyField(Proof, blank=True, related_name="assessments", verbose_name="preuves")
+    regression = models.BooleanField("régression confirmée", default=False)
+
+    class Meta:
+        verbose_name = "évaluation d'AC"
+        verbose_name_plural = "évaluations d'AC"
+        constraints = [models.UniqueConstraint(fields=["assessment", "outcome"], name="pae_outcome_line_unique")]
+        ordering = ["outcome__level__number", "outcome__order", "outcome__code"]
+
+    def __str__(self) -> str:
+        return f"{self.outcome} : {self.get_level_display()}"
+
+
+class CriterionAssessment(models.Model):
+    """Critère transversal, évalué en formatif (sans axe obligatoire)."""
+
+    class Criterion(models.TextChoices):
+        RESULT = "result", "Résultat"
+        APPROACH = "approach", "Démarche"
+        JUSTIFICATION = "justification", "Justification"
+        CRITICAL_REVIEW = "critical_review", "Retour critique"
+        ADAPTABILITY = "adaptability", "Capacité d'adaptation"
+
+    assessment = models.ForeignKey(Assessment, on_delete=models.CASCADE, related_name="criteria")
+    criterion = models.CharField("critère", max_length=16, choices=Criterion.choices)
+    level = models.CharField("niveau", max_length=12, choices=Level.choices)
+    comment = models.TextField("commentaire", blank=True)
+
+    class Meta:
+        verbose_name = "évaluation de critère"
+        verbose_name_plural = "évaluations de critères"
+        constraints = [models.UniqueConstraint(fields=["assessment", "criterion"], name="pae_criterion_unique")]
+
+    def __str__(self) -> str:
+        return f"{self.get_criterion_display()} : {self.get_level_display()}"
+
+
+class ImprovementAxis(models.Model):
+    """Axe d'amélioration, rattaché à un ou plusieurs AC de l'évaluation."""
+
+    assessment = models.ForeignKey(Assessment, on_delete=models.CASCADE, related_name="axes")
+    text = models.TextField("axe")
+    outcomes = models.ManyToManyField(LearningOutcome, related_name="axes", verbose_name="AC")
+    order = models.PositiveSmallIntegerField("ordre", default=0)
+
+    class Meta:
+        verbose_name = "axe d'amélioration"
+        verbose_name_plural = "axes d'amélioration"
+        ordering = ["order", "pk"]
+
+    def __str__(self) -> str:
+        return self.text[:60]
+
+
+class Positioning(models.Model):
+    """Positionnement de l'étudiant sur un AC, global ou dans une situation. Ajout seul : la dernière ligne fait foi."""
+
+    class Value(models.TextChoices):
+        NOT_ADDRESSED = "not_addressed", "Non abordé"
+        IN_PROGRESS = "in_progress", "En cours d'acquisition"
+        ACQUIRED = "acquired", "Acquis"
+
+    uuid = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="positionings", verbose_name="étudiant"
+    )
+    outcome = models.ForeignKey(
+        LearningOutcome, on_delete=models.PROTECT, related_name="positionings", verbose_name="AC"
+    )
+    situation = models.ForeignKey(
+        "situations.Situation", on_delete=models.PROTECT, null=True, blank=True, related_name="positionings"
+    )
+    value = models.CharField("positionnement", max_length=16, choices=Value.choices)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "positionnement"
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["student", "outcome", "created_at"])]
+
+    def __str__(self) -> str:
+        return f"{self.student} · {self.outcome} : {self.get_value_display()}"
+
+    @property
+    def owner_id(self) -> int:
+        return self.student_id

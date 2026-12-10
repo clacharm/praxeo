@@ -9,16 +9,31 @@ from django.db.models import Prefetch, Q, QuerySet
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import mixins
+from rest_framework.decorators import action
+from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.serializers import BaseSerializer
 
 from apps.authz.api import ScopedModelViewSet, ScopedViewSet
 from apps.authz.models import RoleAssignment
+from apps.authz.roles import Role
+from apps.authz.rules import is_director_of
+from apps.authz.scoping import scope_queryset
 from apps.core.models import User
+from apps.organization.models import Enrollment
+from apps.situations.models import Situation
 from apps.traces.models import TraceFile
 
-from .models import Portfolio, Proof
+from .assessment import publish
+from .assessment_serializers import (
+    AssessmentSerializer,
+    AssessmentWriteSerializer,
+    PositioningSerializer,
+    PublishSerializer,
+    RosterEntrySerializer,
+)
+from .models import Assessment, ImprovementAxis, OutcomeAssessment, Portfolio, Positioning, Proof
 from .serializers import (
     PortfolioDetailSerializer,
     PortfolioSerializer,
@@ -118,6 +133,126 @@ class ProofViewSet(ScopedModelViewSet):
         )
         params = self.request.query_params
         for name, field in (("portfolio", "portfolio"), ("trace", "trace"), ("situation", "trace__situation")):
+            if value := params.get(name):
+                try:
+                    qs = qs.filter(**{field: uuid.UUID(value)})
+                except ValueError:  # identifiant mal formé : aucun résultat
+                    return qs.none()
+        return qs
+
+
+@extend_schema_view(
+    list=extend_schema(
+        parameters=[
+            OpenApiParameter("student", OpenApiTypes.UUID, description="Étudiant (uuid)"),
+            OpenApiParameter("situation", OpenApiTypes.UUID, description="Situation"),
+            OpenApiParameter("published", OpenApiTypes.BOOL, description="Publiées, ou brouillons"),
+        ]
+    ),
+    create=extend_schema(request=AssessmentWriteSerializer, responses={201: AssessmentSerializer}),
+    partial_update=extend_schema(request=AssessmentWriteSerializer, responses=AssessmentSerializer),
+)
+class AssessmentViewSet(ScopedModelViewSet):
+    """Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes."""
+
+    lookup_field = "uuid"
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_serializer_class(self) -> type[BaseSerializer[Any]]:
+        if self.action in ("create", "partial_update"):
+            return AssessmentWriteSerializer
+        return AssessmentSerializer
+
+    def base_queryset(self) -> QuerySet[Any]:
+        qs = Assessment.objects.select_related("student", "situation").prefetch_related(
+            "assessors",
+            "criteria",
+            Prefetch(
+                "outcome_lines",
+                queryset=OutcomeAssessment.objects.select_related("outcome__level").prefetch_related("proofs"),
+            ),
+            Prefetch("axes", queryset=ImprovementAxis.objects.prefetch_related("outcomes")),
+        )
+        params = self.request.query_params
+        for name, field in (("student", "student__uuid"), ("situation", "situation")):
+            if value := params.get(name):
+                try:
+                    qs = qs.filter(**{field: uuid.UUID(value)})
+                except ValueError:  # identifiant mal formé : aucun résultat
+                    return qs.none()
+        if (published := params.get("published")) in ("true", "false"):
+            qs = qs.filter(published_at__isnull=published == "false")
+        return qs
+
+    @extend_schema(
+        parameters=[OpenApiParameter("situation", OpenApiTypes.UUID, required=True, description="Situation")],
+        responses=RosterEntrySerializer(many=True),
+    )
+    @action(detail=False, methods=["get"], pagination_class=None)
+    def roster(self, request: Request) -> Response:
+        """Étudiants de la situation et leur dernière évaluation visible, pour qui l'évalue ou la dirige."""
+        user = cast(User, request.user)
+        try:
+            situation_id = uuid.UUID(request.query_params.get("situation", ""))
+        except ValueError:
+            raise NotFound from None
+        situation = scope_queryset(user, Situation.objects.select_related("department")).filter(pk=situation_id).first()
+        if situation is None:
+            raise NotFound
+        competence_lead = RoleAssignment.objects.active().filter(
+            user=user, role=Role.COMPETENCE_LEAD, department=situation.department_id
+        )
+        if not (
+            user.has_perm("situations.change_situation", situation)
+            or is_director_of(user, situation)
+            or competence_lead.exists()
+        ):
+            raise PermissionDenied("Réservé aux responsables de la situation ou d'une compétence, et au directeur.")
+        if situation.is_personal:
+            students = User.objects.filter(pk=situation.owner_id or 0)
+        else:
+            students = User.objects.filter(
+                enrollments__semester=situation.semester_id, enrollments__status=Enrollment.Status.ACTIVE
+            )
+        latest: dict[int, Assessment] = {}
+        for assessment in self.get_queryset().filter(situation=situation).order_by("created_at"):
+            latest[assessment.student_id] = assessment
+        rows = [
+            {"student": student, "assessment": latest.get(student.pk)}
+            for student in students.order_by("last_name", "first_name").distinct()
+        ]
+        return Response(RosterEntrySerializer(rows, many=True).data)  # type: ignore[arg-type]
+
+    @extend_schema(request=PublishSerializer, responses=AssessmentSerializer)
+    @action(detail=True, methods=["post"])
+    def publish(self, request: Request, uuid: str) -> Response:
+        assessment = self.get_object()
+        serializer = PublishSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        published = publish(assessment, cast(User, request.user), serializer.validated_data["confirm_regression"])
+        fresh = self.get_queryset().get(pk=published.pk)
+        return Response(AssessmentSerializer(fresh, context=self.get_serializer_context()).data)
+
+
+@extend_schema_view(
+    list=extend_schema(
+        parameters=[
+            OpenApiParameter("student", OpenApiTypes.UUID, description="Étudiant (uuid)"),
+            OpenApiParameter("situation", OpenApiTypes.UUID, description="Situation"),
+            OpenApiParameter("outcome", OpenApiTypes.UUID, description="AC"),
+        ]
+    ),
+)
+class PositioningViewSet(ScopedViewSet, mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.CreateModelMixin):
+    """Positionnements de l'étudiant : ajout seul, le dernier fait foi."""
+
+    lookup_field = "uuid"
+    serializer_class = PositioningSerializer
+
+    def base_queryset(self) -> QuerySet[Any]:
+        qs = Positioning.objects.select_related("student", "outcome", "situation")
+        params = self.request.query_params
+        for name, field in (("student", "student__uuid"), ("situation", "situation"), ("outcome", "outcome")):
             if value := params.get(name):
                 try:
                     qs = qs.filter(**{field: uuid.UUID(value)})

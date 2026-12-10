@@ -1,5 +1,6 @@
 import { Link, useParams } from "react-router";
 
+import { OutcomeProgress } from "../components/assessment/OutcomeProgress";
 import { AddProof } from "../components/pae/AddProof";
 import { ProofList } from "../components/pae/ProofList";
 import { usePageTitle } from "../hooks/usePageTitle";
@@ -45,15 +46,9 @@ export default function PortfolioPage() {
         <h2 id="titre-ac" className="text-lg font-semibold">
           Apprentissages critiques ({p.proven_outcome_count} / {p.outcome_count} prouvés)
         </h2>
-        <ul className="space-y-1">
+        <ul className="space-y-2">
           {p.outcomes.map((o) => (
-            <li key={o.uuid} className="flex gap-2">
-              <span className="font-semibold">{o.code}</span>
-              <span className="flex-1">{o.text}</span>
-              <span className={o.proof_count > 0 ? "text-green-800" : "text-slate-500"}>
-                {o.proof_count} preuve{o.proof_count > 1 ? "s" : ""}
-              </span>
-            </li>
+            <OutcomeProgress key={o.uuid} outcome={o} editable={p.can_edit} />
           ))}
         </ul>
       </section>

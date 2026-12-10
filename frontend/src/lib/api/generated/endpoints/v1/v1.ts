@@ -21,31 +21,42 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  Assessment,
+  AssessmentWrite,
   Enrollment,
   Health,
   ImportReport,
   Me,
+  PaginatedAssessmentList,
   PaginatedEnrollmentList,
   PaginatedPortfolioList,
+  PaginatedPositioningList,
   PaginatedProgrammeSummaryList,
   PaginatedProofList,
   PaginatedSemesterList,
   PaginatedSituationList,
   PaginatedTraceList,
+  PatchedAssessmentWrite,
   PatchedProofUpdate,
   PatchedSituation,
   PatchedTraceUpdate,
   PortfolioDetail,
+  Positioning,
   Programme,
   Proof,
   ProofCreate,
+  Publish,
+  RosterEntry,
   Semester,
   Situation,
   StudentImportRequest,
   Trace,
   TraceCreate,
+  V1AssessmentsListParams,
+  V1AssessmentsRosterListParams,
   V1EnrollmentsListParams,
   V1PortfoliosListParams,
+  V1PositioningsListParams,
   V1ProgrammesListParams,
   V1ProofsListParams,
   V1SemestersListParams,
@@ -118,6 +129,672 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+/**
+ * Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes.
+ */
+export const v1AssessmentsList = (
+    params?: V1AssessmentsListParams,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<PaginatedAssessmentList>(
+      {url: `/api/v1/assessments/`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1AssessmentsListQueryKey = (params?: V1AssessmentsListParams,) => {
+    return [
+    `/api/v1/assessments/`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getV1AssessmentsListQueryOptions = <TData = Awaited<ReturnType<typeof v1AssessmentsList>>, TError = ErrorType<unknown>>(params?: V1AssessmentsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1AssessmentsListQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1AssessmentsList>>> = ({ signal }) => v1AssessmentsList(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1AssessmentsListQueryResult = NonNullable<Awaited<ReturnType<typeof v1AssessmentsList>>>
+export type V1AssessmentsListQueryError = ErrorType<unknown>
+
+
+/** Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes. */
+export function useV1AssessmentsList<TData = Awaited<ReturnType<typeof v1AssessmentsList>>, TError = ErrorType<unknown>>(
+ params: undefined |  V1AssessmentsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1AssessmentsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1AssessmentsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes. */
+export function useV1AssessmentsList<TData = Awaited<ReturnType<typeof v1AssessmentsList>>, TError = ErrorType<unknown>>(
+ params?: V1AssessmentsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1AssessmentsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1AssessmentsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes. */
+export function useV1AssessmentsList<TData = Awaited<ReturnType<typeof v1AssessmentsList>>, TError = ErrorType<unknown>>(
+ params?: V1AssessmentsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes. */
+export function useV1AssessmentsList<TData = Awaited<ReturnType<typeof v1AssessmentsList>>, TError = ErrorType<unknown>>(
+ params?: V1AssessmentsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1AssessmentsListQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes.
+ */
+export const v1AssessmentsCreate = (
+    assessmentWrite: AssessmentWrite,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Assessment>(
+      {url: `/api/v1/assessments/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: assessmentWrite, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1AssessmentsCreateQueryKey = (assessmentWrite?: AssessmentWrite,) => {
+    return [
+    'POST', `/api/v1/assessments/`, assessmentWrite
+    ] as const;
+    }
+
+
+export const getV1AssessmentsCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1AssessmentsCreate>>, TError = ErrorType<unknown>>(assessmentWrite: AssessmentWrite, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1AssessmentsCreateQueryKey(assessmentWrite);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1AssessmentsCreate>>> = ({ signal }) => v1AssessmentsCreate(assessmentWrite, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1AssessmentsCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1AssessmentsCreate>>>
+export type V1AssessmentsCreateQueryError = ErrorType<unknown>
+
+
+/** Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes. */
+export function useV1AssessmentsCreate<TData = Awaited<ReturnType<typeof v1AssessmentsCreate>>, TError = ErrorType<unknown>>(
+ assessmentWrite: AssessmentWrite, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1AssessmentsCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1AssessmentsCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes. */
+export function useV1AssessmentsCreate<TData = Awaited<ReturnType<typeof v1AssessmentsCreate>>, TError = ErrorType<unknown>>(
+ assessmentWrite: AssessmentWrite, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1AssessmentsCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1AssessmentsCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes. */
+export function useV1AssessmentsCreate<TData = Awaited<ReturnType<typeof v1AssessmentsCreate>>, TError = ErrorType<unknown>>(
+ assessmentWrite: AssessmentWrite, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes. */
+export function useV1AssessmentsCreate<TData = Awaited<ReturnType<typeof v1AssessmentsCreate>>, TError = ErrorType<unknown>>(
+ assessmentWrite: AssessmentWrite, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1AssessmentsCreateQueryOptions(assessmentWrite,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes.
+ */
+export const v1AssessmentsRetrieve = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Assessment>(
+      {url: `/api/v1/assessments/${uuid}/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1AssessmentsRetrieveQueryKey = (uuid: string,) => {
+    return [
+    `/api/v1/assessments/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1AssessmentsRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1AssessmentsRetrieve>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1AssessmentsRetrieveQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1AssessmentsRetrieve>>> = ({ signal }) => v1AssessmentsRetrieve(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1AssessmentsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1AssessmentsRetrieve>>>
+export type V1AssessmentsRetrieveQueryError = ErrorType<unknown>
+
+
+/** Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes. */
+export function useV1AssessmentsRetrieve<TData = Awaited<ReturnType<typeof v1AssessmentsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1AssessmentsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1AssessmentsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes. */
+export function useV1AssessmentsRetrieve<TData = Awaited<ReturnType<typeof v1AssessmentsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1AssessmentsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1AssessmentsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes. */
+export function useV1AssessmentsRetrieve<TData = Awaited<ReturnType<typeof v1AssessmentsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes. */
+export function useV1AssessmentsRetrieve<TData = Awaited<ReturnType<typeof v1AssessmentsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1AssessmentsRetrieveQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes.
+ */
+export const v1AssessmentsPartialUpdate = (
+    uuid: string,
+    patchedAssessmentWrite?: PatchedAssessmentWrite,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Assessment>(
+      {url: `/api/v1/assessments/${uuid}/`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: patchedAssessmentWrite, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1AssessmentsPartialUpdateQueryKey = (uuid: string,
+    patchedAssessmentWrite?: PatchedAssessmentWrite,) => {
+    return [
+    'PATCH', `/api/v1/assessments/${uuid}/`, patchedAssessmentWrite
+    ] as const;
+    }
+
+
+export const getV1AssessmentsPartialUpdateQueryOptions = <TData = Awaited<ReturnType<typeof v1AssessmentsPartialUpdate>>, TError = ErrorType<unknown>>(uuid: string,
+    patchedAssessmentWrite?: PatchedAssessmentWrite, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1AssessmentsPartialUpdateQueryKey(uuid,patchedAssessmentWrite);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1AssessmentsPartialUpdate>>> = ({ signal }) => v1AssessmentsPartialUpdate(uuid,patchedAssessmentWrite, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsPartialUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1AssessmentsPartialUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof v1AssessmentsPartialUpdate>>>
+export type V1AssessmentsPartialUpdateQueryError = ErrorType<unknown>
+
+
+/** Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes. */
+export function useV1AssessmentsPartialUpdate<TData = Awaited<ReturnType<typeof v1AssessmentsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedAssessmentWrite: undefined |  PatchedAssessmentWrite, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsPartialUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1AssessmentsPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1AssessmentsPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes. */
+export function useV1AssessmentsPartialUpdate<TData = Awaited<ReturnType<typeof v1AssessmentsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedAssessmentWrite?: PatchedAssessmentWrite, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsPartialUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1AssessmentsPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1AssessmentsPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes. */
+export function useV1AssessmentsPartialUpdate<TData = Awaited<ReturnType<typeof v1AssessmentsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedAssessmentWrite?: PatchedAssessmentWrite, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes. */
+export function useV1AssessmentsPartialUpdate<TData = Awaited<ReturnType<typeof v1AssessmentsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedAssessmentWrite?: PatchedAssessmentWrite, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1AssessmentsPartialUpdateQueryOptions(uuid,patchedAssessmentWrite,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes.
+ */
+export const v1AssessmentsDestroy = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<void>(
+      {url: `/api/v1/assessments/${uuid}/`, method: 'DELETE', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1AssessmentsDestroyQueryKey = (uuid: string,) => {
+    return [
+    'DELETE', `/api/v1/assessments/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1AssessmentsDestroyQueryOptions = <TData = Awaited<ReturnType<typeof v1AssessmentsDestroy>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1AssessmentsDestroyQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1AssessmentsDestroy>>> = ({ signal }) => v1AssessmentsDestroy(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsDestroy>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1AssessmentsDestroyQueryResult = NonNullable<Awaited<ReturnType<typeof v1AssessmentsDestroy>>>
+export type V1AssessmentsDestroyQueryError = ErrorType<unknown>
+
+
+/** Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes. */
+export function useV1AssessmentsDestroy<TData = Awaited<ReturnType<typeof v1AssessmentsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsDestroy>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1AssessmentsDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1AssessmentsDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes. */
+export function useV1AssessmentsDestroy<TData = Awaited<ReturnType<typeof v1AssessmentsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsDestroy>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1AssessmentsDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1AssessmentsDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes. */
+export function useV1AssessmentsDestroy<TData = Awaited<ReturnType<typeof v1AssessmentsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes. */
+export function useV1AssessmentsDestroy<TData = Awaited<ReturnType<typeof v1AssessmentsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1AssessmentsDestroyQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes.
+ */
+export const v1AssessmentsPublishCreate = (
+    uuid: string,
+    publish?: Publish,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Assessment>(
+      {url: `/api/v1/assessments/${uuid}/publish/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: publish, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1AssessmentsPublishCreateQueryKey = (uuid: string,
+    publish?: Publish,) => {
+    return [
+    'POST', `/api/v1/assessments/${uuid}/publish/`, publish
+    ] as const;
+    }
+
+
+export const getV1AssessmentsPublishCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1AssessmentsPublishCreate>>, TError = ErrorType<unknown>>(uuid: string,
+    publish?: Publish, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsPublishCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1AssessmentsPublishCreateQueryKey(uuid,publish);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1AssessmentsPublishCreate>>> = ({ signal }) => v1AssessmentsPublishCreate(uuid,publish, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsPublishCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1AssessmentsPublishCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1AssessmentsPublishCreate>>>
+export type V1AssessmentsPublishCreateQueryError = ErrorType<unknown>
+
+
+/** Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes. */
+export function useV1AssessmentsPublishCreate<TData = Awaited<ReturnType<typeof v1AssessmentsPublishCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    publish: undefined |  Publish, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsPublishCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1AssessmentsPublishCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1AssessmentsPublishCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes. */
+export function useV1AssessmentsPublishCreate<TData = Awaited<ReturnType<typeof v1AssessmentsPublishCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    publish?: Publish, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsPublishCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1AssessmentsPublishCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1AssessmentsPublishCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes. */
+export function useV1AssessmentsPublishCreate<TData = Awaited<ReturnType<typeof v1AssessmentsPublishCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    publish?: Publish, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsPublishCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Évaluations : brouillon modifiable par ses co-évaluateurs, puis publiée une fois pour toutes. */
+export function useV1AssessmentsPublishCreate<TData = Awaited<ReturnType<typeof v1AssessmentsPublishCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    publish?: Publish, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsPublishCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1AssessmentsPublishCreateQueryOptions(uuid,publish,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Étudiants de la situation et leur dernière évaluation visible, pour qui l'évalue ou la dirige.
+ */
+export const v1AssessmentsRosterList = (
+    params: V1AssessmentsRosterListParams,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<RosterEntry[]>(
+      {url: `/api/v1/assessments/roster/`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1AssessmentsRosterListQueryKey = (params?: V1AssessmentsRosterListParams,) => {
+    return [
+    `/api/v1/assessments/roster/`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getV1AssessmentsRosterListQueryOptions = <TData = Awaited<ReturnType<typeof v1AssessmentsRosterList>>, TError = ErrorType<unknown>>(params: V1AssessmentsRosterListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsRosterList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1AssessmentsRosterListQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1AssessmentsRosterList>>> = ({ signal }) => v1AssessmentsRosterList(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsRosterList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1AssessmentsRosterListQueryResult = NonNullable<Awaited<ReturnType<typeof v1AssessmentsRosterList>>>
+export type V1AssessmentsRosterListQueryError = ErrorType<unknown>
+
+
+/** Étudiants de la situation et leur dernière évaluation visible, pour qui l'évalue ou la dirige. */
+export function useV1AssessmentsRosterList<TData = Awaited<ReturnType<typeof v1AssessmentsRosterList>>, TError = ErrorType<unknown>>(
+ params: V1AssessmentsRosterListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsRosterList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1AssessmentsRosterList>>,
+          TError,
+          Awaited<ReturnType<typeof v1AssessmentsRosterList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Étudiants de la situation et leur dernière évaluation visible, pour qui l'évalue ou la dirige. */
+export function useV1AssessmentsRosterList<TData = Awaited<ReturnType<typeof v1AssessmentsRosterList>>, TError = ErrorType<unknown>>(
+ params: V1AssessmentsRosterListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsRosterList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1AssessmentsRosterList>>,
+          TError,
+          Awaited<ReturnType<typeof v1AssessmentsRosterList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Étudiants de la situation et leur dernière évaluation visible, pour qui l'évalue ou la dirige. */
+export function useV1AssessmentsRosterList<TData = Awaited<ReturnType<typeof v1AssessmentsRosterList>>, TError = ErrorType<unknown>>(
+ params: V1AssessmentsRosterListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsRosterList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Étudiants de la situation et leur dernière évaluation visible, pour qui l'évalue ou la dirige. */
+export function useV1AssessmentsRosterList<TData = Awaited<ReturnType<typeof v1AssessmentsRosterList>>, TError = ErrorType<unknown>>(
+ params: V1AssessmentsRosterListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsRosterList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1AssessmentsRosterListQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
 
 /**
  * Import CSV des étudiants d'un département, réservé à son directeur des études.
@@ -968,6 +1645,285 @@ export function useV1PortfoliosRetrieve<TData = Awaited<ReturnType<typeof v1Port
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1PortfoliosRetrieveQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Positionnements de l'étudiant : ajout seul, le dernier fait foi.
+ */
+export const v1PositioningsList = (
+    params?: V1PositioningsListParams,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<PaginatedPositioningList>(
+      {url: `/api/v1/positionings/`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1PositioningsListQueryKey = (params?: V1PositioningsListParams,) => {
+    return [
+    `/api/v1/positionings/`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getV1PositioningsListQueryOptions = <TData = Awaited<ReturnType<typeof v1PositioningsList>>, TError = ErrorType<unknown>>(params?: V1PositioningsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PositioningsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1PositioningsListQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1PositioningsList>>> = ({ signal }) => v1PositioningsList(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1PositioningsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1PositioningsListQueryResult = NonNullable<Awaited<ReturnType<typeof v1PositioningsList>>>
+export type V1PositioningsListQueryError = ErrorType<unknown>
+
+
+/** Positionnements de l'étudiant : ajout seul, le dernier fait foi. */
+export function useV1PositioningsList<TData = Awaited<ReturnType<typeof v1PositioningsList>>, TError = ErrorType<unknown>>(
+ params: undefined |  V1PositioningsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PositioningsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PositioningsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1PositioningsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Positionnements de l'étudiant : ajout seul, le dernier fait foi. */
+export function useV1PositioningsList<TData = Awaited<ReturnType<typeof v1PositioningsList>>, TError = ErrorType<unknown>>(
+ params?: V1PositioningsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PositioningsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PositioningsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1PositioningsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Positionnements de l'étudiant : ajout seul, le dernier fait foi. */
+export function useV1PositioningsList<TData = Awaited<ReturnType<typeof v1PositioningsList>>, TError = ErrorType<unknown>>(
+ params?: V1PositioningsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PositioningsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Positionnements de l'étudiant : ajout seul, le dernier fait foi. */
+export function useV1PositioningsList<TData = Awaited<ReturnType<typeof v1PositioningsList>>, TError = ErrorType<unknown>>(
+ params?: V1PositioningsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PositioningsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1PositioningsListQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Positionnements de l'étudiant : ajout seul, le dernier fait foi.
+ */
+export const v1PositioningsCreate = (
+    positioning: NonReadonly<Positioning>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Positioning>(
+      {url: `/api/v1/positionings/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: positioning, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1PositioningsCreateQueryKey = (positioning?: NonReadonly<Positioning>,) => {
+    return [
+    'POST', `/api/v1/positionings/`, positioning
+    ] as const;
+    }
+
+
+export const getV1PositioningsCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1PositioningsCreate>>, TError = ErrorType<unknown>>(positioning: NonReadonly<Positioning>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PositioningsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1PositioningsCreateQueryKey(positioning);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1PositioningsCreate>>> = ({ signal }) => v1PositioningsCreate(positioning, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1PositioningsCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1PositioningsCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1PositioningsCreate>>>
+export type V1PositioningsCreateQueryError = ErrorType<unknown>
+
+
+/** Positionnements de l'étudiant : ajout seul, le dernier fait foi. */
+export function useV1PositioningsCreate<TData = Awaited<ReturnType<typeof v1PositioningsCreate>>, TError = ErrorType<unknown>>(
+ positioning: NonReadonly<Positioning>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PositioningsCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PositioningsCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PositioningsCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Positionnements de l'étudiant : ajout seul, le dernier fait foi. */
+export function useV1PositioningsCreate<TData = Awaited<ReturnType<typeof v1PositioningsCreate>>, TError = ErrorType<unknown>>(
+ positioning: NonReadonly<Positioning>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PositioningsCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PositioningsCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1PositioningsCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Positionnements de l'étudiant : ajout seul, le dernier fait foi. */
+export function useV1PositioningsCreate<TData = Awaited<ReturnType<typeof v1PositioningsCreate>>, TError = ErrorType<unknown>>(
+ positioning: NonReadonly<Positioning>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PositioningsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Positionnements de l'étudiant : ajout seul, le dernier fait foi. */
+export function useV1PositioningsCreate<TData = Awaited<ReturnType<typeof v1PositioningsCreate>>, TError = ErrorType<unknown>>(
+ positioning: NonReadonly<Positioning>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PositioningsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1PositioningsCreateQueryOptions(positioning,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Positionnements de l'étudiant : ajout seul, le dernier fait foi.
+ */
+export const v1PositioningsRetrieve = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Positioning>(
+      {url: `/api/v1/positionings/${uuid}/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1PositioningsRetrieveQueryKey = (uuid: string,) => {
+    return [
+    `/api/v1/positionings/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1PositioningsRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1PositioningsRetrieve>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PositioningsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1PositioningsRetrieveQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1PositioningsRetrieve>>> = ({ signal }) => v1PositioningsRetrieve(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1PositioningsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1PositioningsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1PositioningsRetrieve>>>
+export type V1PositioningsRetrieveQueryError = ErrorType<unknown>
+
+
+/** Positionnements de l'étudiant : ajout seul, le dernier fait foi. */
+export function useV1PositioningsRetrieve<TData = Awaited<ReturnType<typeof v1PositioningsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PositioningsRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PositioningsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1PositioningsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Positionnements de l'étudiant : ajout seul, le dernier fait foi. */
+export function useV1PositioningsRetrieve<TData = Awaited<ReturnType<typeof v1PositioningsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PositioningsRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PositioningsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1PositioningsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Positionnements de l'étudiant : ajout seul, le dernier fait foi. */
+export function useV1PositioningsRetrieve<TData = Awaited<ReturnType<typeof v1PositioningsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PositioningsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Positionnements de l'étudiant : ajout seul, le dernier fait foi. */
+export function useV1PositioningsRetrieve<TData = Awaited<ReturnType<typeof v1PositioningsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PositioningsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1PositioningsRetrieveQueryOptions(uuid,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
