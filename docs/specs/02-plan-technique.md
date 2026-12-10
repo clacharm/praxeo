@@ -544,6 +544,29 @@ animateur) arrivent avant novembre 2027.
 | J5 Suivi, recette, mise en production | juin – août 2027 | Tableau de bord, notifications, RGPD, déploiement Lyon 1 |
 | J6 Après le pilote | sept. – déc. 2027 | Questionnaires, vue animateur, frise, carte mentale, matrice, GEASE et CODEV, présentation, LTI |
 
+### Tranche MVP de démonstration (décidée le 2026-12-10)
+
+Avant de dérouler les jalons, une **tranche verticale** rend le parcours
+complet démontrable à l'équipe dès **janvier 2027**, pour recueillir ses
+retours tôt. Chaque story ne livre que le strict nécessaire ; le reste du
+jalon d'origine vient ensuite.
+
+| # | Story MVP | Reprend | Contenu minimal |
+|---|---|---|---|
+| M1 | Permissions par périmètre | J0-05 | Rôles, `ScopedViewSet`, refus hors périmètre |
+| M2 | Stockage des fichiers | J0-06 | Dépôt de fichier par empreinte, images nettoyées |
+| M3 | Référentiel GEII | 7 et 8 | PN 2027 GEII chargé depuis un fichier du dépôt (en attendant un export Orébut), page de consultation |
+| M4 | Comptes et rôles | 10 et 12 | Import CSV des étudiants et groupes ; rôles attribués par l'admin Django |
+| M5 | Situations | 13 | SAÉ (créée par l'équipe) et situation personnelle |
+| M6 | Traces | 14 | Dépôt (texte, fichier, photo), contextualisation, bibliothèque simple |
+| M7 | PAÉ et preuves | 21 | Un PAÉ par compétence, preuve = trace + analyse « prouver » (champs simples, sans moteur de guides) |
+| M8 | Évaluation des AC | 23 | Échelle NACQ → dépassé, axes obligatoires selon le niveau, retour visible par l'étudiant |
+| M9 | Démonstration | — | Commande de données de démo (étudiants, SAÉ, traces factices), parcours de bout en bout testé, guide de démo |
+
+Ensuite reprennent, dans l'ordre : ScoDoc et CAS réel (J1), capture mobile
+et sessions (J2), moteur de guides et méthodes (J3), PAÉ final, jury et PDF
+(J4). La date du pilote (rentrée 2027) ne change pas.
+
 **J0 : socle**
 1. **[S]** Initialiser le dépôt : Django 6, `uv`, réglages par environnement,
    PostgreSQL, ruff, mypy, bandit, pre-commit, `LICENSE` MIT, README.

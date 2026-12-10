@@ -248,6 +248,7 @@ Priorités MoSCoW à l'échelle du MVP.
 | C10 | encadrant | associer un guide de réflexion à une situation (ex. fiche « Analyse personnelle de SAÉ », « carnet de mission ») | guider la réflexion juste après la situation | SHOULD |
 | C11 | encadrant | dupliquer une situation (jeu, SAÉ) d'une année sur l'autre | réutiliser le dispositif | SHOULD |
 | C12 | référent PAÉ | voir les situations personnelles de mes étudiants et les commenter | accompagner leur valorisation | SHOULD |
+| C13 | étudiant | rédiger une seule **fiche entreprise** pour mon stage ou mon alternance (activité, organisation, service, mission), à laquelle chaque trace du stage se réfère | ne pas répéter le contexte dans chaque trace | SHOULD |
 
 ### D. Temps 2 : construire le PAÉ
 
@@ -264,6 +265,7 @@ Priorités MoSCoW à l'échelle du MVP.
 | D9 | étudiant | voir mes axes d'amélioration ouverts par compétence | savoir sur quoi travailler | MUST |
 | D10 | étudiant | rédiger un plan d'action à partir des axes et du texte du jury, puis indiquer pour chaque axe s'il est traité, avec une preuve à l'appui | progresser au semestre suivant | SHOULD |
 | D11 | enseignant responsable | évaluer par lot, sous forme de grille étudiants × AC, en réutilisant des axes déjà rédigés | tenir le rythme sur une promotion | SHOULD |
+| D12 | évaluateur de SAÉ | ouvrir, pendant l'oral d'une SAÉ, le PAÉ de l'étudiant **filtré sur les preuves issues de cette SAÉ**, et y évaluer les AC | appuyer l'évaluation orale de la SAÉ sur la démarche réflexive | SHOULD |
 
 ### E. Temps 3 : PAÉ final et évaluation
 
@@ -359,6 +361,7 @@ rien perdre. Le jury dispose toujours, en plus, d'une **vue normalisée**
 | G6 | directeur des études | imposer un modèle ou autoriser une liste de modèles par échéance (ex. document guidé en S1, choix libre ensuite) | concilier cadrage et liberté | MUST |
 | G7 | membre de jury | consulter le PAÉ final dans le modèle choisi **et** dans la vue normalisée, et ouvrir chaque preuve (trace, contextualisation, analyse) | évaluer sur les preuves, quelle que soit la forme | MUST |
 | G8 | étudiant | utiliser les mêmes modèles pour le portfolio de présentation, plus un modèle « profil de compétences » (page web, CV de compétences) | valoriser mon parcours | SHOULD |
+| G9 | étudiant | étiqueter mes traces avec des **savoir-être** (soft skills) d'une grille complémentaire définie par le département (ex. module d'intégration à l'université), utilisable seulement dans le portfolio de présentation | valoriser les soft skills sans les mêler à l'évaluation des AC | COULD |
 
 ### H. Ressources pédagogiques
 
@@ -601,6 +604,14 @@ rien perdre. Le jury dispose toujours, en plus, d'une **vue normalisée**
 - Les traces restent la propriété de l'étudiant. Le partage externe ne
   concerne que le portfolio de présentation, et il est explicite.
 
+## Apports d'autres IUT
+
+Le schéma « Articulation des ressources et démarche APC en GEII » de l'IUT de
+Mulhouse (2026) a conduit à ajouter, le 2026-12-10 : la fiche entreprise du
+stage (C13), le PAÉ filtré par SAÉ pour l'oral (D12), la grille de savoir-être
+pour le portfolio de présentation (G9) et l'évaluation conjointe avec le
+tuteur entreprise (question 13, après le pilote).
+
 ## Questions ouvertes
 
 | # | Question | Statut | Réponse |
@@ -617,5 +628,5 @@ rien perdre. Le jury dispose toujours, en plus, d'une **vue normalisée**
 | 10 | Format exact de l'export Orébut et disponibilité du référentiel PN 2027 (CE et niveaux absents de la pré-version) ? Lecture possible depuis ScoDoc 9 ? | OPEN | à vérifier |
 | 11 | Moodle LTI et Apogée/Pégase sont-ils indispensables au pilote si ScoDoc fournit les inscriptions ? Proposition : ScoDoc et CSV au MVP, le reste juste après. | OPEN | — |
 | 12 | Combien de temps conserver le PAÉ après la sortie de l'étudiant (DPO) ? | OPEN | — |
-| 13 | Le stage ou l'alternance est-il déclaré par l'étudiant, ou créé par l'équipe (ou importé, ex. depuis MonStage) ? Le tuteur entreprise doit-il pouvoir déposer un retour (trace) ? | OPEN | proposition : déclaré par l'étudiant ou importé ; retour du tuteur par lien de dépôt, en COULD |
+| 13 | Le stage ou l'alternance est-il déclaré par l'étudiant, ou créé par l'équipe (ou importé, ex. depuis MonStage) ? Le tuteur entreprise doit-il pouvoir déposer un retour (trace) ? | EN PARTIE TRANCHÉ (2026-12-10) | déclaré par l'étudiant ou importé. **Évaluation conjointe** : le tuteur donne un retour par AC, consultatif (la validation reste aux enseignants responsables), **après le pilote** ; il faudra une connexion hors CAS (lien signé à durée limitée), à concevoir avec la sécurité |
 | 14 | Une situation personnelle doit-elle être validée (« reconnue ») par un enseignant avant d'apparaître dans un PAÉ final ? | OPEN | proposition : non, le jury juge la preuve |
