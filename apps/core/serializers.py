@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -53,3 +54,8 @@ class MeSerializer(serializers.ModelSerializer[User]):
         departments = {r.department.pk: r.department for r in self._active_roles(user)}
         ordered = sorted(departments.values(), key=lambda d: d.code)
         return list(DepartmentSummarySerializer(ordered, many=True).data)
+
+
+@extend_schema_field(OpenApiTypes.BINARY)
+class UploadField(serializers.FileField):
+    """Fichier envoyé en multipart : décrit comme binaire (et non comme une URL) dans le schéma."""

@@ -3,6 +3,9 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
 import { SituationForm } from "../components/situations/SituationForm";
+import { TraceDepositForm } from "../components/traces/TraceDepositForm";
+import { TraceList } from "../components/traces/TraceList";
+import { useMe } from "../hooks/useMe";
 import { toPayload, type SituationFormValues } from "../lib/situationForm";
 import { usePageTitle } from "../hooks/usePageTitle";
 import {
@@ -10,6 +13,7 @@ import {
   getV1SituationsRetrieveQueryKey,
   useV1SemestersList,
   useV1SituationsRetrieve,
+  useV1TracesList,
   v1SituationsDestroy,
   v1SituationsPartialUpdate,
 } from "../lib/api/generated/endpoints/v1/v1";
@@ -22,6 +26,8 @@ export default function SituationPage() {
   const queryClient = useQueryClient();
   const situation = useV1SituationsRetrieve(uuid);
   const semesters = useV1SemestersList();
+  const traces = useV1TracesList({ situation: uuid });
+  const { me } = useMe();
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   usePageTitle(situation.data?.title ?? "Situation");
@@ -137,6 +143,17 @@ export default function SituationPage() {
           {remove.isError && <p role="alert">{apiErrorMessages(remove.error).join(" ")}</p>}
         </>
       )}
+
+      {me?.is_student && <TraceDepositForm situation={s.uuid} />}
+      <section aria-labelledby="titre-traces" className="space-y-2">
+        <h2 id="titre-traces" className="text-lg font-semibold">
+          {me?.is_student ? "Mes traces de cette situation" : "Traces déposées"}
+        </h2>
+        {traces.isError && <p>Impossible de charger les traces.</p>}
+        {traces.data && (
+          <TraceList traces={traces.data.results} show={me?.is_student ? "situation" : "owner"} empty="Aucune trace pour l'instant." />
+        )}
+      </section>
     </article>
   );
 }

@@ -453,11 +453,176 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/traces/:
+    get:
+      operationId: v1_traces_list
+      description: 'Traces : bibliothèque de l''étudiant, traces suivies par l''équipe.'
+      parameters:
+      - in: query
+        name: context_status
+        schema:
+          type: string
+          enum:
+          - done
+          - to_contextualize
+        description: Contextualisation
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - document
+          - link
+          - photo
+          - text
+        description: Type
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Recherche dans le titre et le texte
+      - in: query
+        name: situation
+        schema:
+          type: string
+          format: uuid
+        description: Situation
+      - in: query
+        name: student
+        schema:
+          type: string
+          format: uuid
+        description: Étudiant (uuid)
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTraceList'
+          description: ''
+    post:
+      operationId: v1_traces_create
+      description: 'Traces : bibliothèque de l''étudiant, traces suivies par l''équipe.'
+      tags:
+      - v1
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TraceCreate'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Trace'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Trace'
+          description: ''
+  /api/v1/traces/{uuid}/:
+    get:
+      operationId: v1_traces_retrieve
+      description: 'Traces : bibliothèque de l''étudiant, traces suivies par l''équipe.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) trace.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Trace'
+          description: ''
+    patch:
+      operationId: v1_traces_partial_update
+      description: 'Traces : bibliothèque de l''étudiant, traces suivies par l''équipe.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) trace.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTraceUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTraceUpdate'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Trace'
+          description: ''
+    delete:
+      operationId: v1_traces_destroy
+      description: 'Traces : bibliothèque de l''étudiant, traces suivies par l''équipe.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) trace.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
 components:
   schemas:
     BlankEnum:
       enum:
       - ''
+    Caption:
+      type: object
+      properties:
+        id:
+          type: integer
+        caption:
+          type: string
+          maxLength: 255
+      required:
+      - caption
+      - id
     Competence:
       type: object
       properties:
@@ -499,6 +664,14 @@ components:
       - short_name
       - track
       - uuid
+    ContextStatusEnum:
+      enum:
+      - to_contextualize
+      - done
+      type: string
+      description: |-
+        * `to_contextualize` - À contextualiser
+        * `done` - Contextualisée
     DepartmentSummary:
       type: object
       properties:
@@ -904,6 +1077,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Situation'
+    PaginatedTraceList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Trace'
     PatchedSituation:
       type: object
       properties:
@@ -965,6 +1161,35 @@ components:
         can_edit:
           type: boolean
           readOnly: true
+    PatchedTraceUpdate:
+      type: object
+      description: 'Modification (JSON) : textes, situation, contextualisation, légendes.'
+      properties:
+        situation:
+          type: string
+          format: uuid
+        title:
+          type: string
+          title: Titre
+          maxLength: 200
+        body:
+          type: string
+          title: Texte
+        url:
+          title: Lien
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 500
+          - type: string
+            maxLength: 0
+        contextualization:
+          $ref: '#/components/schemas/TraceContext'
+        captions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Caption'
+          writeOnly: true
     Programme:
       type: object
       properties:
@@ -1244,6 +1469,26 @@ components:
         * `session` - Séance
         * `practice_analysis` - Analyse de pratique
         * `personal` - Situation personnelle
+    SituationRef:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+          title: Titre
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/SituationKindEnum'
+          readOnly: true
+          title: Type
+      required:
+      - kind
+      - title
+      - uuid
     SourceEnum:
       enum:
       - pn2027
@@ -1303,6 +1548,206 @@ components:
       required:
       - academic_year
       - file
+    Trace:
+      type: object
+      description: Trace telle qu'on la lit.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/TraceKindEnum'
+          readOnly: true
+          title: Type
+        title:
+          type: string
+          readOnly: true
+          title: Titre
+        body:
+          type: string
+          readOnly: true
+          title: Texte
+        url:
+          type: string
+          format: uri
+          readOnly: true
+          title: Lien
+        captured_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Déposée le
+        situation:
+          allOf:
+          - $ref: '#/components/schemas/SituationRef'
+          readOnly: true
+        owner:
+          allOf:
+          - $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/TraceFile'
+          readOnly: true
+        contextualization:
+          allOf:
+          - $ref: '#/components/schemas/TraceContext'
+          readOnly: true
+        context_status:
+          allOf:
+          - $ref: '#/components/schemas/ContextStatusEnum'
+          readOnly: true
+          title: Contextualisation
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        can_edit:
+          type: boolean
+          readOnly: true
+      required:
+      - body
+      - can_edit
+      - captured_at
+      - context_status
+      - contextualization
+      - created_at
+      - files
+      - kind
+      - owner
+      - situation
+      - title
+      - updated_at
+      - url
+      - uuid
+    TraceContext:
+      type: object
+      description: 'Contextualisation : qui (seul ou en équipe, ma part), quand, quoi,
+        où.'
+      properties:
+        who:
+          type: string
+          default: ''
+          maxLength: 2000
+        when:
+          type: string
+          default: ''
+          maxLength: 2000
+        what:
+          type: string
+          default: ''
+          maxLength: 2000
+        where:
+          type: string
+          default: ''
+          maxLength: 2000
+    TraceCreate:
+      type: object
+      description: Dépôt d'une trace (multipart).
+      properties:
+        situation:
+          type: string
+          format: uuid
+        title:
+          type: string
+          title: Titre
+          maxLength: 200
+        body:
+          type: string
+          title: Texte
+        url:
+          title: Lien
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 500
+          - type: string
+            maxLength: 0
+        client_uuid:
+          type: string
+          format: uuid
+          nullable: true
+        files:
+          type: array
+          items:
+            type: string
+            format: binary
+          maxItems: 10
+      required:
+      - situation
+      - title
+    TraceFile:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        sha256:
+          type: string
+          readOnly: true
+        mime:
+          type: string
+          readOnly: true
+        size:
+          type: integer
+          readOnly: true
+        width:
+          type: integer
+          readOnly: true
+          nullable: true
+        height:
+          type: integer
+          readOnly: true
+          nullable: true
+        caption:
+          type: string
+          title: Légende
+          maxLength: 255
+      required:
+      - height
+      - id
+      - mime
+      - sha256
+      - size
+      - width
+    TraceKindEnum:
+      enum:
+      - photo
+      - document
+      - link
+      - text
+      type: string
+      description: |-
+        * `photo` - Photo
+        * `document` - Document
+        * `link` - Lien
+        * `text` - Texte
+    TraceOwner:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        last_name:
+          type: string
+          readOnly: true
+          title: Nom
+        first_name:
+          type: string
+          readOnly: true
+          title: Prénom
+      required:
+      - first_name
+      - last_name
+      - uuid
     Track:
       type: object
       properties:

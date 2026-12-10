@@ -29,15 +29,20 @@ import type {
   PaginatedProgrammeSummaryList,
   PaginatedSemesterList,
   PaginatedSituationList,
+  PaginatedTraceList,
   PatchedSituation,
+  PatchedTraceUpdate,
   Programme,
   Semester,
   Situation,
   StudentImportRequest,
+  Trace,
+  TraceCreate,
   V1EnrollmentsListParams,
   V1ProgrammesListParams,
   V1SemestersListParams,
-  V1SituationsListParams
+  V1SituationsListParams,
+  V1TracesListParams
 } from '../../model';
 
 import { apiClient } from '../../../../http';
@@ -1713,6 +1718,493 @@ export function useV1SituationsDestroy<TData = Awaited<ReturnType<typeof v1Situa
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1SituationsDestroyQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Traces : bibliothèque de l'étudiant, traces suivies par l'équipe.
+ */
+export const v1TracesList = (
+    params?: V1TracesListParams,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<PaginatedTraceList>(
+      {url: `/api/v1/traces/`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1TracesListQueryKey = (params?: V1TracesListParams,) => {
+    return [
+    `/api/v1/traces/`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getV1TracesListQueryOptions = <TData = Awaited<ReturnType<typeof v1TracesList>>, TError = ErrorType<unknown>>(params?: V1TracesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TracesList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1TracesListQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1TracesList>>> = ({ signal }) => v1TracesList(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1TracesList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1TracesListQueryResult = NonNullable<Awaited<ReturnType<typeof v1TracesList>>>
+export type V1TracesListQueryError = ErrorType<unknown>
+
+
+/** Traces : bibliothèque de l'étudiant, traces suivies par l'équipe. */
+export function useV1TracesList<TData = Awaited<ReturnType<typeof v1TracesList>>, TError = ErrorType<unknown>>(
+ params: undefined |  V1TracesListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TracesList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TracesList>>,
+          TError,
+          Awaited<ReturnType<typeof v1TracesList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Traces : bibliothèque de l'étudiant, traces suivies par l'équipe. */
+export function useV1TracesList<TData = Awaited<ReturnType<typeof v1TracesList>>, TError = ErrorType<unknown>>(
+ params?: V1TracesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TracesList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TracesList>>,
+          TError,
+          Awaited<ReturnType<typeof v1TracesList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Traces : bibliothèque de l'étudiant, traces suivies par l'équipe. */
+export function useV1TracesList<TData = Awaited<ReturnType<typeof v1TracesList>>, TError = ErrorType<unknown>>(
+ params?: V1TracesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TracesList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Traces : bibliothèque de l'étudiant, traces suivies par l'équipe. */
+export function useV1TracesList<TData = Awaited<ReturnType<typeof v1TracesList>>, TError = ErrorType<unknown>>(
+ params?: V1TracesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TracesList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1TracesListQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Traces : bibliothèque de l'étudiant, traces suivies par l'équipe.
+ */
+export const v1TracesCreate = (
+    traceCreate: TraceCreate,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+formData.append(`situation`, traceCreate.situation);
+formData.append(`title`, traceCreate.title);
+if(traceCreate.body !== undefined) {
+ formData.append(`body`, traceCreate.body);
+ }
+if(traceCreate.url !== undefined) {
+ formData.append(`url`, traceCreate.url);
+ }
+if(traceCreate.client_uuid !== undefined && traceCreate.client_uuid !== null) {
+ formData.append(`client_uuid`, traceCreate.client_uuid);
+ }
+if(traceCreate.files !== undefined) {
+ traceCreate.files.forEach(value => formData.append(`files`, value));
+ }
+
+      return apiClient<Trace>(
+      {url: `/api/v1/traces/`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1TracesCreateQueryKey = (traceCreate?: TraceCreate,) => {
+    return [
+    'POST', `/api/v1/traces/`, traceCreate
+    ] as const;
+    }
+
+
+export const getV1TracesCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1TracesCreate>>, TError = ErrorType<unknown>>(traceCreate: TraceCreate, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TracesCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1TracesCreateQueryKey(traceCreate);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1TracesCreate>>> = ({ signal }) => v1TracesCreate(traceCreate, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1TracesCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1TracesCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1TracesCreate>>>
+export type V1TracesCreateQueryError = ErrorType<unknown>
+
+
+/** Traces : bibliothèque de l'étudiant, traces suivies par l'équipe. */
+export function useV1TracesCreate<TData = Awaited<ReturnType<typeof v1TracesCreate>>, TError = ErrorType<unknown>>(
+ traceCreate: TraceCreate, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TracesCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TracesCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1TracesCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Traces : bibliothèque de l'étudiant, traces suivies par l'équipe. */
+export function useV1TracesCreate<TData = Awaited<ReturnType<typeof v1TracesCreate>>, TError = ErrorType<unknown>>(
+ traceCreate: TraceCreate, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TracesCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TracesCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1TracesCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Traces : bibliothèque de l'étudiant, traces suivies par l'équipe. */
+export function useV1TracesCreate<TData = Awaited<ReturnType<typeof v1TracesCreate>>, TError = ErrorType<unknown>>(
+ traceCreate: TraceCreate, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TracesCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Traces : bibliothèque de l'étudiant, traces suivies par l'équipe. */
+export function useV1TracesCreate<TData = Awaited<ReturnType<typeof v1TracesCreate>>, TError = ErrorType<unknown>>(
+ traceCreate: TraceCreate, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TracesCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1TracesCreateQueryOptions(traceCreate,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Traces : bibliothèque de l'étudiant, traces suivies par l'équipe.
+ */
+export const v1TracesRetrieve = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Trace>(
+      {url: `/api/v1/traces/${uuid}/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1TracesRetrieveQueryKey = (uuid: string,) => {
+    return [
+    `/api/v1/traces/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1TracesRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1TracesRetrieve>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TracesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1TracesRetrieveQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1TracesRetrieve>>> = ({ signal }) => v1TracesRetrieve(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1TracesRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1TracesRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1TracesRetrieve>>>
+export type V1TracesRetrieveQueryError = ErrorType<unknown>
+
+
+/** Traces : bibliothèque de l'étudiant, traces suivies par l'équipe. */
+export function useV1TracesRetrieve<TData = Awaited<ReturnType<typeof v1TracesRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TracesRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TracesRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1TracesRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Traces : bibliothèque de l'étudiant, traces suivies par l'équipe. */
+export function useV1TracesRetrieve<TData = Awaited<ReturnType<typeof v1TracesRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TracesRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TracesRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1TracesRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Traces : bibliothèque de l'étudiant, traces suivies par l'équipe. */
+export function useV1TracesRetrieve<TData = Awaited<ReturnType<typeof v1TracesRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TracesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Traces : bibliothèque de l'étudiant, traces suivies par l'équipe. */
+export function useV1TracesRetrieve<TData = Awaited<ReturnType<typeof v1TracesRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TracesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1TracesRetrieveQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Traces : bibliothèque de l'étudiant, traces suivies par l'équipe.
+ */
+export const v1TracesPartialUpdate = (
+    uuid: string,
+    patchedTraceUpdate?: PatchedTraceUpdate,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Trace>(
+      {url: `/api/v1/traces/${uuid}/`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: patchedTraceUpdate, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1TracesPartialUpdateQueryKey = (uuid: string,
+    patchedTraceUpdate?: PatchedTraceUpdate,) => {
+    return [
+    'PATCH', `/api/v1/traces/${uuid}/`, patchedTraceUpdate
+    ] as const;
+    }
+
+
+export const getV1TracesPartialUpdateQueryOptions = <TData = Awaited<ReturnType<typeof v1TracesPartialUpdate>>, TError = ErrorType<unknown>>(uuid: string,
+    patchedTraceUpdate?: PatchedTraceUpdate, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TracesPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1TracesPartialUpdateQueryKey(uuid,patchedTraceUpdate);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1TracesPartialUpdate>>> = ({ signal }) => v1TracesPartialUpdate(uuid,patchedTraceUpdate, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1TracesPartialUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1TracesPartialUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof v1TracesPartialUpdate>>>
+export type V1TracesPartialUpdateQueryError = ErrorType<unknown>
+
+
+/** Traces : bibliothèque de l'étudiant, traces suivies par l'équipe. */
+export function useV1TracesPartialUpdate<TData = Awaited<ReturnType<typeof v1TracesPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedTraceUpdate: undefined |  PatchedTraceUpdate, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TracesPartialUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TracesPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1TracesPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Traces : bibliothèque de l'étudiant, traces suivies par l'équipe. */
+export function useV1TracesPartialUpdate<TData = Awaited<ReturnType<typeof v1TracesPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedTraceUpdate?: PatchedTraceUpdate, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TracesPartialUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TracesPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1TracesPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Traces : bibliothèque de l'étudiant, traces suivies par l'équipe. */
+export function useV1TracesPartialUpdate<TData = Awaited<ReturnType<typeof v1TracesPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedTraceUpdate?: PatchedTraceUpdate, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TracesPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Traces : bibliothèque de l'étudiant, traces suivies par l'équipe. */
+export function useV1TracesPartialUpdate<TData = Awaited<ReturnType<typeof v1TracesPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedTraceUpdate?: PatchedTraceUpdate, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TracesPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1TracesPartialUpdateQueryOptions(uuid,patchedTraceUpdate,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Traces : bibliothèque de l'étudiant, traces suivies par l'équipe.
+ */
+export const v1TracesDestroy = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<void>(
+      {url: `/api/v1/traces/${uuid}/`, method: 'DELETE', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1TracesDestroyQueryKey = (uuid: string,) => {
+    return [
+    'DELETE', `/api/v1/traces/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1TracesDestroyQueryOptions = <TData = Awaited<ReturnType<typeof v1TracesDestroy>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TracesDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1TracesDestroyQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1TracesDestroy>>> = ({ signal }) => v1TracesDestroy(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1TracesDestroy>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1TracesDestroyQueryResult = NonNullable<Awaited<ReturnType<typeof v1TracesDestroy>>>
+export type V1TracesDestroyQueryError = ErrorType<unknown>
+
+
+/** Traces : bibliothèque de l'étudiant, traces suivies par l'équipe. */
+export function useV1TracesDestroy<TData = Awaited<ReturnType<typeof v1TracesDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TracesDestroy>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TracesDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1TracesDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Traces : bibliothèque de l'étudiant, traces suivies par l'équipe. */
+export function useV1TracesDestroy<TData = Awaited<ReturnType<typeof v1TracesDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TracesDestroy>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TracesDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1TracesDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Traces : bibliothèque de l'étudiant, traces suivies par l'équipe. */
+export function useV1TracesDestroy<TData = Awaited<ReturnType<typeof v1TracesDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TracesDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Traces : bibliothèque de l'étudiant, traces suivies par l'équipe. */
+export function useV1TracesDestroy<TData = Awaited<ReturnType<typeof v1TracesDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TracesDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1TracesDestroyQueryOptions(uuid,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
