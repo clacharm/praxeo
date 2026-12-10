@@ -11,6 +11,15 @@ updates:
     directory: /frontend
     schedule: { interval: weekly, day: monday }
     open-pull-requests-limit: 5
+    # Versions majeures bloquées par l'outillage (décision APMP versions-outillage-front) :
+    # eslint-plugin-jsx-a11y n'accepte pas ESLint 10, typescript-eslint n'accepte pas TypeScript 7.
+    ignore:
+      - dependency-name: eslint
+        versions: [">=10"]
+      - dependency-name: "@eslint/js"
+        versions: [">=10"]
+      - dependency-name: typescript
+        versions: [">=7"]
     groups:
       front-dev:
         dependency-type: development
