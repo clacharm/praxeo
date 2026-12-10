@@ -7,6 +7,7 @@ const HomePage = lazy(() => import("./pages/HomePage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 const ReferentialPage = lazy(() => import("./pages/ReferentialPage"));
 const StudentsPage = lazy(() => import("./pages/StudentsPage"));
+const StudentPage = lazy(() => import("./pages/StudentPage"));
 const SituationsPage = lazy(() => import("./pages/SituationsPage"));
 const SituationPage = lazy(() => import("./pages/SituationPage"));
 const LibraryPage = lazy(() => import("./pages/LibraryPage"));
@@ -20,6 +21,7 @@ export const routes: RouteObject[] = [
       { index: true, element: <HomePage /> },
       { path: "referentiel", element: <ReferentialPage /> },
       { path: "etudiants", element: <StudentsPage /> },
+      { path: "etudiants/:uuid", element: <StudentPage /> },
       { path: "situations", element: <SituationsPage /> },
       { path: "situations/:uuid", element: <SituationPage /> },
       { path: "bibliotheque", element: <LibraryPage /> },

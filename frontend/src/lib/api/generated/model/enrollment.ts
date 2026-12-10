@@ -12,6 +12,7 @@ export interface Enrollment {
   readonly uuid: string;
   readonly student: Student;
   readonly semester: string;
+  readonly semester_label: string;
   /** @nullable */
   readonly track: string | null;
   readonly groups: readonly string[];

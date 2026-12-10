@@ -21,6 +21,7 @@ from .serializers import SituationSerializer
             OpenApiParameter("kind", str, enum=Situation.Kind.values, description="Type"),
             OpenApiParameter("origin", str, enum=Situation.Origin.values, description="Origine"),
             OpenApiParameter("semester", OpenApiTypes.UUID, description="Semestre"),
+            OpenApiParameter("student", OpenApiTypes.UUID, description="Étudiant propriétaire (uuid)"),
         ]
     )
 )
@@ -39,11 +40,12 @@ class SituationViewSet(ScopedModelViewSet):
             qs = qs.filter(kind=kind)
         if (origin := params.get("origin")) in Situation.Origin.values:
             qs = qs.filter(origin=origin)
-        if semester := params.get("semester"):
-            try:
-                qs = qs.filter(semester=uuid.UUID(semester))
-            except ValueError:  # identifiant mal formé : aucun résultat
-                return qs.none()
+        for name, field in (("semester", "semester"), ("student", "owner__uuid")):
+            if value := params.get(name):
+                try:
+                    qs = qs.filter(**{field: uuid.UUID(value)})
+                except ValueError:  # identifiant mal formé : aucun résultat
+                    return qs.none()
         return qs
 
     def perform_destroy(self, instance: Situation) -> None:

@@ -41,11 +41,15 @@ class EnrollmentSerializer(serializers.ModelSerializer[Enrollment]):
     semester = serializers.PrimaryKeyRelatedField[Semester](read_only=True)
     track = serializers.SlugRelatedField[Enrollment](slug_field="code", read_only=True, allow_null=True)
     groups = serializers.SlugRelatedField[Group](slug_field="name", many=True, read_only=True)
+    semester_label = serializers.SerializerMethodField()
 
     class Meta:
         model = Enrollment
-        fields = ["uuid", "student", "semester", "track", "groups", "status"]
+        fields = ["uuid", "student", "semester", "semester_label", "track", "groups", "status"]
         read_only_fields = fields
+
+    def get_semester_label(self, obj: Enrollment) -> str:
+        return f"S{obj.semester.number} · {obj.semester.academic_year}"
 
 
 class StudentImportRequestSerializer(serializers.Serializer[None]):

@@ -17,4 +17,6 @@ export type V1SituationsListParams = {
   page?: number;
   /** Semestre */
   semester?: string;
+  /** Étudiant propriétaire (uuid) */
+  student?: string;
 };

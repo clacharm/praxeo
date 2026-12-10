@@ -57,6 +57,12 @@ paths:
           - active
           - archived
         description: Statut
+      - in: query
+        name: student
+        schema:
+          type: string
+          format: uuid
+        description: Étudiant (uuid)
       tags:
       - v1
       security:
@@ -303,6 +309,12 @@ paths:
           type: string
           format: uuid
         description: Semestre
+      - in: query
+        name: student
+        schema:
+          type: string
+          format: uuid
+        description: Étudiant propriétaire (uuid)
       tags:
       - v1
       security:
@@ -705,6 +717,9 @@ components:
           type: string
           format: uuid
           readOnly: true
+        semester_label:
+          type: string
+          readOnly: true
         track:
           type: string
           readOnly: true
@@ -723,6 +738,7 @@ components:
       required:
       - groups
       - semester
+      - semester_label
       - status
       - student
       - track
@@ -931,8 +947,14 @@ components:
           items:
             $ref: '#/components/schemas/DepartmentSummary'
           readOnly: true
+        dev_login:
+          type: boolean
+          description: 'Lien « changer de compte » (développement seulement : super-utilisateur
+            ou session ouverte par lui).'
+          readOnly: true
       required:
       - departments
+      - dev_login
       - email
       - first_name
       - is_student

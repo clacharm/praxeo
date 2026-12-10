@@ -15,6 +15,7 @@ const student: Me = {
   last_name: "Martin",
   email: "alice@example.org",
   is_student: true,
+  dev_login: false,
   roles: [],
   departments: [],
 };

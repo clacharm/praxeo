@@ -47,6 +47,18 @@ export function AppShell() {
               )}
             </ul>
           </nav>
+          {me && (
+            <p className="ml-auto flex items-center gap-3 text-sm text-slate-700">
+              <span>
+                {me.first_name} {me.last_name}
+              </span>
+              {me.dev_login && (
+                <a href="/auth/dev/" className="rounded border border-amber-500 bg-amber-50 px-2 py-0.5 text-amber-900 underline">
+                  Changer de compte (dév.)
+                </a>
+              )}
+            </p>
+          )}
         </div>
       </header>
       <main id="contenu" tabIndex={-1} className="mx-auto max-w-5xl px-4 py-6 focus:outline-none">

@@ -6,3 +6,6 @@ class AuthzConfig(AppConfig):
     name = "apps.authz"
     label = "authz"
     verbose_name = "Authentification et droits"
+
+    def ready(self) -> None:
+        from . import checks  # noqa: F401  (enregistre les vérifications)

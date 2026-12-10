@@ -1,3 +1,5 @@
+import { Link } from "react-router";
+
 import { useV1EnrollmentsList } from "../../lib/api/generated/endpoints/v1/v1";
 
 /** Étudiants inscrits (actifs) à un semestre. */
@@ -24,7 +26,11 @@ export function EnrollmentTable({ semester }: { semester: string }) {
       <tbody>
         {rows.map((e) => (
           <tr key={e.uuid} className="border-b border-slate-100">
-            <td className="py-1 pr-4">{e.student.last_name}</td>
+            <td className="py-1 pr-4">
+              <Link to={`/etudiants/${e.student.uuid}`} className="text-praxeo-700 underline">
+                {e.student.last_name}
+              </Link>
+            </td>
             <td className="py-1 pr-4">{e.student.first_name}</td>
             <td className="py-1 pr-4">{e.student.email}</td>
             <td className="py-1 pr-4">{e.track ?? "—"}</td>

@@ -19,4 +19,4 @@ class MeView(APIView):
     @extend_schema(responses=MeSerializer)
     def get(self, request: Request) -> Response:
         # Permission par défaut IsAuthenticated : l'utilisateur n'est jamais anonyme ici.
-        return Response(MeSerializer(cast(User, request.user)).data)
+        return Response(MeSerializer(cast(User, request.user), context={"request": request}).data)

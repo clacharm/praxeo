@@ -49,6 +49,7 @@ class EnrollmentPagination(PageNumberPagination):
     list=extend_schema(
         parameters=[
             OpenApiParameter("semester", OpenApiTypes.UUID, description="Semestre"),
+            OpenApiParameter("student", OpenApiTypes.UUID, description="Étudiant (uuid)"),
             OpenApiParameter("status", str, enum=Enrollment.Status.values, description="Statut"),
         ]
     )
@@ -61,15 +62,16 @@ class EnrollmentViewSet(ScopedViewSet, mixins.ListModelMixin, mixins.RetrieveMod
     pagination_class = EnrollmentPagination
 
     def base_queryset(self) -> QuerySet[Any]:
-        qs = Enrollment.objects.select_related("student", "track").prefetch_related(
+        qs = Enrollment.objects.select_related("student", "track", "semester__academic_year").prefetch_related(
             Prefetch("groups", queryset=Group.objects.order_by("kind", "name"))
         )
         params = self.request.query_params
-        if semester := params.get("semester"):
-            try:
-                qs = qs.filter(semester=uuid.UUID(semester))
-            except ValueError:  # identifiant mal formé : aucun résultat
-                return qs.none()
+        for name, field in (("semester", "semester"), ("student", "student__uuid")):
+            if value := params.get(name):
+                try:
+                    qs = qs.filter(**{field: uuid.UUID(value)})
+                except ValueError:  # identifiant mal formé : aucun résultat
+                    return qs.none()
         if (state := params.get("status")) in Enrollment.Status.values:
             qs = qs.filter(status=state)
         return qs

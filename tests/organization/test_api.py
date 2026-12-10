@@ -37,7 +37,8 @@ def test_liste_des_inscriptions_sans_nip(client, promo):
     data = response.json()
     assert data["count"] == 2
     first = data["results"][0]
-    assert set(first) == {"uuid", "student", "semester", "track", "groups", "status"}
+    assert set(first) == {"uuid", "student", "semester", "semester_label", "track", "groups", "status"}
+    assert first["semester_label"] == f"S1 · {promo.s1.academic_year}"
     assert set(first["student"]) == {"uuid", "last_name", "first_name", "email"}
     body = json.dumps(data)
     for enrollment in (promo.alice, promo.bruno):
@@ -52,6 +53,9 @@ def test_filtres(client, promo):
     assert client.get("/api/v1/enrollments/", {"semester": "pas-un-uuid"}).json()["count"] == 0
     groups = client.get("/api/v1/enrollments/", {"semester": str(promo.s1.pk)}).json()["results"]
     assert sorted(g for e in groups for g in e["groups"]) == ["TD1", "TD2"]
+    alice = client.get("/api/v1/enrollments/", {"student": str(promo.alice.student.uuid)}).json()["results"]
+    assert [e["uuid"] for e in alice] == [str(promo.alice.pk)]
+    assert client.get("/api/v1/enrollments/", {"student": "pas-un-uuid"}).json()["count"] == 0
 
 
 def test_semestres_avec_groupes(client, promo):

@@ -314,6 +314,9 @@ def test_filtres(client, promo):
     assert count(origin="personal") == 1
     assert count(semester=str(promo.s1.pk)) == 1
     assert count(semester="pas-un-uuid") == 0
+    assert count(student=str(promo.alice.student.uuid)) == 1
+    assert count(student=str(promo.bruno.student.uuid)) == 0
+    assert count(student="pas-un-uuid") == 0
 
 
 @pytest.mark.api

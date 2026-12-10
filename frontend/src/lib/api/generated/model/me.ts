@@ -21,4 +21,6 @@ export interface Me {
   readonly is_student: boolean;
   readonly roles: readonly Role[];
   readonly departments: readonly DepartmentSummary[];
+  /** Lien « changer de compte » (développement seulement : super-utilisateur ou session ouverte par lui). */
+  readonly dev_login: boolean;
 }
