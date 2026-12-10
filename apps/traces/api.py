@@ -86,6 +86,7 @@ class ThumbnailView(APIView):
             OpenApiParameter("kind", str, enum=Trace.Kind.values, description="Type"),
             OpenApiParameter("context_status", str, enum=Trace.ContextStatus.values, description="Contextualisation"),
             OpenApiParameter("q", str, description="Recherche dans le titre et le texte"),
+            OpenApiParameter("used", OpenApiTypes.BOOL, description="Déjà utilisée comme preuve, ou non"),
         ]
     ),
     create=extend_schema(
@@ -110,7 +111,8 @@ class TraceViewSet(ScopedModelViewSet):
 
     def base_queryset(self) -> QuerySet[Any]:
         qs = Trace.objects.select_related("situation", "owner").prefetch_related(
-            Prefetch("files", queryset=TraceFile.objects.select_related("stored_file"))
+            Prefetch("files", queryset=TraceFile.objects.select_related("stored_file")),
+            "proofs__portfolio__competence",
         )
         params = self.request.query_params
         for name, field in (("situation", "situation"), ("student", "owner__uuid")):
@@ -125,6 +127,8 @@ class TraceViewSet(ScopedModelViewSet):
             qs = qs.filter(context_status=status)
         if q := params.get("q", "").strip():
             qs = qs.filter(Q(title__icontains=q) | Q(body__icontains=q))
+        if (used := params.get("used")) in ("true", "false"):
+            qs = qs.filter(proofs__isnull=used == "false").distinct()
         return qs
 
     def create(self, request: Request, *args: Any, **kwargs: Any) -> Response:
@@ -143,6 +147,10 @@ class TraceViewSet(ScopedModelViewSet):
         return super().create(request, *args, **kwargs)
 
     def perform_destroy(self, instance: Trace) -> None:
+        if instance.proofs.exists():
+            raise ValidationError(
+                "Cette trace sert de preuve dans un PAÉ : retirez d'abord la preuve, puis supprimez la trace."
+            )
         # Suppression douce : la trace disparaît partout, ses fichiers restent pour le ménage.
         instance.deleted_at = timezone.now()
         instance.save(update_fields=["deleted_at", "updated_at"])

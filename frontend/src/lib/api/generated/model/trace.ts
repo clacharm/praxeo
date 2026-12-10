@@ -11,6 +11,7 @@ import type { TraceContext } from './traceContext';
 import type { TraceFile } from './traceFile';
 import type { TraceKindEnum } from './traceKindEnum';
 import type { TraceOwner } from './traceOwner';
+import type { TraceUse } from './traceUse';
 
 /**
  * Trace telle qu'on la lit.
@@ -30,4 +31,5 @@ export interface Trace {
   readonly created_at: string;
   readonly updated_at: string;
   readonly can_edit: boolean;
+  readonly uses: readonly TraceUse[];
 }

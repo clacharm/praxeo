@@ -125,6 +125,20 @@ situation institutionnelle d'un semestre où son inscription est active
 personne. Les fichiers d'une trace sont lisibles par qui voit la trace
 (`trace_file_referent`, enregistré avec `register_file_referent`).
 
+## PAÉ et preuves (`apps/pae`)
+
+| Qui | Voit | Modifie |
+|---|---|---|
+| Étudiant | ses PAÉ et ses preuves | ses preuves (avec ses traces, dans ses PAÉ) |
+| Directeur | les PAÉ des étudiants inscrits dans son département | — |
+| `pae_referent` | les PAÉ des étudiants qu'il suit | — |
+| `competence_lead` | les PAÉ de **sa** compétence, pour les étudiants de son département | — |
+| `situation_lead` | les preuves dont la trace vient de **sa** situation (pas le PAÉ) | — |
+
+Une preuve dont la trace est supprimée n'est vue de personne. Une trace qui sert
+de preuve ne peut pas être supprimée. Les fichiers d'une trace sont lisibles par
+qui voit une preuve qui l'utilise (`proof_file_referent`).
+
 ## Vues dispensées
 
 Seules quelques vues de `/api/v1/` ne servent aucun modèle filtrable. Elles

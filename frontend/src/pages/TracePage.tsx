@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
+import { UseAsProof } from "../components/pae/UseAsProof";
 import { ContextForm } from "../components/traces/ContextForm";
 import { usePageTitle } from "../hooks/usePageTitle";
 import {
@@ -160,6 +161,8 @@ export default function TracePage() {
         </h2>
         <ContextForm key={t.uuid} trace={t} />
       </section>
+
+      {(t.can_edit || t.uses.length > 0) && <UseAsProof trace={t} />}
 
       {t.can_edit && !editing && (
         <div className="flex flex-wrap gap-3">

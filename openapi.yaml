@@ -179,6 +179,59 @@ paths:
               schema:
                 $ref: '#/components/schemas/Me'
           description: ''
+  /api/v1/portfolios/:
+    get:
+      operationId: v1_portfolios_list
+      description: 'PAÉ : un par compétence ouverte. La liste ouvre les PAÉ manquants
+        de l''étudiant consulté.'
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - in: query
+        name: student
+        schema:
+          type: string
+          format: uuid
+        description: Étudiant (uuid)
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPortfolioList'
+          description: ''
+  /api/v1/portfolios/{uuid}/:
+    get:
+      operationId: v1_portfolios_retrieve
+      description: 'PAÉ : un par compétence ouverte. La liste ouvre les PAÉ manquants
+        de l''étudiant consulté.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) PAÉ.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortfolioDetail'
+          description: ''
   /api/v1/programmes/:
     get:
       operationId: v1_programmes_list
@@ -224,6 +277,151 @@ paths:
               schema:
                 $ref: '#/components/schemas/Programme'
           description: ''
+  /api/v1/proofs/:
+    get:
+      operationId: v1_proofs_list
+      description: 'Preuves : usage d''une trace dans un PAÉ, avec ses AC et son analyse
+        « prouver ».'
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - in: query
+        name: portfolio
+        schema:
+          type: string
+          format: uuid
+        description: PAÉ
+      - in: query
+        name: situation
+        schema:
+          type: string
+          format: uuid
+        description: Situation de la trace
+      - in: query
+        name: trace
+        schema:
+          type: string
+          format: uuid
+        description: Trace
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProofList'
+          description: ''
+    post:
+      operationId: v1_proofs_create
+      description: 'Preuves : usage d''une trace dans un PAÉ, avec ses AC et son analyse
+        « prouver ».'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProofCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProofCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProofCreate'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proof'
+          description: ''
+  /api/v1/proofs/{uuid}/:
+    get:
+      operationId: v1_proofs_retrieve
+      description: 'Preuves : usage d''une trace dans un PAÉ, avec ses AC et son analyse
+        « prouver ».'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) preuve.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proof'
+          description: ''
+    patch:
+      operationId: v1_proofs_partial_update
+      description: 'Preuves : usage d''une trace dans un PAÉ, avec ses AC et son analyse
+        « prouver ».'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) preuve.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProofUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProofUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProofUpdate'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proof'
+          description: ''
+    delete:
+      operationId: v1_proofs_destroy
+      description: 'Preuves : usage d''une trace dans un PAÉ, avec ses AC et son analyse
+        « prouver ».'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) preuve.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/semesters/:
     get:
       operationId: v1_semesters_list
@@ -511,6 +709,11 @@ paths:
           type: string
           format: uuid
         description: Étudiant (uuid)
+      - in: query
+        name: used
+        schema:
+          type: boolean
+        description: Déjà utilisée comme preuve, ou non
       tags:
       - v1
       security:
@@ -676,6 +879,47 @@ components:
       - short_name
       - track
       - uuid
+    CompetenceRef:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: integer
+          readOnly: true
+          title: Numéro
+        short_name:
+          type: string
+          readOnly: true
+          title: Nom court
+        name:
+          type: string
+          readOnly: true
+          title: Intitulé
+      required:
+      - name
+      - number
+      - short_name
+      - uuid
+    ComponentRef:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+        text:
+          type: string
+          readOnly: true
+          title: Texte
+      required:
+      - code
+      - id
+      - text
     ContextStatusEnum:
       enum:
       - to_contextualize
@@ -970,6 +1214,28 @@ components:
       description: |-
         * `institutional` - Institutionnelle
         * `personal` - Personnelle
+    OutcomeRef:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+        text:
+          type: string
+          readOnly: true
+          title: Texte
+        level:
+          type: integer
+          readOnly: true
+      required:
+      - code
+      - level
+      - text
+      - uuid
     OutcomeSummary:
       type: object
       properties:
@@ -1030,6 +1296,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Enrollment'
+    PaginatedPortfolioList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Portfolio'
     PaginatedProgrammeSummaryList:
       type: object
       required:
@@ -1053,6 +1342,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ProgrammeSummary'
+    PaginatedProofList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Proof'
     PaginatedSemesterList:
       type: object
       required:
@@ -1122,6 +1434,27 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Trace'
+    PatchedProofUpdate:
+      type: object
+      description: 'Modification : AC, CE, analyse et ordre. La trace et le PAÉ ne
+        changent pas.'
+      properties:
+        outcomes:
+          type: array
+          items:
+            type: string
+            format: uuid
+        components:
+          type: array
+          items:
+            type: integer
+        analysis:
+          $ref: '#/components/schemas/ProofAnalysis'
+        order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          title: Ordre
     PatchedSituation:
       type: object
       properties:
@@ -1212,6 +1545,128 @@ components:
           items:
             $ref: '#/components/schemas/Caption'
           writeOnly: true
+    Portfolio:
+      type: object
+      description: 'PAÉ dans une liste : compétence, niveau ouvert et compteurs.'
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        student:
+          allOf:
+          - $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+        competence:
+          allOf:
+          - $ref: '#/components/schemas/CompetenceRef'
+          readOnly: true
+        level:
+          type: integer
+          readOnly: true
+        proof_count:
+          type: integer
+          readOnly: true
+        complete_count:
+          type: integer
+          readOnly: true
+        outcome_count:
+          type: integer
+          readOnly: true
+        proven_outcome_count:
+          type: integer
+          readOnly: true
+      required:
+      - competence
+      - complete_count
+      - level
+      - outcome_count
+      - proof_count
+      - proven_outcome_count
+      - student
+      - uuid
+    PortfolioDetail:
+      type: object
+      description: 'PAÉ : AC ouverts (avec le nombre de preuves) et CE de la compétence.'
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        student:
+          allOf:
+          - $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+        competence:
+          allOf:
+          - $ref: '#/components/schemas/CompetenceRef'
+          readOnly: true
+        level:
+          type: integer
+          readOnly: true
+        proof_count:
+          type: integer
+          readOnly: true
+        complete_count:
+          type: integer
+          readOnly: true
+        outcome_count:
+          type: integer
+          readOnly: true
+        proven_outcome_count:
+          type: integer
+          readOnly: true
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/PortfolioOutcome'
+          readOnly: true
+        components:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComponentRef'
+          readOnly: true
+        can_edit:
+          type: boolean
+          readOnly: true
+      required:
+      - can_edit
+      - competence
+      - complete_count
+      - components
+      - level
+      - outcome_count
+      - outcomes
+      - proof_count
+      - proven_outcome_count
+      - student
+      - uuid
+    PortfolioOutcome:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+        text:
+          type: string
+          readOnly: true
+          title: Texte
+        level:
+          type: integer
+          readOnly: true
+        proof_count:
+          type: integer
+          readOnly: true
+      required:
+      - code
+      - level
+      - proof_count
+      - text
+      - uuid
     Programme:
       type: object
       properties:
@@ -1293,6 +1748,121 @@ components:
       - status
       - uuid
       - version
+    Proof:
+      type: object
+      description: Preuve telle qu'on la lit, avec sa trace.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        portfolio:
+          type: string
+          format: uuid
+          readOnly: true
+        competence:
+          allOf:
+          - $ref: '#/components/schemas/CompetenceRef'
+          readOnly: true
+        trace:
+          allOf:
+          - $ref: '#/components/schemas/Trace'
+          readOnly: true
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/OutcomeRef'
+          readOnly: true
+        components:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComponentRef'
+          readOnly: true
+        analysis:
+          allOf:
+          - $ref: '#/components/schemas/ProofAnalysis'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ProofStatusEnum'
+          readOnly: true
+        order:
+          type: integer
+          readOnly: true
+          title: Ordre
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        can_edit:
+          type: boolean
+          readOnly: true
+      required:
+      - analysis
+      - can_edit
+      - competence
+      - components
+      - created_at
+      - order
+      - outcomes
+      - portfolio
+      - status
+      - trace
+      - updated_at
+      - uuid
+    ProofAnalysis:
+      type: object
+      description: 'Analyse « prouver » : pourquoi c''est de qualité, comment je m''y
+        suis pris, ce qui montre que c''est moi.'
+      properties:
+        why:
+          type: string
+          default: ''
+          maxLength: 5000
+        how:
+          type: string
+          default: ''
+          maxLength: 5000
+        mine:
+          type: string
+          default: ''
+          maxLength: 5000
+    ProofCreate:
+      type: object
+      description: 'Ajout d''une preuve : une de ses traces, dans un de ses PAÉ.'
+      properties:
+        portfolio:
+          type: string
+          format: uuid
+        trace:
+          type: string
+          format: uuid
+        outcomes:
+          type: array
+          items:
+            type: string
+            format: uuid
+        components:
+          type: array
+          items:
+            type: integer
+        analysis:
+          $ref: '#/components/schemas/ProofAnalysis'
+      required:
+      - portfolio
+      - trace
+    ProofStatusEnum:
+      enum:
+      - incomplete
+      - complete
+      type: string
+      description: |-
+        * `incomplete` - Incomplète
+        * `complete` - Complète
     RejectedLine:
       type: object
       properties:
@@ -1634,6 +2204,11 @@ components:
         can_edit:
           type: boolean
           readOnly: true
+        uses:
+          type: array
+          items:
+            $ref: '#/components/schemas/TraceUse'
+          readOnly: true
       required:
       - body
       - can_edit
@@ -1648,6 +2223,7 @@ components:
       - title
       - updated_at
       - url
+      - uses
       - uuid
     TraceContext:
       type: object
@@ -1770,6 +2346,22 @@ components:
       - first_name
       - last_name
       - uuid
+    TraceUse:
+      type: object
+      description: Un usage de la trace comme preuve.
+      properties:
+        proof:
+          type: string
+          format: uuid
+        portfolio:
+          type: string
+          format: uuid
+        competence:
+          type: string
+      required:
+      - competence
+      - portfolio
+      - proof
     Track:
       type: object
       properties:

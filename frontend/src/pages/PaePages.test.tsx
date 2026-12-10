@@ -1,0 +1,232 @@
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { Me, Portfolio, PortfolioDetail, Proof, Trace } from "../lib/api/generated/model";
+import { http } from "../lib/http";
+import { httpError, type RequestConfig } from "../test/http";
+import { renderAt } from "../test/render";
+
+const student: Me = {
+  uuid: "me",
+  username: "p99000101",
+  first_name: "Franck",
+  last_name: "Barthelemy",
+  email: "franck@example.org",
+  is_student: true,
+  dev_login: false,
+  roles: [],
+  departments: [],
+};
+const director: Me = {
+  ...student,
+  uuid: "dir",
+  is_student: false,
+  roles: [{ role: "director", department: "GEII", scope_type: "", scope_id: null }],
+};
+
+const owner = { uuid: "me", first_name: "Franck", last_name: "Barthelemy" };
+const design = { uuid: "c1", number: 1, short_name: "Concevoir", name: "Concevoir la partie GEII d'un système" };
+
+const summary: Portfolio = {
+  uuid: "p1",
+  student: owner,
+  competence: design,
+  level: 1,
+  proof_count: 1,
+  complete_count: 0,
+  outcome_count: 2,
+  proven_outcome_count: 1,
+};
+
+function detail(overrides: Partial<PortfolioDetail> = {}): PortfolioDetail {
+  return {
+    ...summary,
+    outcomes: [
+      { uuid: "o1", code: "AC11.01", text: "Produire une analyse fonctionnelle", level: 1, proof_count: 1 },
+      { uuid: "o2", code: "AC11.02", text: "Réaliser un prototype", level: 1, proof_count: 0 },
+    ],
+    components: [{ id: 7, code: "CE1.01", text: "en respectant les normes" }],
+    can_edit: true,
+    ...overrides,
+  };
+}
+
+const trace: Trace = {
+  uuid: "t1",
+  kind: "text",
+  title: "Prototype de l'alimentation",
+  body: "Montage complet.",
+  url: "",
+  captured_at: "2026-10-09T09:00:00Z",
+  situation: { uuid: "x1", title: "SAÉ 1.01", kind: "sae" },
+  owner,
+  files: [],
+  contextualization: { who: "binôme", when: "octobre", what: "prototype", where: "TP" },
+  context_status: "done",
+  created_at: "2026-10-09T09:00:00Z",
+  updated_at: "2026-10-09T09:00:00Z",
+  can_edit: true,
+  uses: [],
+};
+
+function proof(overrides: Partial<Proof> = {}): Proof {
+  return {
+    uuid: "pr1",
+    portfolio: "p1",
+    competence: design,
+    trace,
+    outcomes: [{ uuid: "o1", code: "AC11.01", text: "Produire une analyse fonctionnelle", level: 1 }],
+    components: [],
+    analysis: { why: "", how: "", mine: "" },
+    status: "incomplete",
+    order: 0,
+    created_at: "2026-12-10T09:00:00Z",
+    updated_at: "2026-12-10T09:00:00Z",
+    can_edit: true,
+    ...overrides,
+  };
+}
+
+const page = (results: unknown[]) => ({ data: { count: results.length, next: null, previous: null, results } });
+
+function mockApi(me: Me, extra: Record<string, (config: RequestConfig) => unknown> = {}, current: Partial<Record<string, unknown>> = {}) {
+  const calls: RequestConfig[] = [];
+  vi.spyOn(http, "request").mockImplementation(async (config: RequestConfig) => {
+    calls.push(config);
+    const key = `${config.method?.toUpperCase() ?? "GET"} ${config.url}`;
+    if (extra[key]) return { data: await extra[key](config) };
+    switch (config.url) {
+      case "/api/v1/me":
+        return { data: me };
+      case "/api/v1/portfolios/":
+        return page([summary]);
+      case "/api/v1/portfolios/p1/":
+        return { data: current.portfolio ?? detail() };
+      case "/api/v1/proofs/":
+        return page([proof()]);
+      case "/api/v1/proofs/pr1/":
+        return { data: current.proof ?? proof() };
+      case "/api/v1/traces/":
+        return page([trace, { ...trace, uuid: "t2", title: "Mesure", uses: [{ proof: "x", portfolio: "p2", competence: "Vérifier" }] }]);
+      case "/api/v1/traces/t1/":
+        return { data: current.trace ?? trace };
+      case "/api/v1/situations/":
+      case "/api/v1/semesters/":
+        return page([]);
+    }
+    throw httpError(404, { detail: "Introuvable." });
+  });
+  return calls;
+}
+
+describe("PAÉ", () => {
+  beforeEach(() => vi.restoreAllMocks());
+
+  it("test_mon_pae_liste_les_competences", async () => {
+    mockApi(student);
+    renderAt("/pae");
+    const card = (await screen.findByRole("link", { name: "Concevoir" })).closest("li")!;
+    expect(within(card).getByRole("link", { name: "Concevoir" })).toHaveAttribute("href", "/pae/p1");
+    expect(card).toHaveTextContent("Niveau 1 · 1 preuve (0 complète) · AC prouvés : 1 / 2");
+    expect(screen.getByRole("link", { name: "Mon PAÉ" })).toHaveAttribute("href", "/pae");
+  });
+
+  it("test_page_du_pae_et_ajout_d_une_preuve", async () => {
+    const user = userEvent.setup();
+    let body: unknown;
+    mockApi(student, {
+      "POST /api/v1/proofs/": (config) => {
+        body = config.data;
+        return proof({ uuid: "pr1" });
+      },
+    });
+    renderAt("/pae/p1");
+    expect(await screen.findByRole("heading", { level: 1, name: "PAÉ Concevoir" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Apprentissages critiques (1 / 2 prouvés)" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Prototype de l'alimentation" })).toHaveAttribute("href", "/preuves/pr1");
+    const select = screen.getByLabelText("Trace de ma bibliothèque");
+    expect(within(select).getByRole("option", { name: /Mesure \(SAÉ 1\.01, déjà utilisée : Vérifier\)/ })).toBeInTheDocument();
+    await user.selectOptions(select, "t1");
+    await user.click(screen.getByRole("button", { name: "Ajouter comme preuve" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Preuve : Prototype de l'alimentation" })).toBeInTheDocument();
+    expect(body).toEqual({ portfolio: "p1", trace: "t1" });
+  });
+
+  it("test_rediger_la_preuve", async () => {
+    const user = userEvent.setup();
+    let body: unknown;
+    mockApi(student, {
+      "PATCH /api/v1/proofs/pr1/": (config) => {
+        body = config.data;
+        return proof({ status: "complete", analysis: { why: "ondulation < 50 mV", how: "", mine: "" } });
+      },
+    });
+    renderAt("/preuves/pr1");
+    expect(await screen.findByText(/preuve incomplète/)).toBeInTheDocument();
+    await user.click(await screen.findByRole("checkbox", { name: /AC11\.02/ }));
+    await user.click(screen.getByRole("checkbox", { name: /CE1\.01/ }));
+    await user.type(screen.getByRole("textbox", { name: "Pourquoi ce que j'ai fait est-il de qualité ?" }), "ondulation < 50 mV");
+    await user.click(screen.getByRole("button", { name: "Enregistrer la preuve" }));
+    expect(await screen.findByText("Preuve enregistrée.")).toBeInTheDocument();
+    expect(body).toEqual({
+      outcomes: ["o1", "o2"],
+      components: [7],
+      analysis: { why: "ondulation < 50 mV", how: "", mine: "" },
+    });
+  });
+
+  it("test_preuve_en_lecture_seule_pour_l_equipe", async () => {
+    mockApi(director, {}, {
+      proof: proof({ can_edit: false, analysis: { why: "mesures", how: "", mine: "" }, trace: { ...trace, can_edit: false } }),
+      portfolio: detail({ can_edit: false }),
+    });
+    renderAt("/preuves/pr1");
+    expect(await screen.findByText("mesures")).toBeInTheDocument();
+    expect(screen.getByText("AC11.01 — Produire une analyse fonctionnelle")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Enregistrer la preuve" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Retirer du PAÉ" })).not.toBeInTheDocument();
+  });
+
+  it("test_retirer_une_preuve_en_deux_temps", async () => {
+    const user = userEvent.setup();
+    const calls = mockApi(student, { "DELETE /api/v1/proofs/pr1/": () => null });
+    renderAt("/preuves/pr1");
+    await user.click(await screen.findByRole("button", { name: "Retirer du PAÉ" }));
+    expect(calls.some((c) => c.method === "DELETE")).toBe(false);
+    await user.click(screen.getByRole("button", { name: "Confirmer le retrait" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "PAÉ Concevoir" })).toBeInTheDocument();
+    expect(calls.some((c) => c.method === "DELETE" && c.url === "/api/v1/proofs/pr1/")).toBe(true);
+  });
+
+  it("test_trace_utiliser_comme_preuve", async () => {
+    const user = userEvent.setup();
+    let body: unknown;
+    mockApi(
+      student,
+      {
+        "POST /api/v1/proofs/": (config) => {
+          body = config.data;
+          return proof();
+        },
+      },
+      { trace: { ...trace, uses: [{ proof: "old", portfolio: "p2", competence: "Vérifier" }] } },
+    );
+    renderAt("/traces/t1");
+    expect(await screen.findByRole("link", { name: "Preuve dans le PAÉ Vérifier" })).toHaveAttribute("href", "/preuves/old");
+    await user.selectOptions(await screen.findByLabelText("Utiliser comme preuve dans le PAÉ"), "p1");
+    await user.click(screen.getByRole("button", { name: "Utiliser comme preuve" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Preuve : Prototype de l'alimentation" })).toBeInTheDocument();
+    expect(body).toEqual({ portfolio: "p1", trace: "t1" });
+  });
+
+  it("test_bibliotheque_filtre_utilisation", async () => {
+    const user = userEvent.setup();
+    const calls = mockApi(student);
+    renderAt("/bibliotheque");
+    expect(await screen.findByText("preuve : Vérifier")).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText("Utilisation"), "false");
+    const last = () => calls.filter((c) => c.url === "/api/v1/traces/").at(-1);
+    await vi.waitFor(() => expect(last()?.params).toEqual({ student: "me", used: false }));
+  });
+});
