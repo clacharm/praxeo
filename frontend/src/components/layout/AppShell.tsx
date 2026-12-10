@@ -26,6 +26,11 @@ export function AppShell() {
                   Référentiel
                 </NavLink>
               </li>
+              <li>
+                <NavLink to="/situations" className={({ isActive }) => (isActive ? "font-semibold underline" : "")}>
+                  Situations
+                </NavLink>
+              </li>
               {hasRole && (
                 <li>
                   <NavLink to="/etudiants" className={({ isActive }) => (isActive ? "font-semibold underline" : "")}>

@@ -5,10 +5,10 @@
  * API de Praxeo : démarche PAÉ et approche par compétences.
  * OpenAPI spec version: 0.1.0
  */
-import type { KindEnum } from './kindEnum';
+import type { GroupKindEnum } from './groupKindEnum';
 
 export interface Group {
   readonly uuid: string;
-  readonly kind: KindEnum;
+  readonly kind: GroupKindEnum;
   readonly name: string;
 }

@@ -53,9 +53,12 @@ class ScopedViewSet(viewsets.GenericViewSet):
         super().__init_subclass__(**kwargs)
         if "get_queryset" in cls.__dict__:
             raise TypeError(f"{cls.__name__} ne doit pas redéfinir get_queryset : définir base_queryset.")
-        # Le contrôle de création ne doit pas être masqué (ex. un mixin DRF placé avant ScopedViewSet).
+        # Les contrôles de création et de modification ne doivent pas être masqués
+        # (ex. un mixin DRF placé avant ScopedViewSet).
         if cls.perform_create is not ScopedViewSet.perform_create:
             raise TypeError(f"{cls.__name__} masque le contrôle de création : placer ScopedViewSet en premier.")
+        if cls.perform_update is not ScopedViewSet.perform_update:
+            raise TypeError(f"{cls.__name__} masque le contrôle de modification : placer ScopedViewSet en premier.")
 
     def base_queryset(self) -> QuerySet[Any]:
         raise NotImplementedError("Définir base_queryset() dans la vue.")
@@ -70,6 +73,14 @@ class ScopedViewSet(viewsets.GenericViewSet):
             instance = serializer.save()
             if not self.request.user.has_perm(permission_name(type(instance), "add"), instance):
                 raise PermissionDenied("Vous ne pouvez pas créer cet objet ici.")
+
+    def perform_update(self, serializer: BaseSerializer[Any]) -> None:
+        # La règle a été vérifiée sur l'objet d'origine ; on la revérifie sur l'objet modifié,
+        # pour qu'une modification ne le déplace pas hors du périmètre de l'utilisateur.
+        with transaction.atomic():
+            instance = serializer.save()
+            if not self.request.user.has_perm(permission_name(type(instance), "change"), instance):
+                raise PermissionDenied("Vous ne pouvez pas placer cet objet ici.")
 
 
 class ScopedModelViewSet(
