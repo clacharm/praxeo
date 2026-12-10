@@ -7,10 +7,21 @@
  */
 
 export * from './blankEnum';
+export * from './competence';
 export * from './departmentSummary';
+export * from './essentialComponent';
 export * from './health';
+export * from './learningOutcome';
+export * from './level';
 export * from './me';
+export * from './paginatedProgrammeSummaryList';
+export * from './programme';
+export * from './programmeSummary';
 export * from './role';
 export * from './roleEnum';
 export * from './roleScopeType';
 export * from './scopeTypeEnum';
+export * from './sourceEnum';
+export * from './statusEnum';
+export * from './track';
+export * from './v1ProgrammesListParams';

@@ -22,7 +22,10 @@ import type {
 
 import type {
   Health,
-  Me
+  Me,
+  PaginatedProgrammeSummaryList,
+  Programme,
+  V1ProgrammesListParams
 } from '../../model';
 
 import { apiClient } from '../../../../http';
@@ -414,6 +417,191 @@ export function useV1MeRetrieve<TData = Awaited<ReturnType<typeof v1MeRetrieve>>
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1MeRetrieveQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Référentiels de compétences (lecture seule).
+ */
+export const v1ProgrammesList = (
+    params?: V1ProgrammesListParams,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<PaginatedProgrammeSummaryList>(
+      {url: `/api/v1/programmes/`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ProgrammesListQueryKey = (params?: V1ProgrammesListParams,) => {
+    return [
+    `/api/v1/programmes/`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getV1ProgrammesListQueryOptions = <TData = Awaited<ReturnType<typeof v1ProgrammesList>>, TError = ErrorType<unknown>>(params?: V1ProgrammesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProgrammesList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ProgrammesListQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ProgrammesList>>> = ({ signal }) => v1ProgrammesList(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ProgrammesList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ProgrammesListQueryResult = NonNullable<Awaited<ReturnType<typeof v1ProgrammesList>>>
+export type V1ProgrammesListQueryError = ErrorType<unknown>
+
+
+/** Référentiels de compétences (lecture seule). */
+export function useV1ProgrammesList<TData = Awaited<ReturnType<typeof v1ProgrammesList>>, TError = ErrorType<unknown>>(
+ params: undefined |  V1ProgrammesListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProgrammesList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ProgrammesList>>,
+          TError,
+          Awaited<ReturnType<typeof v1ProgrammesList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Référentiels de compétences (lecture seule). */
+export function useV1ProgrammesList<TData = Awaited<ReturnType<typeof v1ProgrammesList>>, TError = ErrorType<unknown>>(
+ params?: V1ProgrammesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProgrammesList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ProgrammesList>>,
+          TError,
+          Awaited<ReturnType<typeof v1ProgrammesList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Référentiels de compétences (lecture seule). */
+export function useV1ProgrammesList<TData = Awaited<ReturnType<typeof v1ProgrammesList>>, TError = ErrorType<unknown>>(
+ params?: V1ProgrammesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProgrammesList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Référentiels de compétences (lecture seule). */
+export function useV1ProgrammesList<TData = Awaited<ReturnType<typeof v1ProgrammesList>>, TError = ErrorType<unknown>>(
+ params?: V1ProgrammesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProgrammesList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ProgrammesListQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Référentiels de compétences (lecture seule).
+ */
+export const v1ProgrammesRetrieve = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Programme>(
+      {url: `/api/v1/programmes/${uuid}/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ProgrammesRetrieveQueryKey = (uuid: string,) => {
+    return [
+    `/api/v1/programmes/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1ProgrammesRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1ProgrammesRetrieve>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProgrammesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ProgrammesRetrieveQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ProgrammesRetrieve>>> = ({ signal }) => v1ProgrammesRetrieve(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ProgrammesRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ProgrammesRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1ProgrammesRetrieve>>>
+export type V1ProgrammesRetrieveQueryError = ErrorType<unknown>
+
+
+/** Référentiels de compétences (lecture seule). */
+export function useV1ProgrammesRetrieve<TData = Awaited<ReturnType<typeof v1ProgrammesRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProgrammesRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ProgrammesRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1ProgrammesRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Référentiels de compétences (lecture seule). */
+export function useV1ProgrammesRetrieve<TData = Awaited<ReturnType<typeof v1ProgrammesRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProgrammesRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ProgrammesRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1ProgrammesRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Référentiels de compétences (lecture seule). */
+export function useV1ProgrammesRetrieve<TData = Awaited<ReturnType<typeof v1ProgrammesRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProgrammesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Référentiels de compétences (lecture seule). */
+export function useV1ProgrammesRetrieve<TData = Awaited<ReturnType<typeof v1ProgrammesRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProgrammesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ProgrammesRetrieveQueryOptions(uuid,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

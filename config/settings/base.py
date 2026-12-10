@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     "rules.apps.AutodiscoverRulesConfig",
     "apps.core",
     "apps.authz",
+    "apps.referentials",
     "apps.traces",
     "django_tasks_db",
 ]
