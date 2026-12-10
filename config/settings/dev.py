@@ -10,3 +10,9 @@ DEBUG = True
 SECRET_KEY = env("DJANGO_SECRET_KEY") or "dev-only-not-a-secret"
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", ["localhost", "127.0.0.1"])
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", ["http://localhost:5175"])
+
+# Connexion par mot de passe à l'admin Django, en développement seulement.
+AUTHENTICATION_BACKENDS = [
+    "apps.authz.backends.cas.PraxeoCASBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]

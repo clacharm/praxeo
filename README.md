@@ -57,8 +57,10 @@ npm run lint && npm run typecheck && npm test && npm run build
 ../scripts/export-openapi.sh               # après un changement d'API : schéma + client généré
 ```
 
-> Ne pas lancer `migrate` avant que le modèle utilisateur personnalisé
-> soit en place (story J0-04).
+Base de données : `uv run python manage.py migrate`. La connexion passe par le
+CAS (`CAS_SERVER_URL`) ; aucun compte n'est créé à la connexion. En développement,
+créer un compte avec `uv run python manage.py createsuperuser` pour l'admin
+Django (`/admin/`, mot de passe accepté en développement seulement).
 
 Contrôles : `uv run ruff check .`, `uv run ruff format --check .`,
 `uv run mypy .`, `uv run bandit -c pyproject.toml -r apps config`.

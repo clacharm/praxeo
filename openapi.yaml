@@ -19,6 +19,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/Health'
           description: ''
+  /api/v1/me:
+    get:
+      operationId: v1_me_retrieve
+      description: Utilisateur connecté.
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
 components:
   schemas:
     Health:
@@ -31,3 +46,51 @@ components:
       required:
       - database
       - status
+    Me:
+      type: object
+      description: Utilisateur connecté. Le numéro étudiant (NIP) n'est jamais exposé.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          title: Nom d’utilisateur
+          description: Requis. 150 caractères maximum. Uniquement des lettres, nombres
+            et les caractères « @ », « . », « + », « - » et « _ ».
+        first_name:
+          type: string
+          readOnly: true
+          title: Prénom
+        last_name:
+          type: string
+          readOnly: true
+          title: Nom
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: Adresse électronique
+        is_student:
+          type: boolean
+          readOnly: true
+        departments:
+          type: array
+          items:
+            type: string
+          readOnly: true
+      required:
+      - departments
+      - email
+      - first_name
+      - is_student
+      - last_name
+      - username
+      - uuid
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
