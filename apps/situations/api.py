@@ -1,0 +1,45 @@
+from __future__ import annotations
+
+import uuid
+from typing import Any
+
+from django.db.models import QuerySet
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
+
+from apps.authz.api import ScopedModelViewSet
+
+from .models import Situation
+from .serializers import SituationSerializer
+
+
+@extend_schema_view(
+    list=extend_schema(
+        parameters=[
+            OpenApiParameter("kind", str, enum=Situation.Kind.values, description="Type"),
+            OpenApiParameter("origin", str, enum=Situation.Origin.values, description="Origine"),
+            OpenApiParameter("semester", OpenApiTypes.UUID, description="Semestre"),
+        ]
+    )
+)
+class SituationViewSet(ScopedModelViewSet):
+    """Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles."""
+
+    lookup_field = "uuid"
+    serializer_class = SituationSerializer
+
+    def base_queryset(self) -> QuerySet[Any]:
+        qs = Situation.objects.select_related(
+            "department", "semester__academic_year", "semester__programme", "owner"
+        ).prefetch_related("targeted_outcomes")
+        params = self.request.query_params
+        if (kind := params.get("kind")) in Situation.Kind.values:
+            qs = qs.filter(kind=kind)
+        if (origin := params.get("origin")) in Situation.Origin.values:
+            qs = qs.filter(origin=origin)
+        if semester := params.get("semester"):
+            try:
+                qs = qs.filter(semester=uuid.UUID(semester))
+            except ValueError:  # identifiant mal formé : aucun résultat
+                return qs.none()
+        return qs

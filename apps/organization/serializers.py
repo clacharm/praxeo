@@ -24,7 +24,7 @@ class SemesterSerializer(serializers.ModelSerializer[Semester]):
 
     class Meta:
         model = Semester
-        fields = ["uuid", "department", "academic_year", "number", "groups"]
+        fields = ["uuid", "department", "academic_year", "number", "programme", "groups"]
         read_only_fields = fields
 
 

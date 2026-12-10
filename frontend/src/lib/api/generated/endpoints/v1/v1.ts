@@ -28,16 +28,63 @@ import type {
   PaginatedEnrollmentList,
   PaginatedProgrammeSummaryList,
   PaginatedSemesterList,
+  PaginatedSituationList,
+  PatchedSituation,
   Programme,
   Semester,
+  Situation,
   StudentImportRequest,
   V1EnrollmentsListParams,
   V1ProgrammesListParams,
-  V1SemestersListParams
+  V1SemestersListParams,
+  V1SituationsListParams
 } from '../../model';
 
 import { apiClient } from '../../../../http';
 import type { ErrorType } from '../../../../http';
+
+// https://stackoverflow.com/questions/49579094/typescript-conditional-types-filter-out-readonly-properties-pick-only-requir/49579497#49579497
+type IfEquals<X, Y, A = X, B = never> = (<T>() => T extends X ? 1 : 2) extends <
+T,
+>() => T extends Y ? 1 : 2
+? A
+: B;
+
+type WritableKeys<T> = {
+[P in keyof T]-?: IfEquals<
+  { [Q in P]: T[P] },
+  { -readonly [Q in P]: T[P] },
+  P
+>;
+}[keyof T];
+
+type UnionToIntersection<U> =
+  (U extends any ? (k: U)=>void : never) extends ((k: infer I)=>void) ? I : never;
+type DistributeReadOnlyOverUnions<T> = T extends any ? NonReadonly<T> : never;
+
+type Writable<T> = Pick<T, WritableKeys<T>>;
+type NonReadonly<T> = T extends string | number | boolean | bigint | symbol | null | undefined ? T
+: T extends (...args: never[]) => unknown ? T
+: T extends Blob ? T
+: T extends readonly unknown[] ? (
+  number extends T['length']
+    ? '0' extends keyof T
+      ? { [P in keyof T]: NonReadonly<T[P]> }
+      : T extends readonly [...unknown[], unknown]
+        ? { [P in keyof T]: NonReadonly<T[P]> }
+        : T extends unknown[]
+          ? Array<NonReadonly<T[number]>>
+          : ReadonlyArray<NonReadonly<T[number]>>
+    : { [P in keyof T]: NonReadonly<T[P]> }
+)
+: T extends object ? [T] extends [UnionToIntersection<T>] ? {
+  [P in keyof Writable<T>]: T[P] extends Blob
+    ? T[P]
+    : T[P] extends object
+    ? NonReadonly<NonNullable<T[P]>>
+    : T[P];
+} : DistributeReadOnlyOverUnions<T> : T;
+
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -1093,6 +1140,579 @@ export function useV1SemestersRetrieve<TData = Awaited<ReturnType<typeof v1Semes
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1SemestersRetrieveQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles.
+ */
+export const v1SituationsList = (
+    params?: V1SituationsListParams,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<PaginatedSituationList>(
+      {url: `/api/v1/situations/`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1SituationsListQueryKey = (params?: V1SituationsListParams,) => {
+    return [
+    `/api/v1/situations/`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getV1SituationsListQueryOptions = <TData = Awaited<ReturnType<typeof v1SituationsList>>, TError = ErrorType<unknown>>(params?: V1SituationsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1SituationsListQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1SituationsList>>> = ({ signal }) => v1SituationsList(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1SituationsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1SituationsListQueryResult = NonNullable<Awaited<ReturnType<typeof v1SituationsList>>>
+export type V1SituationsListQueryError = ErrorType<unknown>
+
+
+/** Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles. */
+export function useV1SituationsList<TData = Awaited<ReturnType<typeof v1SituationsList>>, TError = ErrorType<unknown>>(
+ params: undefined |  V1SituationsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SituationsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1SituationsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles. */
+export function useV1SituationsList<TData = Awaited<ReturnType<typeof v1SituationsList>>, TError = ErrorType<unknown>>(
+ params?: V1SituationsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SituationsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1SituationsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles. */
+export function useV1SituationsList<TData = Awaited<ReturnType<typeof v1SituationsList>>, TError = ErrorType<unknown>>(
+ params?: V1SituationsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles. */
+export function useV1SituationsList<TData = Awaited<ReturnType<typeof v1SituationsList>>, TError = ErrorType<unknown>>(
+ params?: V1SituationsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1SituationsListQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles.
+ */
+export const v1SituationsCreate = (
+    situation: NonReadonly<Situation>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Situation>(
+      {url: `/api/v1/situations/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: situation, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1SituationsCreateQueryKey = (situation?: NonReadonly<Situation>,) => {
+    return [
+    'POST', `/api/v1/situations/`, situation
+    ] as const;
+    }
+
+
+export const getV1SituationsCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1SituationsCreate>>, TError = ErrorType<unknown>>(situation: NonReadonly<Situation>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1SituationsCreateQueryKey(situation);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1SituationsCreate>>> = ({ signal }) => v1SituationsCreate(situation, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1SituationsCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1SituationsCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1SituationsCreate>>>
+export type V1SituationsCreateQueryError = ErrorType<unknown>
+
+
+/** Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles. */
+export function useV1SituationsCreate<TData = Awaited<ReturnType<typeof v1SituationsCreate>>, TError = ErrorType<unknown>>(
+ situation: NonReadonly<Situation>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SituationsCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1SituationsCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles. */
+export function useV1SituationsCreate<TData = Awaited<ReturnType<typeof v1SituationsCreate>>, TError = ErrorType<unknown>>(
+ situation: NonReadonly<Situation>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SituationsCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1SituationsCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles. */
+export function useV1SituationsCreate<TData = Awaited<ReturnType<typeof v1SituationsCreate>>, TError = ErrorType<unknown>>(
+ situation: NonReadonly<Situation>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles. */
+export function useV1SituationsCreate<TData = Awaited<ReturnType<typeof v1SituationsCreate>>, TError = ErrorType<unknown>>(
+ situation: NonReadonly<Situation>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1SituationsCreateQueryOptions(situation,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles.
+ */
+export const v1SituationsRetrieve = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Situation>(
+      {url: `/api/v1/situations/${uuid}/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1SituationsRetrieveQueryKey = (uuid: string,) => {
+    return [
+    `/api/v1/situations/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1SituationsRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1SituationsRetrieve>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1SituationsRetrieveQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1SituationsRetrieve>>> = ({ signal }) => v1SituationsRetrieve(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1SituationsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1SituationsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1SituationsRetrieve>>>
+export type V1SituationsRetrieveQueryError = ErrorType<unknown>
+
+
+/** Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles. */
+export function useV1SituationsRetrieve<TData = Awaited<ReturnType<typeof v1SituationsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SituationsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1SituationsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles. */
+export function useV1SituationsRetrieve<TData = Awaited<ReturnType<typeof v1SituationsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SituationsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1SituationsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles. */
+export function useV1SituationsRetrieve<TData = Awaited<ReturnType<typeof v1SituationsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles. */
+export function useV1SituationsRetrieve<TData = Awaited<ReturnType<typeof v1SituationsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1SituationsRetrieveQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles.
+ */
+export const v1SituationsUpdate = (
+    uuid: string,
+    situation: NonReadonly<Situation>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Situation>(
+      {url: `/api/v1/situations/${uuid}/`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: situation, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1SituationsUpdateQueryKey = (uuid: string,
+    situation?: NonReadonly<Situation>,) => {
+    return [
+    'PUT', `/api/v1/situations/${uuid}/`, situation
+    ] as const;
+    }
+
+
+export const getV1SituationsUpdateQueryOptions = <TData = Awaited<ReturnType<typeof v1SituationsUpdate>>, TError = ErrorType<unknown>>(uuid: string,
+    situation: NonReadonly<Situation>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1SituationsUpdateQueryKey(uuid,situation);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1SituationsUpdate>>> = ({ signal }) => v1SituationsUpdate(uuid,situation, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1SituationsUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1SituationsUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof v1SituationsUpdate>>>
+export type V1SituationsUpdateQueryError = ErrorType<unknown>
+
+
+/** Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles. */
+export function useV1SituationsUpdate<TData = Awaited<ReturnType<typeof v1SituationsUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    situation: NonReadonly<Situation>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SituationsUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1SituationsUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles. */
+export function useV1SituationsUpdate<TData = Awaited<ReturnType<typeof v1SituationsUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    situation: NonReadonly<Situation>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SituationsUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1SituationsUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles. */
+export function useV1SituationsUpdate<TData = Awaited<ReturnType<typeof v1SituationsUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    situation: NonReadonly<Situation>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles. */
+export function useV1SituationsUpdate<TData = Awaited<ReturnType<typeof v1SituationsUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    situation: NonReadonly<Situation>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1SituationsUpdateQueryOptions(uuid,situation,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles.
+ */
+export const v1SituationsPartialUpdate = (
+    uuid: string,
+    patchedSituation?: NonReadonly<PatchedSituation>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Situation>(
+      {url: `/api/v1/situations/${uuid}/`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: patchedSituation, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1SituationsPartialUpdateQueryKey = (uuid: string,
+    patchedSituation?: NonReadonly<PatchedSituation>,) => {
+    return [
+    'PATCH', `/api/v1/situations/${uuid}/`, patchedSituation
+    ] as const;
+    }
+
+
+export const getV1SituationsPartialUpdateQueryOptions = <TData = Awaited<ReturnType<typeof v1SituationsPartialUpdate>>, TError = ErrorType<unknown>>(uuid: string,
+    patchedSituation?: NonReadonly<PatchedSituation>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1SituationsPartialUpdateQueryKey(uuid,patchedSituation);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1SituationsPartialUpdate>>> = ({ signal }) => v1SituationsPartialUpdate(uuid,patchedSituation, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1SituationsPartialUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1SituationsPartialUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof v1SituationsPartialUpdate>>>
+export type V1SituationsPartialUpdateQueryError = ErrorType<unknown>
+
+
+/** Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles. */
+export function useV1SituationsPartialUpdate<TData = Awaited<ReturnType<typeof v1SituationsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedSituation: undefined |  NonReadonly<PatchedSituation>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsPartialUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SituationsPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1SituationsPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles. */
+export function useV1SituationsPartialUpdate<TData = Awaited<ReturnType<typeof v1SituationsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedSituation?: NonReadonly<PatchedSituation>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsPartialUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SituationsPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1SituationsPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles. */
+export function useV1SituationsPartialUpdate<TData = Awaited<ReturnType<typeof v1SituationsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedSituation?: NonReadonly<PatchedSituation>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles. */
+export function useV1SituationsPartialUpdate<TData = Awaited<ReturnType<typeof v1SituationsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedSituation?: NonReadonly<PatchedSituation>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1SituationsPartialUpdateQueryOptions(uuid,patchedSituation,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles.
+ */
+export const v1SituationsDestroy = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<void>(
+      {url: `/api/v1/situations/${uuid}/`, method: 'DELETE', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1SituationsDestroyQueryKey = (uuid: string,) => {
+    return [
+    'DELETE', `/api/v1/situations/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1SituationsDestroyQueryOptions = <TData = Awaited<ReturnType<typeof v1SituationsDestroy>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1SituationsDestroyQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1SituationsDestroy>>> = ({ signal }) => v1SituationsDestroy(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1SituationsDestroy>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1SituationsDestroyQueryResult = NonNullable<Awaited<ReturnType<typeof v1SituationsDestroy>>>
+export type V1SituationsDestroyQueryError = ErrorType<unknown>
+
+
+/** Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles. */
+export function useV1SituationsDestroy<TData = Awaited<ReturnType<typeof v1SituationsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsDestroy>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SituationsDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1SituationsDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles. */
+export function useV1SituationsDestroy<TData = Awaited<ReturnType<typeof v1SituationsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsDestroy>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SituationsDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1SituationsDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles. */
+export function useV1SituationsDestroy<TData = Awaited<ReturnType<typeof v1SituationsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Situations visibles : institutionnelles de mes semestres ou de mon département, personnelles. */
+export function useV1SituationsDestroy<TData = Awaited<ReturnType<typeof v1SituationsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1SituationsDestroyQueryOptions(uuid,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

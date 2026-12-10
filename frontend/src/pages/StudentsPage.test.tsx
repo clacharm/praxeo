@@ -22,8 +22,8 @@ const referent: Me = { ...director, roles: [{ role: "pae_referent", department: 
 const student: Me = { ...director, is_student: true, roles: [] };
 
 const semesters: Semester[] = [
-  { uuid: "s1", department: "GEII", academic_year: "2026-2027", number: 1, groups: [] },
-  { uuid: "s3", department: "GEII", academic_year: "2026-2027", number: 3, groups: [] },
+  { uuid: "s1", department: "GEII", academic_year: "2026-2027", number: 1, programme: "p1", groups: [] },
+  { uuid: "s3", department: "GEII", academic_year: "2026-2027", number: 3, programme: "p1", groups: [] },
 ];
 const enrollments: Record<string, Enrollment[]> = {
   s1: [

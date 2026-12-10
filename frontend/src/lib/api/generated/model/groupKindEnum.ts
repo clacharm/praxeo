@@ -11,10 +11,10 @@
  * * `tp` - TP
  * * `other` - Autre
  */
-export type KindEnum = typeof KindEnum[keyof typeof KindEnum];
+export type GroupKindEnum = typeof GroupKindEnum[keyof typeof GroupKindEnum];
 
 
-export const KindEnum = {
+export const GroupKindEnum = {
   td: 'td',
   tp: 'tp',
   other: 'other',

@@ -263,6 +263,196 @@ paths:
               schema:
                 $ref: '#/components/schemas/Semester'
           description: ''
+  /api/v1/situations/:
+    get:
+      operationId: v1_situations_list
+      description: 'Situations visibles : institutionnelles de mes semestres ou de
+        mon département, personnelles.'
+      parameters:
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - apprenticeship
+          - internship
+          - personal
+          - practice_analysis
+          - project
+          - sae
+          - serious_game
+          - session
+        description: Type
+      - in: query
+        name: origin
+        schema:
+          type: string
+          enum:
+          - institutional
+          - personal
+        description: Origine
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - in: query
+        name: semester
+        schema:
+          type: string
+          format: uuid
+        description: Semestre
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSituationList'
+          description: ''
+    post:
+      operationId: v1_situations_create
+      description: 'Situations visibles : institutionnelles de mes semestres ou de
+        mon département, personnelles.'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Situation'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Situation'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Situation'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Situation'
+          description: ''
+  /api/v1/situations/{uuid}/:
+    get:
+      operationId: v1_situations_retrieve
+      description: 'Situations visibles : institutionnelles de mes semestres ou de
+        mon département, personnelles.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) situation.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Situation'
+          description: ''
+    put:
+      operationId: v1_situations_update
+      description: 'Situations visibles : institutionnelles de mes semestres ou de
+        mon département, personnelles.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) situation.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Situation'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Situation'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Situation'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Situation'
+          description: ''
+    patch:
+      operationId: v1_situations_partial_update
+      description: 'Situations visibles : institutionnelles de mes semestres ou de
+        mon département, personnelles.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) situation.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSituation'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSituation'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSituation'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Situation'
+          description: ''
+    delete:
+      operationId: v1_situations_destroy
+      description: 'Situations visibles : institutionnelles de mes semestres ou de
+        mon département, personnelles.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) situation.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
 components:
   schemas:
     BlankEnum:
@@ -400,7 +590,7 @@ components:
           readOnly: true
         kind:
           allOf:
-          - $ref: '#/components/schemas/KindEnum'
+          - $ref: '#/components/schemas/GroupKindEnum'
           readOnly: true
           title: Type
         name:
@@ -411,6 +601,16 @@ components:
       - kind
       - name
       - uuid
+    GroupKindEnum:
+      enum:
+      - td
+      - tp
+      - other
+      type: string
+      description: |-
+        * `td` - TD
+        * `tp` - TP
+        * `other` - Autre
     Health:
       type: object
       properties:
@@ -463,16 +663,6 @@ components:
       - semesters_created
       - students_created
       - students_updated
-    KindEnum:
-      enum:
-      - td
-      - tp
-      - other
-      type: string
-      description: |-
-        * `td` - TD
-        * `tp` - TP
-        * `other` - Autre
     LearningOutcome:
       type: object
       properties:
@@ -577,6 +767,51 @@ components:
       - roles
       - username
       - uuid
+    OriginEnum:
+      enum:
+      - institutional
+      - personal
+      type: string
+      description: |-
+        * `institutional` - Institutionnelle
+        * `personal` - Personnelle
+    OutcomeSummary:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+        text:
+          type: string
+          readOnly: true
+          title: Texte
+      required:
+      - code
+      - text
+      - uuid
+    Owner:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        last_name:
+          type: string
+          readOnly: true
+          title: Nom
+        first_name:
+          type: string
+          readOnly: true
+          title: Prénom
+      required:
+      - first_name
+      - last_name
+      - uuid
     PaginatedEnrollmentList:
       type: object
       required:
@@ -646,6 +881,90 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Semester'
+    PaginatedSituationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Situation'
+    PatchedSituation:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/SituationKindEnum'
+          title: Type
+        origin:
+          allOf:
+          - $ref: '#/components/schemas/OriginEnum'
+          readOnly: true
+          title: Origine
+        department:
+          type: string
+          readOnly: true
+        semester:
+          type: string
+          format: uuid
+          nullable: true
+        semester_label:
+          type: string
+          nullable: true
+          readOnly: true
+        owner:
+          allOf:
+          - $ref: '#/components/schemas/Owner'
+          readOnly: true
+          nullable: true
+        title:
+          type: string
+          title: Titre
+          maxLength: 200
+        description:
+          type: string
+        starts_on:
+          type: string
+          format: date
+          nullable: true
+          title: Début
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+          title: Fin
+        targeted_outcomes:
+          type: array
+          items:
+            type: string
+            format: uuid
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/OutcomeSummary'
+          readOnly: true
+        can_edit:
+          type: boolean
+          readOnly: true
     Programme:
       type: object
       properties:
@@ -817,6 +1136,11 @@ components:
           type: integer
           readOnly: true
           title: Numéro
+        programme:
+          type: string
+          format: uuid
+          readOnly: true
+          title: Référentiel
         groups:
           type: array
           items:
@@ -827,7 +1151,99 @@ components:
       - department
       - groups
       - number
+      - programme
       - uuid
+    Situation:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/SituationKindEnum'
+          title: Type
+        origin:
+          allOf:
+          - $ref: '#/components/schemas/OriginEnum'
+          readOnly: true
+          title: Origine
+        department:
+          type: string
+          readOnly: true
+        semester:
+          type: string
+          format: uuid
+          nullable: true
+        semester_label:
+          type: string
+          nullable: true
+          readOnly: true
+        owner:
+          allOf:
+          - $ref: '#/components/schemas/Owner'
+          readOnly: true
+          nullable: true
+        title:
+          type: string
+          title: Titre
+          maxLength: 200
+        description:
+          type: string
+        starts_on:
+          type: string
+          format: date
+          nullable: true
+          title: Début
+        ends_on:
+          type: string
+          format: date
+          nullable: true
+          title: Fin
+        targeted_outcomes:
+          type: array
+          items:
+            type: string
+            format: uuid
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/OutcomeSummary'
+          readOnly: true
+        can_edit:
+          type: boolean
+          readOnly: true
+      required:
+      - can_edit
+      - department
+      - kind
+      - origin
+      - outcomes
+      - owner
+      - semester_label
+      - title
+      - uuid
+    SituationKindEnum:
+      enum:
+      - sae
+      - project
+      - serious_game
+      - internship
+      - apprenticeship
+      - session
+      - practice_analysis
+      - personal
+      type: string
+      description: |-
+        * `sae` - SAÉ
+        * `project` - Projet
+        * `serious_game` - Jeu sérieux
+        * `internship` - Stage
+        * `apprenticeship` - Alternance
+        * `session` - Séance
+        * `practice_analysis` - Analyse de pratique
+        * `personal` - Situation personnelle
     SourceEnum:
       enum:
       - pn2027

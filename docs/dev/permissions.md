@@ -99,6 +99,17 @@ de l'affectation. Dans l'admin Django, le formulaire d'affectation propose le
 semestre ou le groupe dans une liste et refuse celui d'un autre département.
 Le NIP n'est jamais servi par l'API.
 
+## Situations (`apps/situations`)
+
+| Situation | Qui la voit | Qui la modifie |
+|---|---|---|
+| Institutionnelle (SAÉ, projet, jeu) | tout rôle du département ; les étudiants inscrits (actifs) au semestre | le directeur (création, suppression) ; le `situation_lead` de **cette** situation (modification) |
+| Personnelle | l'étudiant ; le directeur du département ; le `pae_referent` qui suit l'étudiant | l'étudiant seul |
+
+`ScopedViewSet` revérifie la règle `change_…` **après** une modification :
+déplacer une SAÉ vers le semestre d'un département que l'on ne dirige pas
+est refusé (403) et annulé.
+
 ## Vues dispensées
 
 Seules quelques vues de `/api/v1/` ne servent aucun modèle filtrable. Elles

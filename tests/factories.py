@@ -10,7 +10,7 @@ from apps.authz.models import RoleAssignment
 from apps.authz.roles import Role
 from apps.core.models import Department, User
 from apps.organization.models import AcademicYear, Enrollment, Group, Semester
-from apps.referentials.models import Programme, Track
+from apps.referentials.models import Competence, LearningOutcome, Level, Programme, Track
 
 
 class UserFactory(factory.django.DjangoModelFactory[User]):
@@ -68,6 +68,33 @@ class TrackFactory(factory.django.DjangoModelFactory[Track]):
     programme = factory.SubFactory(ProgrammeFactory)
     code = "ESE"
     name = "Électronique et systèmes embarqués"
+
+
+class CompetenceFactory(factory.django.DjangoModelFactory[Competence]):
+    class Meta:
+        model = Competence
+
+    programme = factory.SubFactory(ProgrammeFactory)
+    number = factory.Sequence(lambda n: n + 1)
+    short_name = factory.Sequence(lambda n: f"Compétence {n + 1}")
+    name = factory.LazyAttribute(lambda c: f"{c.short_name} (intitulé)")
+
+
+class LevelFactory(factory.django.DjangoModelFactory[Level]):
+    class Meta:
+        model = Level
+
+    competence = factory.SubFactory(CompetenceFactory)
+    number = 1
+
+
+class LearningOutcomeFactory(factory.django.DjangoModelFactory[LearningOutcome]):
+    class Meta:
+        model = LearningOutcome
+
+    level = factory.SubFactory(LevelFactory)
+    code = factory.Sequence(lambda n: f"AC{n:04d}")
+    text = factory.LazyAttribute(lambda o: f"Apprentissage {o.code}")
 
 
 class AcademicYearFactory(factory.django.DjangoModelFactory[AcademicYear]):

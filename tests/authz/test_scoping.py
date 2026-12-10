@@ -53,6 +53,17 @@ def test_controle_de_creation_non_masquable():
 
 
 @pytest.mark.unit
+@pytest.mark.security
+def test_controle_de_modification_non_masquable():
+    from rest_framework import mixins
+
+    with pytest.raises(TypeError, match="contrôle de modification"):
+
+        class Bad(mixins.UpdateModelMixin, ScopedViewSet):
+            pass
+
+
+@pytest.mark.unit
 def test_base_queryset_obligatoire():
     with pytest.raises(NotImplementedError):
         ScopedViewSet().base_queryset()
@@ -116,6 +127,22 @@ def test_matrice_roles_modele_factice(client, world, who, action):
         assert ScopedThing.objects.count() == before  # création annulée
     if action == "delete" and expected != 204:
         assert ScopedThing.objects.filter(pk=thing.pk).exists()
+
+
+@pytest.mark.security
+@pytest.mark.urls("tests.authz.urls_testapp")
+def test_modification_hors_perimetre_annulee(client, world):
+    dep_a, thing, users = world
+    dep_b = DepartmentFactory.create(code="B")
+    client.force_login(users["directeur_A"])
+    response = client.patch(
+        f"/api/v1/things/{thing.pk}/",
+        {"department": str(dep_b.pk), "title": "déplacée"},
+        content_type="application/json",
+    )
+    assert response.status_code == 403
+    thing.refresh_from_db()
+    assert (thing.department_id, thing.title) == (dep_a.pk, "trace factice")
 
 
 @pytest.mark.security

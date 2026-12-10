@@ -33,13 +33,12 @@ def scope_groups(user: User, qs: QuerySet[Any]) -> QuerySet[Any]:
     return qs.filter(Q(semester__department__in=departments) | Q(pk__in=own_groups))
 
 
-def scope_enrollments(user: User, qs: QuerySet[Any]) -> QuerySet[Any]:
-    """Directeur : son département. Référent PAÉ et enseignant de PPP : leur périmètre. Étudiant : lui-même."""
-    roles = RoleAssignment.objects.active().filter(user=user)
-    following = roles.filter(role__in=FOLLOWING_ROLES)
-    whole_departments = roles.filter(
-        Q(role=Role.DIRECTOR) | Q(role__in=FOLLOWING_ROLES, scope_type=ScopeType.DEPARTMENT)
-    )
+def followed_enrollments(user: User, roles: tuple[str, ...] = FOLLOWING_ROLES) -> QuerySet[Enrollment]:
+    """Inscriptions que l'utilisateur suit au titre d'un rôle : directeur (département entier),
+    ou l'un des ``roles`` selon son périmètre (département, semestre, groupe)."""
+    assignments = RoleAssignment.objects.active().filter(user=user)
+    following = assignments.filter(role__in=roles)
+    whole_departments = assignments.filter(Q(role=Role.DIRECTOR) | Q(role__in=roles, scope_type=ScopeType.DEPARTMENT))
     # Un périmètre semestre ou groupe ne vaut que dans le département de l'affectation.
     on_semester = following.filter(
         scope_type=ScopeType.SEMESTER,
@@ -52,9 +51,23 @@ def scope_enrollments(user: User, qs: QuerySet[Any]) -> QuerySet[Any]:
         department_id=OuterRef("group__semester__department_id"),
     )
     in_groups = Enrollment.groups.through.objects.filter(Exists(on_group)).values("enrollment")
-    return qs.filter(
-        Q(student=user)
-        | Q(semester__department__in=whole_departments.values("department"))
+    return Enrollment.objects.filter(
+        Q(semester__department__in=whole_departments.values("department"))
         | Q(Exists(on_semester))
         | Q(pk__in=in_groups)
+    )
+
+
+def scope_enrollments(user: User, qs: QuerySet[Any]) -> QuerySet[Any]:
+    """Directeur : son département. Référent PAÉ et enseignant de PPP : leur périmètre. Étudiant : lui-même."""
+    return qs.filter(Q(student=user) | Q(pk__in=followed_enrollments(user).values("pk")))
+
+
+def current_enrollment(student: User) -> Enrollment | None:
+    """Inscription active la plus récente de l'étudiant (année, puis numéro de semestre)."""
+    return (
+        Enrollment.objects.filter(student=student, status=Enrollment.Status.ACTIVE)
+        .select_related("semester__department", "semester__programme")
+        .order_by("-semester__academic_year__start", "-semester__number")
+        .first()
     )

@@ -12,5 +12,6 @@ export interface Semester {
   readonly department: string;
   readonly academic_year: string;
   readonly number: number;
+  readonly programme: string;
   readonly groups: readonly Group[];
 }

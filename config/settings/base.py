@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "apps.authz",
     "apps.referentials",
     "apps.organization",
+    "apps.situations",
     "apps.traces",
     "django_tasks_db",
 ]
