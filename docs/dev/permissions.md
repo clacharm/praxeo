@@ -35,9 +35,11 @@ pédagogique.
    # apps/traces/apps.py, dans ready()
    from apps.authz.scoping import register_scope
 
+
    def scope_traces(user, qs):
        departments = RoleAssignment.objects.active().filter(user=user).values("department")
        return qs.filter(Q(owner=user) | Q(situation__department__in=departments))
+
 
    register_scope(Trace, scope_traces)
    ```
