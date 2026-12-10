@@ -24,16 +24,27 @@ from apps.core.models import User
 from apps.organization.models import Enrollment
 from apps.situations.models import Situation
 from apps.traces.models import TraceFile
+from apps.traces.serializers import TraceOwnerSerializer
 
-from .assessment import publish
+from .assessment import decide_regression, has_role_with, publish
 from .assessment_serializers import (
     AssessmentSerializer,
     AssessmentWriteSerializer,
     PositioningSerializer,
     PublishSerializer,
+    RegressionDecisionSerializer,
+    RegressionSerializer,
     RosterEntrySerializer,
 )
-from .models import Assessment, ImprovementAxis, OutcomeAssessment, Portfolio, Positioning, Proof
+from .models import (
+    Assessment,
+    ImprovementAxis,
+    OutcomeAssessment,
+    Portfolio,
+    Positioning,
+    Proof,
+    RegressionDecision,
+)
 from .serializers import (
     PortfolioDetailSerializer,
     PortfolioSerializer,
@@ -223,6 +234,34 @@ class AssessmentViewSet(ScopedModelViewSet):
         ]
         return Response(RosterEntrySerializer(rows, many=True).data)  # type: ignore[arg-type]
 
+    @extend_schema(
+        parameters=[OpenApiParameter("student", OpenApiTypes.UUID, required=True, description="Étudiant (uuid)")],
+        responses=TraceOwnerSerializer(many=True),
+    )
+    @action(detail=False, methods=["get"], pagination_class=None)
+    def assessors(self, request: Request) -> Response:
+        """Co-évaluateurs possibles pour un étudiant : les personnels ayant un rôle dans son département."""
+        user = cast(User, request.user)
+        try:
+            student = User.objects.filter(uuid=uuid.UUID(request.query_params.get("student", ""))).first()
+        except ValueError:
+            raise NotFound from None
+        if student is None or not student.is_student:
+            raise NotFound
+        if not has_role_with(user, student):
+            raise PermissionDenied("Réservé aux personnels du département de l'étudiant.")
+        departments = Enrollment.objects.filter(student=student).values("semester__department")
+        staff = (
+            User.objects.filter(
+                pk__in=RoleAssignment.objects.active().filter(department__in=departments).values("user"),
+                student_number__isnull=True,
+                is_active=True,
+            )
+            .order_by("last_name", "first_name")
+            .distinct()
+        )
+        return Response(TraceOwnerSerializer(staff, many=True).data)
+
     @extend_schema(request=PublishSerializer, responses=AssessmentSerializer)
     @action(detail=True, methods=["post"])
     def publish(self, request: Request, uuid: str) -> Response:
@@ -232,6 +271,43 @@ class AssessmentViewSet(ScopedModelViewSet):
         published = publish(assessment, cast(User, request.user), serializer.validated_data["confirm_regression"])
         fresh = self.get_queryset().get(pk=published.pk)
         return Response(AssessmentSerializer(fresh, context=self.get_serializer_context()).data)
+
+
+@extend_schema_view(
+    list=extend_schema(
+        parameters=[OpenApiParameter("pending", OpenApiTypes.BOOL, description="En attente de décision, ou tranchées")]
+    ),
+)
+class RegressionViewSet(ScopedViewSet, mixins.ListModelMixin, mixins.RetrieveModelMixin):
+    """Régressions publiées : le responsable de la compétence les tranche, le directeur les voit."""
+
+    serializer_class = RegressionSerializer
+
+    def base_queryset(self) -> QuerySet[Any]:
+        qs = (
+            OutcomeAssessment.objects.select_related(
+                "assessment__student",
+                "assessment__situation",
+                "outcome__level__competence",
+                "regression_decided_by",
+            )
+            .prefetch_related("assessment__assessors")
+            .order_by("-assessment__published_at", "pk")
+        )
+        if (pending := self.request.query_params.get("pending")) in ("true", "false"):
+            qs = (qs.filter if pending == "true" else qs.exclude)(regression_decision=RegressionDecision.PENDING)
+        return qs
+
+    @extend_schema(request=RegressionDecisionSerializer, responses=RegressionSerializer)
+    @action(detail=True, methods=["post"])
+    def decide(self, request: Request, pk: str) -> Response:
+        line = self.get_object()
+        serializer = RegressionDecisionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        decide_regression(line, cast(User, request.user), data["decision"], data["note"])
+        fresh = self.get_queryset().get(pk=line.pk)
+        return Response(RegressionSerializer(fresh, context=self.get_serializer_context()).data)
 
 
 @extend_schema_view(

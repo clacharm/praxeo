@@ -28,6 +28,19 @@ def may_assess(user: User, assessment: Any) -> bool:
     return assessment is not None and can_assess(user, assessment.student, assessment.situation)
 
 
+@rules.predicate
+def judges_regression(user: User, line: Any) -> bool:
+    """Responsable de la compétence de l'AC dans un département de l'étudiant, régression en attente."""
+    from .assessment import led_competences
+    from .models import RegressionDecision
+
+    return (
+        line is not None
+        and line.regression_decision == RegressionDecision.PENDING
+        and led_competences(user, line.assessment.student).filter(scope_id=line.outcome.level.competence_id).exists()
+    )
+
+
 rules.add_perm("pae.add_proof", is_owner & is_student)
 rules.add_perm("pae.change_proof", is_owner)
 rules.add_perm("pae.delete_proof", is_owner)
@@ -37,3 +50,4 @@ rules.add_perm("pae.change_assessment", is_assessor & is_draft)
 rules.add_perm("pae.delete_assessment", is_assessor & is_draft)
 
 rules.add_perm("pae.add_positioning", is_owner & is_student)
+rules.add_perm("pae.change_outcomeassessment", judges_regression)

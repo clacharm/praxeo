@@ -11,7 +11,7 @@ from apps.organization.models import Enrollment
 from apps.organization.scopes import current_enrollment
 from apps.referentials.models import Competence, LearningOutcome
 
-from .models import VALIDATED_LEVELS, ImprovementAxis, OutcomeAssessment, Portfolio, Positioning
+from .models import VALIDATED_LEVELS, ImprovementAxis, OutcomeAssessment, Portfolio, Positioning, RegressionDecision
 
 
 def open_level(enrollment: Enrollment | None) -> int:
@@ -59,6 +59,7 @@ def outcome_progress(student_id: int, outcome_ids: list[Any]) -> dict[Any, dict[
         OutcomeAssessment.objects.filter(
             assessment__student_id=student_id, assessment__published_at__isnull=False, outcome__in=outcome_ids
         )
+        .exclude(regression_decision=RegressionDecision.OVERRULED)  # annulée : le niveau validé reste
         .select_related("assessment__situation")
         .order_by("assessment__published_at", "pk")
     )
@@ -69,6 +70,7 @@ def outcome_progress(student_id: int, outcome_ids: list[Any]) -> dict[Any, dict[
             "date": line.assessment.published_at,
             "situation": line.assessment.situation.title if line.assessment.situation else None,
             "regression": line.regression,
+            "regression_decision": line.regression_decision,
         }
         progress[line.outcome_id]["current"] = entry
         latest_assessment[line.outcome_id] = line.assessment_id

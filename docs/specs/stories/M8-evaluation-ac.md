@@ -70,5 +70,16 @@ Grille de référence : la proposition « grille multi-SAÉ » (brouillon non ve
 
 - Grille versionnée par département, critères propres à une SAÉ, banque d'axes (D11), grille de lot étudiants × AC.
 - Axes « traités » avec une preuve (D10).
-- Notification de régression.
+- Notification de régression par courriel (avec `notifications`, J5).
+
+## Suite (livrée après la PR #22)
+
+Décision `2026-12-10-regression-tranchee-et-coevaluateurs` :
+
+- **Co-évaluateurs** : le formulaire propose les personnels du département de l'étudiant ;
+  celui qui enregistre reste co-évaluateur.
+- **Régression tranchée** : page « Régressions », avec un compteur dans la navigation, pour le
+  responsable de compétence (qui décide) et le directeur (qui voit). Maintenue : le nouveau
+  niveau fait foi. Annulée (motif obligatoire) : le niveau validé est rétabli.
+  L'étudiant voit l'état de la régression dans son PAÉ.
 - Feuille d'oral en PDF.

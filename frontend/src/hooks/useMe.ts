@@ -10,5 +10,7 @@ export function useMe() {
     hasRole: roles.length > 0,
     /** Codes des départements dont l'utilisateur est directeur des études. */
     directorOf: roles.filter((r) => r.role === "director").map((r) => r.department),
+    /** Voit les régressions : responsable de compétence (qui les tranche) ou directeur. */
+    followsRegressions: roles.some((r) => r.role === "competence_lead" || r.role === "director"),
   };
 }

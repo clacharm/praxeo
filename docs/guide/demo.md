@@ -35,7 +35,7 @@ http://localhost:5175/auth/dev/ pour changer de compte vite.
 | `demo.direction` | Isabelle Fournier, directrice des études GEII | Tous les étudiants, les situations, les évaluations publiées |
 | `demo.sae101` | Julien Fabre, responsable de la SAÉ 1.01 | Évalue les AC visés par la SAÉ 1.01 |
 | `demo.sae102` | Nadia Benali, responsable de la SAÉ 1.02 | Évalue les AC visés par la SAÉ 1.02 |
-| `demo.verifier` | Thomas Roux, responsable de la compétence « Vérifier » | Évalue les AC de « Vérifier » pour tout le département |
+| `demo.verifier` | Thomas Roux, responsable de la compétence « Vérifier » | Évalue les AC de « Vérifier » pour tout le département, tranche leurs régressions |
 | `demo.referent` | Hélène Mercier, référente PAÉ du TD1 | Suit le PAÉ des étudiants du TD1 |
 | 30 étudiants de S1 | NIP `99000101` à `99000130`, groupes TD1 / TD2 | Déposent, contextualisent, prouvent, se positionnent |
 
@@ -55,7 +55,8 @@ Trois étudiants ont déjà du travail :
   - il s'estime « acquis » sur AC12.02 : le PAÉ affiche l'écart.
 - **Édouard Richard** (`99000102`) : 2 traces, 1 preuve, une évaluation en
   **brouillon** en SAÉ 1.01.
-- **Marcelle Breton** (`99000103`) : une trace sans contextualisation.
+- **Marcelle Breton** (`99000103`) : une trace sans contextualisation, et AC12.01
+  validé puis redescendu « en cours » : une **régression en attente**.
 
 Les 27 autres étudiants n'ont rien : **Sophie Lebon** (`99000104`, TD1) sert
 au parcours en direct.
@@ -112,7 +113,17 @@ Compte `demo.sae102`.
 2. Compte Franck (`99000101`), **Mon PAÉ** : les deux compétences ouvertes en
    S1, les preuves complètes et incomplètes, l'écart sur AC12.02.
 
-### Acte 5 — Le suivi (référente PAÉ, 2 min)
+### Acte 5 — La régression (responsable de « Vérifier », 3 min)
+
+Compte `demo.verifier` : le lien **Régressions** porte un compteur. La page montre
+Marcelle Breton, AC12.01 passé d'« acquis » à « en cours », avec le commentaire de
+l'évaluatrice. Choisir « Maintenir » ou « Annuler » (motif obligatoire : le niveau acquis
+est alors rétabli dans son PAÉ), puis « Enregistrer la décision ».
+
+Dans la page d'évaluation (acte 3), montrer aussi les **co-évaluateurs** : cocher un
+collègue rend l'évaluation commune.
+
+### Acte 6 — Le suivi (référente PAÉ, 2 min)
 
 Compte `demo.referent` : **Étudiants → Sophie Lebon** : ses traces, son PAÉ,
 l'évaluation publiée. Un étudiant du TD2 n'est pas visible par la référente.
@@ -123,7 +134,8 @@ l'évaluation publiée. Un étudiant du TD2 n'est pas visible par la référente
 - Pas de note : quatre niveaux par AC, des axes obligatoires selon le niveau
   (2-3 / 2 / 1 / 0), réglables par département.
 - Une évaluation publiée est définitive ; une régression d'un AC déjà validé
-  demande une confirmation et un commentaire.
+  demande une confirmation et un commentaire, puis le responsable de la
+  compétence la maintient ou l'annule.
 - Chacun ne voit que son périmètre (SAÉ, compétence, groupe, département).
 
 ## 5. Ce qui n'est pas encore là (et quand)

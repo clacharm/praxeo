@@ -16,7 +16,17 @@ from apps.traces.scopes import can_deposit
 from apps.traces.serializers import SituationRefSerializer, TraceOwnerSerializer
 
 from .assessment import allowed_outcomes, can_assess, has_role_with, open_outcomes_for
-from .models import Assessment, CriterionAssessment, ImprovementAxis, Level, OutcomeAssessment, Positioning, Proof
+from .models import (
+    REGRESSION_VERDICTS,
+    Assessment,
+    CriterionAssessment,
+    ImprovementAxis,
+    Level,
+    OutcomeAssessment,
+    Positioning,
+    Proof,
+    RegressionDecision,
+)
 from .serializers import OutcomeRefSerializer
 
 # --- Lecture ----------------------------------------------------------------------------
@@ -25,10 +35,12 @@ from .serializers import OutcomeRefSerializer
 class OutcomeLineSerializer(serializers.ModelSerializer[OutcomeAssessment]):
     outcome = OutcomeRefSerializer(read_only=True)
     proofs = serializers.SlugRelatedField[Proof](slug_field="uuid", many=True, read_only=True)
+    # Vide hors régression : le schéma doit le dire.
+    regression_decision = serializers.ChoiceField(choices=RegressionDecision.choices, allow_blank=True, read_only=True)
 
     class Meta:
         model = OutcomeAssessment
-        fields = ["outcome", "level", "comment", "proofs", "regression"]
+        fields = ["outcome", "level", "comment", "proofs", "regression", "regression_decision", "regression_note"]
         read_only_fields = fields
 
 
@@ -294,3 +306,48 @@ class PositioningSerializer(serializers.ModelSerializer[Positioning]):
 
     def create(self, validated_data: dict[str, Any]) -> Positioning:
         return Positioning.objects.create(student=self.context["request"].user, **validated_data)
+
+
+# --- Régressions --------------------------------------------------------------------------
+
+
+class RegressionSerializer(serializers.ModelSerializer[OutcomeAssessment]):
+    """Une régression publiée, telle que la voit le responsable de la compétence."""
+
+    student = TraceOwnerSerializer(source="assessment.student", read_only=True)
+    situation = SituationRefSerializer(source="assessment.situation", read_only=True, allow_null=True)
+    assessors = TraceOwnerSerializer(source="assessment.assessors", many=True, read_only=True)
+    published_at = serializers.DateTimeField(source="assessment.published_at", read_only=True)
+    outcome = OutcomeRefSerializer(read_only=True)
+    competence = serializers.CharField(source="outcome.level.competence.short_name", read_only=True)
+    decided_by = TraceOwnerSerializer(source="regression_decided_by", read_only=True, allow_null=True)
+    can_decide = serializers.SerializerMethodField()
+
+    class Meta:
+        model = OutcomeAssessment
+        fields = [
+            "id",
+            "student",
+            "situation",
+            "assessors",
+            "published_at",
+            "outcome",
+            "competence",
+            "level",
+            "regression_from",
+            "comment",
+            "regression_decision",
+            "regression_note",
+            "decided_by",
+            "regression_decided_at",
+            "can_decide",
+        ]
+        read_only_fields = fields
+
+    def get_can_decide(self, obj: OutcomeAssessment) -> bool:
+        return bool(self.context["request"].user.has_perm("pae.change_outcomeassessment", obj))
+
+
+class RegressionDecisionSerializer(serializers.Serializer[dict[str, Any]]):
+    decision = serializers.ChoiceField(choices=REGRESSION_VERDICTS)
+    note = serializers.CharField(max_length=5000, required=False, allow_blank=True, default="")

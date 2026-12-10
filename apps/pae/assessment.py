@@ -19,7 +19,7 @@ from apps.referentials.models import LearningOutcome
 from apps.situations.models import Situation
 from apps.situations.rules import is_situation_lead
 
-from .models import DEFAULT_AXES_BY_LEVEL, VALIDATED_LEVELS, Assessment, OutcomeAssessment
+from .models import DEFAULT_AXES_BY_LEVEL, VALIDATED_LEVELS, Assessment, OutcomeAssessment, RegressionDecision
 from .services import open_competences, open_level
 
 
@@ -90,11 +90,12 @@ def axes_rule(department: Department | None) -> dict[str, tuple[int, int]]:
 
 
 def current_lines(student: User, outcome_ids: Iterable[Any]) -> dict[Any, OutcomeAssessment]:
-    """Dernière évaluation publiée de chaque AC (le dernier état publié fait foi)."""
+    """Dernière évaluation publiée de chaque AC (le dernier état publié fait foi, sauf régression annulée)."""
     lines = (
         OutcomeAssessment.objects.filter(
             assessment__student=student, assessment__published_at__isnull=False, outcome__in=list(outcome_ids)
         )
+        .exclude(regression_decision=RegressionDecision.OVERRULED)
         .select_related("assessment__situation")
         .order_by("assessment__published_at", "pk")
     )
@@ -159,11 +160,31 @@ def publish(assessment: Assessment, user: User, confirm_regression: bool) -> Ass
             )
         if missing := [line.outcome.code for line in regressions if not line.comment.strip()]:
             raise ValidationError({"detail": [f"{code} : une régression demande un commentaire." for code in missing]})
-        for line in regressions:
+        for line in regressions:  # signalée au responsable de la compétence, qui tranche
             line.regression = True
-            line.save(update_fields=["regression"])
+            line.regression_from = previous[line.outcome_id].level
+            line.regression_decision = RegressionDecision.PENDING
+            line.save(update_fields=["regression", "regression_from", "regression_decision"])
 
         assessment.published_at = timezone.now()
         assessment.published_by = user
         assessment.save(update_fields=["published_at", "published_by", "updated_at"])
     return assessment
+
+
+def decide_regression(line: OutcomeAssessment, user: User, decision: str, note: str) -> OutcomeAssessment:
+    """Le responsable de la compétence maintient la régression, ou l'annule (le niveau validé est rétabli). Une fois."""
+    with transaction.atomic():
+        line = OutcomeAssessment.objects.select_for_update().get(pk=line.pk)
+        if line.regression_decision != RegressionDecision.PENDING:
+            raise ValidationError({"detail": "Cette régression a déjà été tranchée."})
+        if decision == RegressionDecision.OVERRULED and not note.strip():
+            raise ValidationError({"note": ["Expliquez pourquoi la régression est annulée."]})
+        line.regression_decision = decision
+        line.regression_note = note
+        line.regression_decided_by = user
+        line.regression_decided_at = timezone.now()
+        line.save(
+            update_fields=["regression_decision", "regression_note", "regression_decided_by", "regression_decided_at"]
+        )
+    return line

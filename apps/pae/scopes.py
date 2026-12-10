@@ -80,3 +80,24 @@ def scope_assessments(user: User, qs: QuerySet[Any]) -> QuerySet[Any]:
 def scope_positionings(user: User, qs: QuerySet[Any]) -> QuerySet[Any]:
     """L'étudiant, et qui suit son PAÉ."""
     return qs.filter(Q(student=user) | Q(student__in=followed_students(user)))
+
+
+def competence_lead_of_line(user: User) -> Exists:
+    """Responsable de la compétence de l'AC, dans un département où l'étudiant est inscrit."""
+    return Exists(
+        RoleAssignment.objects.active().filter(
+            user=user,
+            role=Role.COMPETENCE_LEAD,
+            scope_type=ScopeType.COMPETENCE,
+            scope_id=OuterRef("outcome__level__competence_id"),
+            department__semesters__enrollments__student=OuterRef("assessment__student_id"),
+        )
+    )
+
+
+def scope_regressions(user: User, qs: QuerySet[Any]) -> QuerySet[Any]:
+    """Régressions publiées : le responsable de la compétence (qui tranche) et le directeur de l'étudiant."""
+    directed = followed_enrollments(user, ()).values("student")
+    return qs.filter(regression=True, assessment__published_at__isnull=False).filter(
+        Q(competence_lead_of_line(user)) | Q(assessment__student__in=directed)
+    )

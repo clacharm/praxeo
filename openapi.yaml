@@ -183,6 +183,32 @@ paths:
               schema:
                 $ref: '#/components/schemas/Assessment'
           description: ''
+  /api/v1/assessments/assessors/:
+    get:
+      operationId: v1_assessments_assessors_list
+      description: 'Co-évaluateurs possibles pour un étudiant : les personnels ayant
+        un rôle dans son département.'
+      parameters:
+      - in: query
+        name: student
+        schema:
+          type: string
+          format: uuid
+        description: Étudiant (uuid)
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TraceOwner'
+          description: ''
   /api/v1/assessments/roster/:
     get:
       operationId: v1_assessments_roster_list
@@ -716,6 +742,94 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/regressions/:
+    get:
+      operationId: v1_regressions_list
+      description: 'Régressions publiées : le responsable de la compétence les tranche,
+        le directeur les voit.'
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - in: query
+        name: pending
+        schema:
+          type: boolean
+        description: En attente de décision, ou tranchées
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRegressionList'
+          description: ''
+  /api/v1/regressions/{id}/:
+    get:
+      operationId: v1_regressions_retrieve
+      description: 'Régressions publiées : le responsable de la compétence les tranche,
+        le directeur les voit.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) évaluation
+          d'AC.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Regression'
+          description: ''
+  /api/v1/regressions/{id}/decide/:
+    post:
+      operationId: v1_regressions_decide_create
+      description: 'Régressions publiées : le responsable de la compétence les tranche,
+        le directeur les voit.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) évaluation
+          d'AC.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegressionDecision'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RegressionDecision'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegressionDecision'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Regression'
+          description: ''
   /api/v1/semesters/:
     get:
       operationId: v1_semesters_list
@@ -1132,10 +1246,15 @@ components:
           nullable: true
         regression:
           type: boolean
+        regression_decision:
+          oneOf:
+          - $ref: '#/components/schemas/RegressionDecisionEnum'
+          - $ref: '#/components/schemas/BlankEnum'
       required:
       - date
       - level
       - regression
+      - regression_decision
       - situation
     Assessment:
       type: object
@@ -1768,12 +1887,23 @@ components:
           type: boolean
           readOnly: true
           title: Régression confirmée
+        regression_decision:
+          readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/RegressionDecisionEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        regression_note:
+          type: string
+          readOnly: true
+          title: Motif de la décision
       required:
       - comment
       - level
       - outcome
       - proofs
       - regression
+      - regression_decision
+      - regression_note
     OutcomeLineWrite:
       type: object
       properties:
@@ -1991,6 +2121,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Proof'
+    PaginatedRegressionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Regression'
     PaginatedSemesterList:
       type: object
       required:
@@ -2610,6 +2763,121 @@ components:
         confirm_regression:
           type: boolean
           default: false
+    Regression:
+      type: object
+      description: Une régression publiée, telle que la voit le responsable de la
+        compétence.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        student:
+          allOf:
+          - $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+        situation:
+          allOf:
+          - $ref: '#/components/schemas/SituationRef'
+          readOnly: true
+          nullable: true
+        assessors:
+          type: array
+          items:
+            $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+        outcome:
+          allOf:
+          - $ref: '#/components/schemas/OutcomeRef'
+          readOnly: true
+        competence:
+          type: string
+          readOnly: true
+        level:
+          allOf:
+          - $ref: '#/components/schemas/AssessmentLevelEnum'
+          readOnly: true
+          title: Niveau
+        regression_from:
+          allOf:
+          - $ref: '#/components/schemas/AssessmentLevelEnum'
+          readOnly: true
+          title: Niveau précédent
+        comment:
+          type: string
+          readOnly: true
+          title: Commentaire
+        regression_decision:
+          allOf:
+          - $ref: '#/components/schemas/RegressionDecisionEnum'
+          readOnly: true
+          title: Décision sur la régression
+        regression_note:
+          type: string
+          readOnly: true
+          title: Motif de la décision
+        decided_by:
+          allOf:
+          - $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+          nullable: true
+        regression_decided_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Décidée le
+        can_decide:
+          type: boolean
+          readOnly: true
+      required:
+      - assessors
+      - can_decide
+      - comment
+      - competence
+      - decided_by
+      - id
+      - level
+      - outcome
+      - published_at
+      - regression_decided_at
+      - regression_decision
+      - regression_from
+      - regression_note
+      - situation
+      - student
+    RegressionDecision:
+      type: object
+      properties:
+        decision:
+          $ref: '#/components/schemas/RegressionVerdictEnum'
+        note:
+          type: string
+          default: ''
+          maxLength: 5000
+      required:
+      - decision
+    RegressionDecisionEnum:
+      enum:
+      - pending
+      - upheld
+      - overruled
+      type: string
+      description: |-
+        * `pending` - En attente
+        * `upheld` - Maintenue
+        * `overruled` - Annulée
+    RegressionVerdictEnum:
+      enum:
+      - upheld
+      - overruled
+      type: string
+      description: |-
+        * `upheld` - Maintenue
+        * `overruled` - Annulée
     RejectedLine:
       type: object
       properties:

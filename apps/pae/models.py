@@ -134,6 +134,18 @@ class Assessment(models.Model):
         return self.published_at is not None
 
 
+class RegressionDecision(models.TextChoices):
+    """Décision du responsable de la compétence sur une régression publiée."""
+
+    PENDING = "pending", "En attente"
+    UPHELD = "upheld", "Maintenue"
+    OVERRULED = "overruled", "Annulée"
+
+
+# Ce que le responsable de la compétence peut décider (une régression en attente ne se « décide » pas).
+REGRESSION_VERDICTS = [(c.value, c.label) for c in (RegressionDecision.UPHELD, RegressionDecision.OVERRULED)]
+
+
 class OutcomeAssessment(models.Model):
     """Niveau atteint sur un AC dans une évaluation."""
 
@@ -145,6 +157,21 @@ class OutcomeAssessment(models.Model):
     comment = models.TextField("commentaire", blank=True)
     proofs = models.ManyToManyField(Proof, blank=True, related_name="assessments", verbose_name="preuves")
     regression = models.BooleanField("régression confirmée", default=False)
+    # Régression : niveau validé qu'elle remplace, puis décision du responsable de la compétence.
+    regression_from = models.CharField("niveau précédent", max_length=12, choices=Level.choices, blank=True)
+    regression_decision = models.CharField(
+        "décision sur la régression", max_length=10, choices=RegressionDecision.choices, blank=True
+    )
+    regression_note = models.TextField("motif de la décision", blank=True)
+    regression_decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name="décidée par",
+    )
+    regression_decided_at = models.DateTimeField("décidée le", null=True, blank=True)
 
     class Meta:
         verbose_name = "évaluation d'AC"

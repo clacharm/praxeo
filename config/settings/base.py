@@ -130,6 +130,8 @@ SPECTACULAR_SETTINGS = {
         "AssessmentLevelEnum": "apps.pae.models.Level",
         "PositioningValueEnum": "apps.pae.models.Positioning.Value",
         "CriterionEnum": "apps.pae.models.CriterionAssessment.Criterion",
+        "RegressionDecisionEnum": "apps.pae.models.RegressionDecision",
+        "RegressionVerdictEnum": "apps.pae.models.REGRESSION_VERDICTS",
     },
 }
 

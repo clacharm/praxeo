@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router";
 
 import { AssessmentForm } from "../components/assessment/AssessmentForm";
 import { AssessmentView } from "../components/assessment/AssessmentView";
+import { useMe } from "../hooks/useMe";
 import { usePageTitle } from "../hooks/usePageTitle";
 import {
   useV1AssessmentsList,
@@ -16,6 +17,7 @@ import {
 export default function AssessmentPage() {
   const { uuid = "", student = "" } = useParams();
   const queryClient = useQueryClient();
+  const { me } = useMe();
   const situation = useV1SituationsRetrieve(uuid);
   const roster = useV1AssessmentsRosterList({ situation: uuid }, { query: { retry: false } });
   const assessments = useV1AssessmentsList({ situation: uuid, student });
@@ -30,7 +32,7 @@ export default function AssessmentPage() {
   }
   const s = situation.data;
   const list = assessments.data?.results;
-  if (!s || !list || !roster.data) return <p role="status">Chargement…</p>;
+  if (!s || !list || !roster.data || !me) return <p role="status">Chargement…</p>;
   if (!person) return <p role="alert">Cet étudiant ne participe pas à cette situation.</p>;
 
   const draft = list.find((a) => a.published_at === null && a.can_edit);
@@ -53,6 +55,7 @@ export default function AssessmentPage() {
           key={draft?.uuid ?? "nouvelle"}
           situation={s}
           student={student}
+          me={me.uuid}
           draft={draft}
           proofs={studentProofs}
           onSaved={(saved) => {

@@ -269,7 +269,7 @@ class _Builder:
 
     def _assessment(self, a: content.AssessmentData) -> None:
         student, situation = self.students[a.student], self.saes[a.sae]
-        if Assessment.objects.filter(student=student, situation=situation).exists():
+        if Assessment.objects.filter(student=student, situation=situation, comment=a.comment).exists():
             return
         outcomes = self._outcomes(tuple(code for code, _, _ in a.outcomes))
         payload = {
@@ -283,5 +283,5 @@ class _Builder:
         api = self.api.as_user(self.staff[a.assessor])
         uid = api.call("post", "assessments/", payload, expected=(201,)).json()["uuid"]
         if a.publish:
-            api.call("post", f"assessments/{uid}/publish/", {"confirm_regression": False})
+            api.call("post", f"assessments/{uid}/publish/", {"confirm_regression": a.confirm_regression})
         self.report.created["évaluations publiées" if a.publish else "brouillons d'évaluation"] += 1
