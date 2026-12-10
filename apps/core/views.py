@@ -33,7 +33,11 @@ class HealthView(APIView):
     @extend_schema(
         responses=inline_serializer(
             name="Health",
-            fields={"status": serializers.CharField(), "database": serializers.CharField()},
+            fields={
+                "status": serializers.CharField(),
+                "database": serializers.CharField(),
+                "version": serializers.CharField(),
+            },
         )
     )
     def get(self, request: Request) -> Response:
