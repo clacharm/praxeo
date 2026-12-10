@@ -49,11 +49,12 @@ class User(AbstractUser):
     student_number = models.CharField(max_length=20, null=True, blank=True, unique=True)  # code NIP
     # username = identifiant CAS ; email peut être vide
 
+
 class Department(models.Model):
     uuid = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    code = models.CharField(max_length=20, unique=True)   # GEII
+    code = models.CharField(max_length=20, unique=True)  # GEII
     name = models.CharField(max_length=200)
-    settings = models.JSONField(default=dict)              # validé par un schéma (stories J3+)
+    settings = models.JSONField(default=dict)  # validé par un schéma (stories J3+)
 ```
 
 `AUTH_USER_MODEL = "core.User"`, puis `makemigrations core` en premier.

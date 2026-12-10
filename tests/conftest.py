@@ -1,0 +1,1 @@
+"""Fixtures communes aux tests."""

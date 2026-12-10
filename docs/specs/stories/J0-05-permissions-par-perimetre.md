@@ -45,7 +45,7 @@ class RoleAssignment(models.Model):
     role = models.CharField(max_length=32, choices=Role.choices)
     department = models.ForeignKey(Department, on_delete=models.CASCADE)
     # Champs de périmètre facultatifs : les clés étrangères arrivent avec leurs applications (J1+).
-    scope_type = models.CharField(max_length=32, blank=True)   # semester, group, situation, competence, jury
+    scope_type = models.CharField(max_length=32, blank=True)  # semester, group, situation, competence, jury
     scope_id = models.UUIDField(null=True, blank=True)
     valid_from = models.DateField(null=True, blank=True)
     valid_to = models.DateField(null=True, blank=True)
@@ -66,6 +66,7 @@ class RoleAssignment(models.Model):
 
 ```python
 ScopeFn = Callable[[User, QuerySet[M]], QuerySet[M]]
+
 
 def register_scope(model: type[M], fn: ScopeFn[M]) -> None: ...
 def scope_queryset(user: User, qs: QuerySet[M]) -> QuerySet[M]:

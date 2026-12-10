@@ -45,13 +45,15 @@ class StoredFile(models.Model):
     size = models.PositiveBigIntegerField()
     mime = models.CharField(max_length=100)
     original_name = models.CharField(max_length=255)
-    storage_key = models.CharField(max_length=255, unique=True)   # ab/cd/abcdef….jpg
-    width = models.PositiveIntegerField(null=True); height = models.PositiveIntegerField(null=True)
+    storage_key = models.CharField(max_length=255, unique=True)  # ab/cd/abcdef….jpg
+    width = models.PositiveIntegerField(null=True)
+    height = models.PositiveIntegerField(null=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
 
 class Thumbnail(models.Model):
     stored_file = models.ForeignKey(StoredFile, on_delete=models.CASCADE, related_name="thumbnails")
-    size = models.PositiveSmallIntegerField()   # 320, 1024
+    size = models.PositiveSmallIntegerField()  # 320, 1024
     storage_key = models.CharField(max_length=255, unique=True)
 ```
 
