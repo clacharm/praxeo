@@ -1,0 +1,33 @@
+openapi: 3.0.3
+info:
+  title: Praxeo API
+  version: 0.1.0
+  description: 'API de Praxeo : démarche PAÉ et approche par compétences.'
+paths:
+  /api/v1/health:
+    get:
+      operationId: v1_health_retrieve
+      description: Renvoie l'état de l'API et de la base de données.
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+components:
+  schemas:
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+        database:
+          type: string
+      required:
+      - database
+      - status
