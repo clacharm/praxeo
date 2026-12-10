@@ -10,6 +10,7 @@ from apps.core.views import SpectacularInlineView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("auth/", include("apps.authz.urls")),
     path("api/v1/", include("apps.core.urls")),
     path("api/schema/", SpectacularInlineView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),

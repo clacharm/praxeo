@@ -27,3 +27,6 @@ SILENCED_SYSTEM_CHECKS = ["security.W021"]
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 X_FRAME_OPTIONS = "DENY"
+
+# Le serveur CAS est propre à chaque université : obligatoire en production.
+CAS_SERVER_URL = env("CAS_SERVER_URL", required=True)
