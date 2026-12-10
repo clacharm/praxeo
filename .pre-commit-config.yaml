@@ -1,5 +1,7 @@
 # Vérifications avant commit. Installation : uv tool install pre-commit && pre-commit install
 # Aucun secret ne doit entrer dans le dépôt (public) : gitleaks bloque le commit.
+default_install_hook_types: [pre-commit, commit-msg]
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -30,3 +32,17 @@ repos:
         args: ["-q", "-c", "pyproject.toml"]
         additional_dependencies: ["bandit[toml]"]
         exclude: ^tests/
+
+  # Lint et format Python
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.14.10
+    hooks:
+      - id: ruff-check
+        args: ["--fix"]
+      - id: ruff-format
+
+  # Messages de commit : Conventional Commits (voir .gitlint)
+  - repo: https://github.com/jorisroovers/gitlint
+    rev: v0.19.1
+    hooks:
+      - id: gitlint

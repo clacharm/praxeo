@@ -1,0 +1,86 @@
+[project]
+name = "praxeo"
+version = "0.1.0"
+description = "Plateforme de la démarche PAÉ et de l'approche par compétences pour les IUT"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "django>=6.0,<6.1",
+    "djangorestframework>=3.16",
+    "drf-spectacular>=0.28",
+    "psycopg[binary]>=3.2",
+    "python-dotenv>=1.0",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.8",
+    "mypy>=1.15",
+    "django-stubs[compatible-mypy]>=5.2",
+    "djangorestframework-stubs[compatible-mypy]>=3.16",
+    "bandit[toml]>=1.8",
+    "pytest>=8.3",
+    "pytest-django>=4.9",
+    "pytest-cov>=6.0",
+    "pytest-xdist>=3.6",
+    "factory-boy>=3.3",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+extend-exclude = ["**/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "C4", "SIM", "DJ", "S"]
+ignore = [
+    "E501",   # longueur de ligne : gérée par `ruff format`
+    "SIM102", # if imbriqués : parfois plus lisibles
+    "SIM108", # if/else vs ternaire : lisibilité
+]
+
+[tool.ruff.lint.per-file-ignores]
+# assert et mots de passe littéraux : légitimes dans les tests uniquement.
+"tests/**" = ["S101", "S105", "S106"]
+"**/conftest.py" = ["S101", "S105", "S106"]
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv", "frontend", "node_modules"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py"]
+addopts = "--strict-markers"
+markers = [
+    "unit: test unitaire, sans réseau",
+    "integration: test d'intégration (API, base de données, plusieurs modules)",
+    "slow: test long, exclu de la boucle rapide",
+    "api: test d'un point d'entrée de l'API",
+    "security: test de sécurité (permissions, secrets, fuites)",
+]
+
+[tool.coverage.run]
+source = ["apps", "config"]
+branch = true
+omit = ["**/migrations/*", "config/asgi.py", "config/wsgi.py", "config/settings/dev.py"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+check_untyped_defs = true
+disallow_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+exclude = ["^frontend/", "/migrations/"]
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+
+[tool.django-stubs]
+django_settings_module = "config.settings.test"

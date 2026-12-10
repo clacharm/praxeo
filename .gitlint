@@ -1,0 +1,14 @@
+# Messages de commit : Conventional Commits.
+# Vérifié par le hook commit-msg (pre-commit) et, plus tard, par la CI.
+[general]
+contrib=contrib-title-conventional-commits
+ignore=body-is-missing
+
+[contrib-title-conventional-commits]
+types=feat,fix,docs,style,refactor,perf,test,build,ci,chore,revert
+
+[title-max-length]
+line-length=100
+
+[body-max-line-length]
+line-length=100

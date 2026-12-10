@@ -34,6 +34,25 @@ de l'université.
 Django 6 + Django REST Framework, PostgreSQL, React 19 + TypeScript + Vite
 (PWA), Gotenberg pour les PDF, Docker Compose pour l'installation.
 
+## Développement
+
+Prérequis : [uv](https://docs.astral.sh/uv/), Docker, Node LTS (pour le front).
+
+```bash
+cp .env.example .env                       # puis choisir un mot de passe PostgreSQL local
+docker compose --env-file .env -f docker/compose.dev.yml up -d   # PostgreSQL sur le port 5433
+uv sync                                    # dépendances Python
+uv tool install pre-commit && pre-commit install   # contrôles avant commit (secrets, lint…)
+uv run pytest -n 4                         # tests
+uv run python manage.py runserver 8030     # API sur http://localhost:8030/api/v1/health
+```
+
+> Ne pas lancer `migrate` avant que le modèle utilisateur personnalisé
+> soit en place (story J0-04).
+
+Contrôles : `uv run ruff check .`, `uv run ruff format --check .`,
+`uv run mypy .`, `uv run bandit -c pyproject.toml -r apps config`.
+
 ## Licence
 
 [MIT](LICENSE).
