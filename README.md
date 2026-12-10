@@ -58,10 +58,12 @@ npm run lint && npm run typecheck && npm test && npm run build
 ../scripts/export-openapi.sh               # après un changement d'API : schéma + client généré
 ```
 
-Base de données : `uv run python manage.py migrate`. La connexion passe par le
+Base de données : `uv run python manage.py migrate`, puis le référentiel GEII
+(pré-version du PN 2027) : `uv run python manage.py load_referential apps/referentials/data/geii_pn2027.yaml`. La connexion passe par le
 CAS (`CAS_SERVER_URL`) ; aucun compte n'est créé à la connexion. En développement,
 créer un compte avec `uv run python manage.py createsuperuser` pour l'admin
-Django (`/admin/`, mot de passe accepté en développement seulement).
+Django (`/admin/`, mot de passe accepté en développement seulement). Se connecter sur
+http://localhost:5175/admin/ ouvre aussi la session du front (même origine via le proxy).
 
 Contrôles : `uv run ruff check .`, `uv run ruff format --check .`,
 `uv run mypy .`, `uv run bandit -c pyproject.toml -r apps config`.

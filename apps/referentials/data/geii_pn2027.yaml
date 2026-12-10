@@ -1,0 +1,146 @@
+# Référentiel de compétences du BUT GEII — PN 2027, PRÉ-VERSION NON VALIDÉE CCN.
+#
+# Sources (extraits tenus dans le dépôt pédagogique de l'auteur) :
+#   - pn2027 : PN2027-referentiel_GEII_complet-NonValidé.pdf (pré-version, mai 2026) ;
+#   - pn2022 : PN 2022, annexe 8 (MESRI), pour ce que la pré-version 2027 ne contient pas.
+# Provenance de chaque élément : pn2027 | pn2022 (à vérifier) | inferred (déduit, à vérifier)
+#                                | missing (absent des sources, à compléter).
+# À remplacer par l'export Orébut officiel dès qu'il est disponible.
+
+programme:
+  code: GEII
+  name: Génie électrique et informatique industrielle
+  version: PN 2027
+  status: draft
+  notice: >-
+    Pré-version du programme national 2027, non validée par la CCN. Composantes
+    essentielles et intitulés de niveaux en partie repris du PN 2022 ou manquants.
+
+tracks:
+  - {code: ESE, name: Électronique et systèmes embarqués}
+  - {code: EGE, name: Électrotechnique et gestion de l'énergie}
+  - {code: ARI, name: Automatisme et robotique industrielle}
+
+competences:
+  - number: 1
+    short_name: Concevoir
+    name: Concevoir la partie GEII d'un système
+    components:
+      - {code: CE1.01, source: pn2022, text: "En adoptant une approche holistique intégrant les innovations technologiques en lien avec la stratégie de l'entreprise pour répondre à un besoin client"}
+      - {code: CE1.02, source: pn2022, text: "En produisant l'ensemble des documents nécessaires pour le client et les différents prestataires"}
+      - {code: CE1.03, source: pn2022, text: "En communiquant de façon adaptée avec les différents acteurs avant et pendant la phase de conception"}
+    levels:
+      - number: 1
+        name: Mener une conception partielle intégrant une démarche projet
+        source: pn2022
+        outcomes:
+          - {code: AC11.01, text: Produire une analyse fonctionnelle d'un système simple}
+          - {code: AC11.02, text: Réaliser un prototype pour des solutions techniques matériel et/ou logiciel}
+          - {code: AC11.03, text: Rédiger un dossier de fabrication à partir d'un dossier de conception}
+      - number: 2
+        name: Concevoir un système en fiabilisant les solutions proposées
+        source: pn2022
+        outcomes:
+          - {code: AC21.01, text: Proposer des solutions techniques liées à l'analyse fonctionnelle}
+          - {code: AC21.02, text: Prouver la pertinence de ses choix technologiques}
+      - number: 3
+        name: Concevoir un système en adoptant une approche sélective dans ses choix technologiques
+        source: pn2022
+        outcomes:
+          - {code: AC31.01, text: Contribuer à la rédaction d'un cahier des charges}
+          - {code: AC31.02, text: Dérisquer les solutions techniques retenues}
+          - {code: AC31.03, text: Rédiger un dossier de conception}
+
+  - number: 2
+    short_name: Vérifier
+    name: Vérifier la partie GEII d'un système
+    components:
+      - {code: CE2.01, source: pn2022, text: "En tenant compte des spécificités matérielles, réglementaires et contextuelles"}
+      - {code: CE2.02, source: pn2022, text: "En mettant en œuvre un plan d'essais et d'évaluations, dans une visée d'analyse qualitative et corrective"}
+      - {code: CE2.03, source: pn2022, text: "En tenant compte des enjeux économiques, environnementaux et réglementaires de la société"}
+    levels:
+      - number: 1
+        name: Effectuer les tests et mesures nécessaires à une vérification d'un système
+        source: pn2022
+        outcomes:
+          - {code: AC12.01, text: Appliquer une procédure d'essais ou de tests et mesures}
+          - {code: AC12.02, text: Compléter un compte-rendu (ou PV) d'essais ou de tests et mesures}
+      - number: 2
+        name: Mettre en place un protocole de tests pour valider le fonctionnement d'un système
+        source: pn2022
+        outcomes:
+          - {code: AC22.01, text: Identifier les tests et mesures à mettre en place pour valider le fonctionnement d'un système}
+          - {code: AC22.02, text: Valider le fonctionnement attendu d'un système}
+      - number: 3
+        name: Élaborer une procédure intégrant une démarche qualité pour valider le fonctionnement d'un système
+        source: pn2022
+        outcomes:
+          - {code: AC32.01, source: inferred, text: Produire une procédure d'essais pour certifier la conformité d'un système}
+          - {code: AC32.02, text: Certifier la conformité d'un système en rédigeant le PV de réception}
+
+  - number: 3
+    short_name: Maintenir
+    name: Assurer le maintien en condition opérationnelle d'un système
+    components: []
+    levels:
+      - number: 2
+        source: missing
+        outcomes:
+          - {code: AC23.01, text: Diagnostiquer un dysfonctionnement dans un système}
+          - {code: AC23.02, text: Appliquer une opération/procédure de maintenance}
+      - number: 3
+        source: missing
+        outcomes:
+          - {code: AC33.01, text: Produire une procédure de maintenance}
+          - {code: AC33.02, text: Proposer une solution de maintenance intégrant les coûts}
+
+  - number: 4
+    track: ESE
+    short_name: Implanter
+    name: Implanter un système matériel ou logiciel
+    components: []
+    levels:
+      - number: 2
+        source: missing
+        outcomes:
+          - {code: AC24.01ESE, text: Appliquer la procédure d'implantation d'un système matériel et/ou logiciel}
+          - {code: AC24.02ESE, text: Mettre en service un système en respectant la procédure adéquate}
+      - number: 3
+        source: missing
+        outcomes:
+          - {code: AC34.01ESE, text: Produire les procédures d'implantation et de mise en service d'un système}
+          - {code: AC34.02ESE, text: Gérer l'implantation et la mise en service d'un nouveau dispositif en intégrant la cybersécurité}
+
+  - number: 4
+    track: EGE
+    short_name: Installer
+    name: Installer tout ou partie d'un système de production, de conversion et de gestion de l'énergie
+    components: []
+    levels:
+      - number: 2
+        source: missing
+        outcomes:
+          - {code: AC24.01EGE, text: Appliquer la procédure d'installation d'un système}
+          - {code: AC24.02EGE, text: Mettre en service un système en respectant la procédure}
+      - number: 3
+        source: missing
+        outcomes:
+          - {code: AC34.01EGE, text: Produire les procédures d'installation et de mise en service d'un système}
+          - {code: AC34.02EGE, text: Gérer l'installation et la mise en service d'un nouvel équipement y compris la sécurité électrique et la cybersécurité}
+
+  - number: 4
+    track: ARI
+    short_name: Intégrer
+    name: Intégrer un système de commande et de contrôle dans un procédé industriel
+    components: []
+    levels:
+      - number: 2
+        source: missing
+        outcomes:
+          - {code: AC24.01ARI, text: Appliquer la procédure d'intégration d'un système}
+          - {code: AC24.02ARI, text: Mettre en service un système en respectant la procédure}
+      - number: 3
+        source: missing
+        outcomes:
+          - {code: AC34.01ARI, text: Produire les procédures d'intégration et de mise en service d'un système}
+          - {code: AC34.02ARI, text: Gérer l'intégration et la mise en service d'un nouvel équipement y compris la sécurité machine et la cybersécurité}

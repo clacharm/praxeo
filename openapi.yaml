@@ -86,11 +86,97 @@ paths:
               schema:
                 $ref: '#/components/schemas/Me'
           description: ''
+  /api/v1/programmes/:
+    get:
+      operationId: v1_programmes_list
+      description: Référentiels de compétences (lecture seule).
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProgrammeSummaryList'
+          description: ''
+  /api/v1/programmes/{uuid}/:
+    get:
+      operationId: v1_programmes_retrieve
+      description: Référentiels de compétences (lecture seule).
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) programme national.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Programme'
+          description: ''
 components:
   schemas:
     BlankEnum:
       enum:
       - ''
+    Competence:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: integer
+          readOnly: true
+          title: Numéro
+        track:
+          type: string
+          readOnly: true
+          nullable: true
+        short_name:
+          type: string
+          readOnly: true
+          title: Nom court
+        name:
+          type: string
+          readOnly: true
+          title: Intitulé
+        components:
+          type: array
+          items:
+            $ref: '#/components/schemas/EssentialComponent'
+          readOnly: true
+        levels:
+          type: array
+          items:
+            $ref: '#/components/schemas/Level'
+          readOnly: true
+      required:
+      - components
+      - levels
+      - name
+      - number
+      - short_name
+      - track
+      - uuid
     DepartmentSummary:
       type: object
       properties:
@@ -109,6 +195,25 @@ components:
       - code
       - name
       - uuid
+    EssentialComponent:
+      type: object
+      properties:
+        code:
+          type: string
+          readOnly: true
+        text:
+          type: string
+          readOnly: true
+          title: Texte
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+          title: Provenance
+      required:
+      - code
+      - source
+      - text
     Health:
       type: object
       properties:
@@ -119,6 +224,61 @@ components:
       required:
       - database
       - status
+    LearningOutcome:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+        text:
+          type: string
+          readOnly: true
+          title: Texte
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+          title: Provenance
+      required:
+      - code
+      - source
+      - text
+      - uuid
+    Level:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: integer
+          readOnly: true
+          title: Niveau
+        name:
+          type: string
+          readOnly: true
+          title: Intitulé
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+          title: Provenance de l'intitulé
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/LearningOutcome'
+          readOnly: true
+      required:
+      - name
+      - number
+      - outcomes
+      - source
+      - uuid
     Me:
       type: object
       description: Utilisateur connecté. Le numéro étudiant (NIP) n'est jamais exposé.
@@ -168,6 +328,102 @@ components:
       - roles
       - username
       - uuid
+    PaginatedProgrammeSummaryList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProgrammeSummary'
+    Programme:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+          title: Intitulé
+        version:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusEnum'
+          readOnly: true
+          title: Statut
+        notice:
+          type: string
+          readOnly: true
+          title: Avertissement
+        tracks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Track'
+          readOnly: true
+        competences:
+          type: array
+          items:
+            $ref: '#/components/schemas/Competence'
+          readOnly: true
+      required:
+      - code
+      - competences
+      - name
+      - notice
+      - status
+      - tracks
+      - uuid
+      - version
+    ProgrammeSummary:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+          title: Intitulé
+        version:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusEnum'
+          readOnly: true
+          title: Statut
+      required:
+      - code
+      - name
+      - status
+      - uuid
+      - version
     Role:
       type: object
       properties:
@@ -228,6 +484,44 @@ components:
         * `situation` - Situation
         * `competence` - Compétence
         * `jury` - Jury
+    SourceEnum:
+      enum:
+      - pn2027
+      - pn2022
+      - inferred
+      - missing
+      type: string
+      description: |-
+        * `pn2027` - PN 2027
+        * `pn2022` - Repris du PN 2022 (à vérifier)
+        * `inferred` - Déduit (à vérifier)
+        * `missing` - Absent des sources (à compléter)
+    StatusEnum:
+      enum:
+      - draft
+      - official
+      type: string
+      description: |-
+        * `draft` - Pré-version
+        * `official` - Officiel
+    Track:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+          title: Intitulé
+      required:
+      - code
+      - name
+      - uuid
   securitySchemes:
     cookieAuth:
       type: apiKey

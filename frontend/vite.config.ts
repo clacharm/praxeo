@@ -12,6 +12,9 @@ export default defineConfig({
     proxy: {
       "/api": "http://localhost:8030",
       "/auth": "http://localhost:8030",
+      // Développement : connexion par l'admin Django (sans CAS) et ses fichiers statiques.
+      "/admin": "http://localhost:8030",
+      "/static": "http://localhost:8030",
     },
   },
   test: {

@@ -1052,6 +1052,7 @@ dependencies = [
     { name = "pillow-heif" },
     { name = "psycopg", extra = ["binary"] },
     { name = "python-dotenv" },
+    { name = "pyyaml" },
     { name = "rules" },
 ]
 
@@ -1080,6 +1081,7 @@ requires-dist = [
     { name = "pillow-heif", specifier = ">=1" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
     { name = "python-dotenv", specifier = ">=1.0" },
+    { name = "pyyaml", specifier = ">=6" },
     { name = "rules", specifier = ">=3.5" },
 ]
 
