@@ -41,6 +41,7 @@ const sae: Situation = {
 };
 
 const person = { uuid: "s1", first_name: "Franck", last_name: "Barthelemy" };
+const colleague = { uuid: "c2", first_name: "Dominique", last_name: "Collègue" };
 const roster: RosterEntry[] = [{ student: person, assessment: null }];
 
 function assessment(overrides: Partial<Assessment> = {}): Assessment {
@@ -57,6 +58,8 @@ function assessment(overrides: Partial<Assessment> = {}): Assessment {
         comment: "rigoureux",
         proofs: [],
         regression: false,
+        regression_decision: "",
+        regression_note: "",
       },
     ],
     criteria: [{ criterion: "approach", level: "acquired", comment: "" }],
@@ -89,6 +92,10 @@ function mockApi(me: Me, assessments: Assessment[], extra: Record<string, Handle
         return { data: roster };
       case "/api/v1/assessments/":
         return page(assessments);
+      case "/api/v1/assessments/assessors/":
+        return { data: [{ uuid: "lead", first_name: "Camille", last_name: "Responsable" }, colleague] };
+      case "/api/v1/regressions/":
+        return page([]);
       case "/api/v1/proofs/":
       case "/api/v1/traces/":
       case "/api/v1/positionings/":
@@ -142,11 +149,15 @@ describe("évaluation d'une SAÉ", () => {
     expect(screen.getByText("Axes attendus : 1 · saisis : 1")).toBeInTheDocument();
     await user.selectOptions(screen.getByRole("combobox", { name: "Démarche" }), "acquired");
     await user.type(screen.getByRole("textbox", { name: "Commentaire AC12.01" }), "rigoureux");
+    const coAssessors = screen.getByRole("group", { name: "Co-évaluateurs" });
+    expect(within(coAssessors).queryByRole("checkbox", { name: "Camille Responsable" })).not.toBeInTheDocument();
+    await user.click(within(coAssessors).getByRole("checkbox", { name: "Dominique Collègue" }));
     await user.click(screen.getByRole("button", { name: "Enregistrer le brouillon" }));
     expect(await screen.findByText("Brouillon enregistré.")).toBeInTheDocument();
     expect(created).toEqual({
       student: "s1",
       situation: "x1",
+      assessors: ["lead", "c2"],
       comment: "",
       outcomes: [{ outcome: "o1", level: "acquired", comment: "rigoureux", proofs: [] }],
       criteria: [{ criterion: "approach", level: "acquired", comment: "" }],
@@ -250,8 +261,8 @@ describe("côté étudiant", () => {
           text: "Appliquer une procédure d'essais",
           level: 1,
           proof_count: 1,
-          current: { level: "in_progress", date: "2026-12-10T10:00:00Z", situation: "SAÉ 1.02", regression: true },
-          validations: [{ level: "acquired", date: "2026-11-20T10:00:00Z", situation: "SAÉ 1.01", regression: false }],
+          current: { level: "in_progress", date: "2026-12-10T10:00:00Z", situation: "SAÉ 1.02", regression: true, regression_decision: "pending" },
+          validations: [{ level: "acquired", date: "2026-11-20T10:00:00Z", situation: "SAÉ 1.01", regression: false, regression_decision: "" }],
           positioning: { value: "acquired", date: "2026-12-01T10:00:00Z", situation: null },
           axes: ["Noter le calibre"],
         },

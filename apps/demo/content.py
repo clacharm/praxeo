@@ -312,6 +312,7 @@ class AssessmentData:
     outcomes: tuple[tuple[str, str, str], ...]  # (AC, niveau, commentaire)
     criteria: tuple[tuple[str, str, str], ...] = ()  # (critère, niveau, commentaire)
     axes: tuple[tuple[str, tuple[str, ...]], ...] = ()  # (texte, AC)
+    confirm_regression: bool = False
 
 
 ASSESSMENTS = [
@@ -344,5 +345,28 @@ ASSESSMENTS = [
             ("AC11.01", "in_progress", "Besoin compris, contraintes pas encore chiffrées."),
             ("AC11.02", "acquired", "Carte fonctionnelle."),
         ),
+    ),
+    # Marcelle : AC12.01 validé, puis redescendu : la régression attend le responsable de « Vérifier ».
+    AssessmentData(
+        MARCELLE,
+        "sae102",
+        "demo.sae102",
+        True,
+        "Premier passage au banc.",
+        (("AC12.01", "acquired", "Procédure appliquée sans erreur."),),
+        axes=(("Préparer le PV avant la séance.", ("AC12.01",)),),
+    ),
+    AssessmentData(
+        MARCELLE,
+        "sae102",
+        "demo.sae102",
+        True,
+        "Second passage au banc.",
+        (("AC12.01", "in_progress", "Mesures refaites sans suivre la procédure : relevés incohérents."),),
+        axes=(
+            ("Relire la procédure avant chaque mesure.", ("AC12.01",)),
+            ("Vérifier la cohérence des relevés avant de quitter le banc.", ("AC12.01",)),
+        ),
+        confirm_regression=True,
     ),
 ]

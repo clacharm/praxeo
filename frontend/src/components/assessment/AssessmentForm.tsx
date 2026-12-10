@@ -1,7 +1,12 @@
 import { useMutation } from "@tanstack/react-query";
 import { useId, useState } from "react";
 
-import { v1AssessmentsCreate, v1AssessmentsPartialUpdate, v1AssessmentsPublishCreate } from "../../lib/api/generated/endpoints/v1/v1";
+import {
+  useV1AssessmentsAssessorsList,
+  v1AssessmentsCreate,
+  v1AssessmentsPartialUpdate,
+  v1AssessmentsPublishCreate,
+} from "../../lib/api/generated/endpoints/v1/v1";
 import type { Assessment, AssessmentLevelEnum, CriterionEnum, Proof, Situation } from "../../lib/api/generated/model";
 import { CRITERIA, DEFAULT_AXES, expectedAxes, LEVEL_LABELS, LEVELS } from "../../lib/assessment";
 import { errorPayload } from "../../lib/http";
@@ -39,14 +44,20 @@ function toggle(list: readonly string[], value: string): string[] {
 type Props = {
   situation: Situation;
   student: string;
+  /** Utilisateur connecté : toujours co-évaluateur de ce qu'il enregistre. */
+  me: string;
   draft?: Assessment;
   proofs: readonly Proof[];
   onSaved: (assessment: Assessment) => void;
 };
 
 /** Évaluation d'un étudiant dans une SAÉ : AC visés, axes, critères formatifs ; brouillon puis publication. */
-export function AssessmentForm({ situation, student, draft, proofs, onSaved }: Props) {
+export function AssessmentForm({ situation, student, me, draft, proofs, onSaved }: Props) {
   const id = useId();
+  const colleagues = useV1AssessmentsAssessorsList({ student }, { query: { retry: false } });
+  const [coAssessors, setCoAssessors] = useState<string[]>(
+    () => draft?.assessors.map((a) => a.uuid).filter((u) => u !== me) ?? [],
+  );
   const codeToUuid = new Map(situation.outcomes.map((o) => [o.code, o.uuid]));
   const [lines, setLines] = useState(() => initialLines(situation, draft));
   const [axes, setAxes] = useState<AxisDraft[]>(
@@ -61,6 +72,7 @@ export function AssessmentForm({ situation, student, draft, proofs, onSaved }: P
   const lineOf = (outcome: string): Line => lines[outcome] ?? EMPTY_LINE;
   const evaluated = situation.outcomes.filter((o) => lineOf(o.uuid).level !== "");
   const payload = () => ({
+    assessors: [me, ...coAssessors],
     comment,
     outcomes: evaluated.map((o) => ({
       outcome: o.uuid,
@@ -251,6 +263,35 @@ export function AssessmentForm({ situation, student, draft, proofs, onSaved }: P
             </span>
           </div>
         ))}
+      </fieldset>
+
+      <fieldset className="space-y-2">
+        <legend className="text-lg font-semibold">Co-évaluateurs</legend>
+        <p className="text-sm text-slate-600">
+          L'évaluation est commune : chaque co-évaluateur peut la compléter. Seul un responsable de la situation ou de la
+          compétence la publie.
+        </p>
+        {(colleagues.data ?? []).filter((c) => c.uuid !== me).length === 0 ? (
+          <p className="text-sm text-slate-600">Aucun autre personnel du département.</p>
+        ) : (
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            {(colleagues.data ?? [])
+              .filter((c) => c.uuid !== me)
+              .map((c) => (
+                <label key={c.uuid} className="flex items-center gap-1">
+                  <input
+                    type="checkbox"
+                    checked={coAssessors.includes(c.uuid)}
+                    onChange={() => {
+                      setCoAssessors(toggle(coAssessors, c.uuid));
+                      changed();
+                    }}
+                  />
+                  {c.first_name} {c.last_name}
+                </label>
+              ))}
+          </div>
+        )}
       </fieldset>
 
       <label className="flex flex-col">

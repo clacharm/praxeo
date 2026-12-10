@@ -151,6 +151,13 @@ qui voit une preuve qui l'utilise (`proof_file_referent`).
 
 Une évaluation publiée est définitive : ni modification ni suppression (403).
 Celui qui publie doit pouvoir évaluer **chaque** AC de l'évaluation.
+Les co-évaluateurs possibles (`GET /assessments/assessors/?student=`) sont les personnels
+ayant un rôle actif dans un département de l'étudiant ; la liste est réservée à ces mêmes personnels.
+
+**Régressions** (`/api/v1/regressions/`) : une régression publiée est vue par le
+`competence_lead` de la compétence de l'AC (dans un département de l'étudiant) et par le
+directeur. Seul le premier la tranche, une fois (maintenue, ou annulée avec un motif) ;
+les autres reçoivent 403, et 404 hors périmètre.
 
 ## Vues dispensées
 

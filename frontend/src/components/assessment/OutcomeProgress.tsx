@@ -1,5 +1,5 @@
 import type { PortfolioOutcome } from "../../lib/api/generated/model";
-import { gap, LEVEL_LABELS, LEVEL_STYLES, POSITIONING_LABELS } from "../../lib/assessment";
+import { gap, LEVEL_LABELS, LEVEL_STYLES, POSITIONING_LABELS, regressionStatus } from "../../lib/assessment";
 import { formatDate } from "../../lib/traces";
 import { PositioningPicker } from "./PositioningPicker";
 
@@ -23,7 +23,7 @@ export function OutcomeProgress({ outcome: o, editable }: { outcome: PortfolioOu
             <span className="text-slate-600">
               {o.current.situation ?? "hors situation"}, le {formatDate(o.current.date)}
             </span>
-            {o.current.regression && <span className="text-red-800">régression signalée au responsable de compétence</span>}
+            {o.current.regression && <span className="text-red-800">{regressionStatus(o.current.regression_decision)}</span>}
           </>
         ) : (
           <span className="text-slate-600">pas encore évalué</span>

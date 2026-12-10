@@ -1,4 +1,4 @@
-import type { AssessmentLevelEnum, CriterionEnum, PositioningValueEnum } from "./api/generated/model";
+import type { AssessmentLevelEnum, CriterionEnum, PositioningValueEnum, RegressionDecisionEnum } from "./api/generated/model";
 
 export const LEVELS: readonly AssessmentLevelEnum[] = ["nacq", "in_progress", "acquired", "exceeded"];
 
@@ -53,4 +53,15 @@ export function gap(positioning: PositioningValueEnum | undefined, level: Assess
   const team = { nacq: 0, in_progress: 1, acquired: 2, exceeded: 2 }[level];
   if (student === team) return null;
   return student > team ? "l'étudiant s'estime plus avancé" : "l'étudiant se sous-estime";
+}
+
+/** État d'une régression, décidée par le responsable de la compétence. */
+export const REGRESSION_STATUS: Record<RegressionDecisionEnum, string> = {
+  pending: "régression signalée au responsable de compétence",
+  upheld: "régression maintenue par le responsable de compétence",
+  overruled: "régression annulée par le responsable de compétence",
+};
+
+export function regressionStatus(decision: string | undefined): string | null {
+  return decision && decision in REGRESSION_STATUS ? REGRESSION_STATUS[decision as RegressionDecisionEnum] : null;
 }

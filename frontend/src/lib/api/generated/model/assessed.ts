@@ -5,6 +5,7 @@
  * API de Praxeo : démarche PAÉ et approche par compétences.
  * OpenAPI spec version: 0.1.0
  */
+import type { AssessedRegressionDecision } from './assessedRegressionDecision';
 import type { AssessmentLevelEnum } from './assessmentLevelEnum';
 
 /**
@@ -16,4 +17,5 @@ export interface Assessed {
   /** @nullable */
   situation: string | null;
   regression: boolean;
+  regression_decision: typeof AssessedRegressionDecision[keyof typeof AssessedRegressionDecision];
 }

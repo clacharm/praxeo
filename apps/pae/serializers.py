@@ -11,7 +11,7 @@ from apps.referentials.models import Competence, EssentialComponent, LearningOut
 from apps.traces.models import Trace
 from apps.traces.serializers import TraceOwnerSerializer, TraceSerializer
 
-from .models import PROVE_QUESTIONS, Level, Portfolio, Positioning, Proof
+from .models import PROVE_QUESTIONS, Level, Portfolio, Positioning, Proof, RegressionDecision
 from .services import open_outcomes, outcome_progress, student_level
 
 
@@ -108,6 +108,7 @@ class AssessedSerializer(serializers.Serializer[dict[str, Any]]):
     date = serializers.DateTimeField()
     situation = serializers.CharField(allow_null=True)
     regression = serializers.BooleanField()
+    regression_decision = serializers.ChoiceField(choices=RegressionDecision.choices, allow_blank=True)
 
 
 class PositionedSerializer(serializers.Serializer[dict[str, Any]]):

@@ -33,6 +33,7 @@ import type {
   PaginatedPositioningList,
   PaginatedProgrammeSummaryList,
   PaginatedProofList,
+  PaginatedRegressionList,
   PaginatedSemesterList,
   PaginatedSituationList,
   PaginatedTraceList,
@@ -46,12 +47,16 @@ import type {
   Proof,
   ProofCreate,
   Publish,
+  Regression,
+  RegressionDecision,
   RosterEntry,
   Semester,
   Situation,
   StudentImportRequest,
   Trace,
   TraceCreate,
+  TraceOwner,
+  V1AssessmentsAssessorsListParams,
   V1AssessmentsListParams,
   V1AssessmentsRosterListParams,
   V1EnrollmentsListParams,
@@ -59,6 +64,7 @@ import type {
   V1PositioningsListParams,
   V1ProgrammesListParams,
   V1ProofsListParams,
+  V1RegressionsListParams,
   V1SemestersListParams,
   V1SituationsListParams,
   V1TracesListParams
@@ -692,6 +698,99 @@ export function useV1AssessmentsPublishCreate<TData = Awaited<ReturnType<typeof 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1AssessmentsPublishCreateQueryOptions(uuid,publish,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Co-évaluateurs possibles pour un étudiant : les personnels ayant un rôle dans son département.
+ */
+export const v1AssessmentsAssessorsList = (
+    params: V1AssessmentsAssessorsListParams,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<TraceOwner[]>(
+      {url: `/api/v1/assessments/assessors/`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1AssessmentsAssessorsListQueryKey = (params?: V1AssessmentsAssessorsListParams,) => {
+    return [
+    `/api/v1/assessments/assessors/`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getV1AssessmentsAssessorsListQueryOptions = <TData = Awaited<ReturnType<typeof v1AssessmentsAssessorsList>>, TError = ErrorType<unknown>>(params: V1AssessmentsAssessorsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsAssessorsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1AssessmentsAssessorsListQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1AssessmentsAssessorsList>>> = ({ signal }) => v1AssessmentsAssessorsList(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsAssessorsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1AssessmentsAssessorsListQueryResult = NonNullable<Awaited<ReturnType<typeof v1AssessmentsAssessorsList>>>
+export type V1AssessmentsAssessorsListQueryError = ErrorType<unknown>
+
+
+/** Co-évaluateurs possibles pour un étudiant : les personnels ayant un rôle dans son département. */
+export function useV1AssessmentsAssessorsList<TData = Awaited<ReturnType<typeof v1AssessmentsAssessorsList>>, TError = ErrorType<unknown>>(
+ params: V1AssessmentsAssessorsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsAssessorsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1AssessmentsAssessorsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1AssessmentsAssessorsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Co-évaluateurs possibles pour un étudiant : les personnels ayant un rôle dans son département. */
+export function useV1AssessmentsAssessorsList<TData = Awaited<ReturnType<typeof v1AssessmentsAssessorsList>>, TError = ErrorType<unknown>>(
+ params: V1AssessmentsAssessorsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsAssessorsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1AssessmentsAssessorsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1AssessmentsAssessorsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Co-évaluateurs possibles pour un étudiant : les personnels ayant un rôle dans son département. */
+export function useV1AssessmentsAssessorsList<TData = Awaited<ReturnType<typeof v1AssessmentsAssessorsList>>, TError = ErrorType<unknown>>(
+ params: V1AssessmentsAssessorsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsAssessorsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Co-évaluateurs possibles pour un étudiant : les personnels ayant un rôle dans son département. */
+export function useV1AssessmentsAssessorsList<TData = Awaited<ReturnType<typeof v1AssessmentsAssessorsList>>, TError = ErrorType<unknown>>(
+ params: V1AssessmentsAssessorsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsAssessorsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1AssessmentsAssessorsListQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -2581,6 +2680,292 @@ export function useV1ProofsDestroy<TData = Awaited<ReturnType<typeof v1ProofsDes
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1ProofsDestroyQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Régressions publiées : le responsable de la compétence les tranche, le directeur les voit.
+ */
+export const v1RegressionsList = (
+    params?: V1RegressionsListParams,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<PaginatedRegressionList>(
+      {url: `/api/v1/regressions/`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1RegressionsListQueryKey = (params?: V1RegressionsListParams,) => {
+    return [
+    `/api/v1/regressions/`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getV1RegressionsListQueryOptions = <TData = Awaited<ReturnType<typeof v1RegressionsList>>, TError = ErrorType<unknown>>(params?: V1RegressionsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1RegressionsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1RegressionsListQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1RegressionsList>>> = ({ signal }) => v1RegressionsList(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1RegressionsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1RegressionsListQueryResult = NonNullable<Awaited<ReturnType<typeof v1RegressionsList>>>
+export type V1RegressionsListQueryError = ErrorType<unknown>
+
+
+/** Régressions publiées : le responsable de la compétence les tranche, le directeur les voit. */
+export function useV1RegressionsList<TData = Awaited<ReturnType<typeof v1RegressionsList>>, TError = ErrorType<unknown>>(
+ params: undefined |  V1RegressionsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1RegressionsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1RegressionsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1RegressionsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Régressions publiées : le responsable de la compétence les tranche, le directeur les voit. */
+export function useV1RegressionsList<TData = Awaited<ReturnType<typeof v1RegressionsList>>, TError = ErrorType<unknown>>(
+ params?: V1RegressionsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1RegressionsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1RegressionsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1RegressionsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Régressions publiées : le responsable de la compétence les tranche, le directeur les voit. */
+export function useV1RegressionsList<TData = Awaited<ReturnType<typeof v1RegressionsList>>, TError = ErrorType<unknown>>(
+ params?: V1RegressionsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1RegressionsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Régressions publiées : le responsable de la compétence les tranche, le directeur les voit. */
+export function useV1RegressionsList<TData = Awaited<ReturnType<typeof v1RegressionsList>>, TError = ErrorType<unknown>>(
+ params?: V1RegressionsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1RegressionsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1RegressionsListQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Régressions publiées : le responsable de la compétence les tranche, le directeur les voit.
+ */
+export const v1RegressionsRetrieve = (
+    id: number,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Regression>(
+      {url: `/api/v1/regressions/${id}/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1RegressionsRetrieveQueryKey = (id: number,) => {
+    return [
+    `/api/v1/regressions/${id}/`
+    ] as const;
+    }
+
+
+export const getV1RegressionsRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1RegressionsRetrieve>>, TError = ErrorType<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1RegressionsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1RegressionsRetrieveQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1RegressionsRetrieve>>> = ({ signal }) => v1RegressionsRetrieve(id, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1RegressionsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1RegressionsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1RegressionsRetrieve>>>
+export type V1RegressionsRetrieveQueryError = ErrorType<unknown>
+
+
+/** Régressions publiées : le responsable de la compétence les tranche, le directeur les voit. */
+export function useV1RegressionsRetrieve<TData = Awaited<ReturnType<typeof v1RegressionsRetrieve>>, TError = ErrorType<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1RegressionsRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1RegressionsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1RegressionsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Régressions publiées : le responsable de la compétence les tranche, le directeur les voit. */
+export function useV1RegressionsRetrieve<TData = Awaited<ReturnType<typeof v1RegressionsRetrieve>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1RegressionsRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1RegressionsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1RegressionsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Régressions publiées : le responsable de la compétence les tranche, le directeur les voit. */
+export function useV1RegressionsRetrieve<TData = Awaited<ReturnType<typeof v1RegressionsRetrieve>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1RegressionsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Régressions publiées : le responsable de la compétence les tranche, le directeur les voit. */
+export function useV1RegressionsRetrieve<TData = Awaited<ReturnType<typeof v1RegressionsRetrieve>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1RegressionsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1RegressionsRetrieveQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Régressions publiées : le responsable de la compétence les tranche, le directeur les voit.
+ */
+export const v1RegressionsDecideCreate = (
+    id: number,
+    regressionDecision: RegressionDecision,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Regression>(
+      {url: `/api/v1/regressions/${id}/decide/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: regressionDecision, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1RegressionsDecideCreateQueryKey = (id: number,
+    regressionDecision?: RegressionDecision,) => {
+    return [
+    'POST', `/api/v1/regressions/${id}/decide/`, regressionDecision
+    ] as const;
+    }
+
+
+export const getV1RegressionsDecideCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1RegressionsDecideCreate>>, TError = ErrorType<unknown>>(id: number,
+    regressionDecision: RegressionDecision, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1RegressionsDecideCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1RegressionsDecideCreateQueryKey(id,regressionDecision);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1RegressionsDecideCreate>>> = ({ signal }) => v1RegressionsDecideCreate(id,regressionDecision, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1RegressionsDecideCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1RegressionsDecideCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1RegressionsDecideCreate>>>
+export type V1RegressionsDecideCreateQueryError = ErrorType<unknown>
+
+
+/** Régressions publiées : le responsable de la compétence les tranche, le directeur les voit. */
+export function useV1RegressionsDecideCreate<TData = Awaited<ReturnType<typeof v1RegressionsDecideCreate>>, TError = ErrorType<unknown>>(
+ id: number,
+    regressionDecision: RegressionDecision, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1RegressionsDecideCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1RegressionsDecideCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1RegressionsDecideCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Régressions publiées : le responsable de la compétence les tranche, le directeur les voit. */
+export function useV1RegressionsDecideCreate<TData = Awaited<ReturnType<typeof v1RegressionsDecideCreate>>, TError = ErrorType<unknown>>(
+ id: number,
+    regressionDecision: RegressionDecision, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1RegressionsDecideCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1RegressionsDecideCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1RegressionsDecideCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Régressions publiées : le responsable de la compétence les tranche, le directeur les voit. */
+export function useV1RegressionsDecideCreate<TData = Awaited<ReturnType<typeof v1RegressionsDecideCreate>>, TError = ErrorType<unknown>>(
+ id: number,
+    regressionDecision: RegressionDecision, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1RegressionsDecideCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Régressions publiées : le responsable de la compétence les tranche, le directeur les voit. */
+export function useV1RegressionsDecideCreate<TData = Awaited<ReturnType<typeof v1RegressionsDecideCreate>>, TError = ErrorType<unknown>>(
+ id: number,
+    regressionDecision: RegressionDecision, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1RegressionsDecideCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1RegressionsDecideCreateQueryOptions(id,regressionDecision,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

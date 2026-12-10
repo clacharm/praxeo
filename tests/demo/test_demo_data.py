@@ -63,12 +63,19 @@ def test_base_complete_et_rejouable(debug):
         "traces": 9,
         "preuves": 4,
         "positionnements": 3,
-        "évaluations": 2,
-        "publiées": 1,
+        "évaluations": 4,
+        "publiées": 3,
     }
     assert counts() == expected
     franck = User.objects.get(student_number="99000101")
     assert not User.objects.get(username="demo.sae102").has_usable_password()
+    # Une régression attend la décision du responsable de « Vérifier ».
+    api = APIClient()
+    api.force_authenticate(User.objects.get(username="demo.verifier"))
+    pending = api.get("/api/v1/regressions/", {"pending": "true"}).json()["results"]
+    assert [(r["student"]["last_name"], r["outcome"]["code"], r["can_decide"]) for r in pending] == [
+        ("Breton", "AC12.01", True)
+    ]
     assert Trace.objects.filter(owner=franck, files__isnull=False).distinct().count() == 3
     assert Trace.objects.get(owner=franck, title__startswith="Prototype").captured_at.date().isoformat() == "2026-10-09"
 
