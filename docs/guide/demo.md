@@ -83,7 +83,7 @@ Compte `99000104` (Sophie Lebon).
    prise au téléphone ou n'importe quelle image.
 3. Sur la trace : **contextualiser** (qui, quand, quoi, où), puis
    « Enregistrer la contextualisation ». Faire remarquer que le badge
-   « à contextualiser » disparaît.
+   « à compléter » disparaît.
 4. **Utiliser comme preuve** → « Vérifier » : cocher AC12.01, répondre aux
    trois questions « prouver », « Enregistrer la preuve ».
 5. **Mon PAÉ → Vérifier** : la preuve apparaît sous AC12.01, avec le
@@ -101,9 +101,10 @@ Compte `demo.sae102`.
    - **Ajouter un axe** (ex. « Noter la sonde utilisée »), le rattacher à
      AC12.01 ;
    - un critère transversal, par exemple « Démarche », et l'aide « Acquis : … » ;
-   - **Enregistrer le brouillon**, puis **Publier l'évaluation**.
+   - **Enregistrer le brouillon**, puis **Publier l'évaluation** et
+     **Confirmer la publication** : une évaluation publiée est définitive.
 3. Montrer un refus : sur un autre étudiant, mettre AC12.02 « En cours » sans
-   axe et publier : le message dit combien d'axes manquent.
+   axe, publier et confirmer : le message dit combien d'axes manquent.
 
 ### Acte 4 — Le retour (Sophie, puis Franck, 5 min)
 

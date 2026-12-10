@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import {
   useV1AssessmentsAssessorsList,
@@ -68,6 +68,11 @@ export function AssessmentForm({ situation, student, me, draft, proofs, onSaved 
   const [uuid, setUuid] = useState(draft?.uuid);
   const [status, setStatus] = useState("");
   const [regression, setRegression] = useState<Regression | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const confirmButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (confirming) confirmButton.current?.focus();
+  }, [confirming]);
 
   const lineOf = (outcome: string): Line => lines[outcome] ?? EMPTY_LINE;
   const evaluated = situation.outcomes.filter((o) => lineOf(o.uuid).level !== "");
@@ -120,7 +125,10 @@ export function AssessmentForm({ situation, student, me, draft, proofs, onSaved 
       setRegression(data?.code === "regression" ? (data as Regression) : null);
     },
   });
-  const changed = () => setStatus("");
+  const changed = () => {
+    setStatus("");
+    setConfirming(false);
+  };
   const pending = saveDraft.isPending || publish.isPending;
   const error = publish.isError && !regression ? publish.error : saveDraft.isError ? saveDraft.error : null;
 
@@ -325,11 +333,42 @@ export function AssessmentForm({ situation, student, me, draft, proofs, onSaved 
         </div>
       )}
       {status && <p role="status">{status}</p>}
+      {confirming && (
+        <div role="alertdialog" aria-labelledby={`${id}-confirmer`} className="space-y-2 rounded border border-praxeo-700 bg-praxeo-50 p-3">
+          <p id={`${id}-confirmer`}>Publier définitivement ? L'étudiant verra l'évaluation, qui ne se modifiera plus.</p>
+          <div className="flex flex-wrap gap-3">
+            <button
+              ref={confirmButton}
+              type="button"
+              disabled={pending}
+              className="rounded bg-praxeo-700 px-3 py-1.5 text-white disabled:opacity-50"
+              onClick={() => {
+                setConfirming(false);
+                publish.mutate(false);
+              }}
+            >
+              Confirmer la publication
+            </button>
+            <button type="button" className="rounded border border-slate-400 px-3 py-1.5" onClick={() => setConfirming(false)}>
+              Annuler
+            </button>
+          </div>
+        </div>
+      )}
       <div className="flex flex-wrap gap-3">
         <button type="submit" disabled={pending} className="rounded border border-praxeo-700 px-3 py-1.5 disabled:opacity-50">
           Enregistrer le brouillon
         </button>
-        <button type="button" disabled={pending} className="rounded bg-praxeo-700 px-3 py-1.5 text-white disabled:opacity-50" onClick={() => publish.mutate(false)}>
+        <button
+          type="button"
+          disabled={pending || confirming}
+          className="rounded bg-praxeo-700 px-3 py-1.5 text-white disabled:opacity-50"
+          onClick={() => {
+            setStatus("");
+            setRegression(null);
+            setConfirming(true);
+          }}
+        >
           Publier l'évaluation
         </button>
       </div>
