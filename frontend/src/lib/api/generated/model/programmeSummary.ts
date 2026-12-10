@@ -5,12 +5,12 @@
  * API de Praxeo : démarche PAÉ et approche par compétences.
  * OpenAPI spec version: 0.1.0
  */
-import type { StatusEnum } from './statusEnum';
+import type { ProgrammeStatusEnum } from './programmeStatusEnum';
 
 export interface ProgrammeSummary {
   readonly uuid: string;
   readonly code: string;
   readonly name: string;
   readonly version: string;
-  readonly status: StatusEnum;
+  readonly status: ProgrammeStatusEnum;
 }

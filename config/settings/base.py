@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.authz",
     "apps.referentials",
+    "apps.organization",
     "apps.traces",
     "django_tasks_db",
 ]
@@ -116,6 +117,11 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     # Le schéma décrit toute l'API : réservé aux utilisateurs connectés.
     "SERVE_PERMISSIONS": ["rest_framework.permissions.IsAuthenticated"],
+    # Plusieurs champs « status » : chaque énumération reçoit un nom explicite.
+    "ENUM_NAME_OVERRIDES": {
+        "ProgrammeStatusEnum": "apps.referentials.models.Programme.Status",
+        "EnrollmentStatusEnum": "apps.organization.models.Enrollment.Status",
+    },
 }
 
 LOGGING = {

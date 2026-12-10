@@ -6,6 +6,7 @@ import { AppShell } from "./components/layout/AppShell";
 const HomePage = lazy(() => import("./pages/HomePage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 const ReferentialPage = lazy(() => import("./pages/ReferentialPage"));
+const StudentsPage = lazy(() => import("./pages/StudentsPage"));
 
 export const routes: RouteObject[] = [
   {
@@ -14,6 +15,7 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <HomePage /> },
       { path: "referentiel", element: <ReferentialPage /> },
+      { path: "etudiants", element: <StudentsPage /> },
       { path: "*", element: <NotFoundPage /> },
     ],
   },

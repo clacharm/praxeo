@@ -6,7 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { Competence } from './competence';
-import type { StatusEnum } from './statusEnum';
+import type { ProgrammeStatusEnum } from './programmeStatusEnum';
 import type { Track } from './track';
 
 export interface Programme {
@@ -14,7 +14,7 @@ export interface Programme {
   readonly code: string;
   readonly name: string;
   readonly version: string;
-  readonly status: StatusEnum;
+  readonly status: ProgrammeStatusEnum;
   readonly notice: string;
   readonly tracks: readonly Track[];
   readonly competences: readonly Competence[];

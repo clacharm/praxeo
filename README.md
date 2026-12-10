@@ -65,6 +65,12 @@ créer un compte avec `uv run python manage.py createsuperuser` pour l'admin
 Django (`/admin/`, mot de passe accepté en développement seulement). Se connecter sur
 http://localhost:5175/admin/ ouvre aussi la session du front (même origine via le proxy).
 
+Étudiants (en attendant ScoDoc) : créer le département `GEII` dans l'admin, puis
+`uv run python manage.py import_students docs/exemples/etudiants.csv --departement GEII --annee 2026-2027`
+(`--simulation` pour vérifier sans rien écrire). Le directeur des études peut aussi
+déposer le fichier sur la page `/etudiants`. Les rôles (directeur, référent PAÉ…)
+s'attribuent dans l'admin Django, avec un semestre ou un groupe comme périmètre.
+
 Contrôles : `uv run ruff check .`, `uv run ruff format --check .`,
 `uv run mypy .`, `uv run bandit -c pyproject.toml -r apps config`.
 
