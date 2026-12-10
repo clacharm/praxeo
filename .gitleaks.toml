@@ -1,0 +1,11 @@
+# Configuration gitleaks : règles par défaut, plus un garde-fou sur les fichiers d'environnement.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "praxeo-env-file"
+description = "Fichier .env réel commité (seul .env.example est autorisé)"
+path = '''(^|/)\.env(\.[a-z]+)?$'''
+regex = '''(?i)(password|secret|token|key)\s*=\s*\S+'''
+[rules.allowlist]
+paths = ['''\.env\.example$''']

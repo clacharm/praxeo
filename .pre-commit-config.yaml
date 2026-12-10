@@ -1,0 +1,32 @@
+# Vérifications avant commit. Installation : uv tool install pre-commit && pre-commit install
+# Aucun secret ne doit entrer dans le dépôt (public) : gitleaks bloque le commit.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: detect-private-key
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+        args: ["--markdown-linebreak-ext=md"]
+      - id: forbid-new-submodules
+
+  # Détection des secrets (clés d'API, jetons, mots de passe, clés privées…)
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  # Analyse de sécurité du code Python (injections, eval, secrets en dur…)
+  - repo: https://github.com/PyCQA/bandit
+    rev: 1.9.2
+    hooks:
+      - id: bandit
+        args: ["-q", "-c", "pyproject.toml"]
+        additional_dependencies: ["bandit[toml]"]
+        exclude: ^tests/

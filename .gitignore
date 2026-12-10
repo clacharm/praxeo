@@ -23,3 +23,7 @@ staticfiles/
 
 # Système
 .DS_Store
+
+# Fichiers d environnement réels (seul .env.example est versionné)
+.env.*
+!.env.example
