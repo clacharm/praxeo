@@ -1,0 +1,287 @@
+"""Construction de la base de démonstration (développement seulement).
+
+Le travail des étudiants et de l'équipe passe par l'API, avec les mêmes contrôles
+que l'interface. Tout est rejouable : ce qui existe déjà n'est pas recréé.
+"""
+
+from __future__ import annotations
+
+import uuid
+from collections import Counter
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from django.conf import settings
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import transaction
+from rest_framework.test import APIClient
+
+from apps.authz.models import RoleAssignment
+from apps.authz.roles import Role
+from apps.core.models import Department, User
+from apps.organization.importer import import_students
+from apps.organization.models import Group, Semester
+from apps.pae.models import Assessment, Positioning
+from apps.referentials.loader import load_referential
+from apps.referentials.models import Competence, LearningOutcome, Programme
+from apps.situations.models import Situation
+from apps.traces.models import Trace
+
+from . import content
+
+DATA = Path(__file__).resolve().parent / "data"
+REFERENTIAL = Path(settings.BASE_DIR) / "apps" / "referentials" / "data" / "geii_pn2027.yaml"
+PARIS = ZoneInfo("Europe/Paris")
+# Identifiants de dépôt fixes : renvoyer une trace déjà déposée ne la duplique pas.
+NAMESPACE = uuid.UUID("6f1d3c52-0000-4000-8000-000000002027")
+
+
+class DemoError(Exception):
+    """La base de démonstration ne peut pas être construite."""
+
+
+@dataclass
+class DemoReport:
+    students: str = ""
+    created: Counter[str] = field(default_factory=Counter)
+
+    def __str__(self) -> str:
+        made = ", ".join(f"{n} {what}" for what, n in self.created.items() if n) or "rien de nouveau"
+        return f"Étudiants : {self.students}\nCréé : {made}."
+
+
+class _Api:
+    """Appels à l'API au nom d'un utilisateur, comme le ferait le front."""
+
+    def __init__(self) -> None:
+        hosts = [h for h in settings.ALLOWED_HOSTS if h and not h.startswith(".") and h != "*"]
+        self.client = APIClient(HTTP_HOST=next(iter(hosts), "localhost"))
+
+    def as_user(self, user: User) -> _Api:
+        self.client.force_authenticate(user)
+        return self
+
+    def call(
+        self, method: str, path: str, data: Any = None, *, expected: tuple[int, ...] = (200,), fmt: str = "json"
+    ) -> Any:
+        response = getattr(self.client, method)(f"/api/v1/{path}", data, format=fmt)
+        if response.status_code not in expected:
+            raise DemoError(f"{method.upper()} /api/v1/{path} → {response.status_code} : {response.content[:300]!r}")
+        return response
+
+
+def build_demo(operator: str | None = None) -> DemoReport:
+    if not settings.DEBUG:
+        raise DemoError("Données de démonstration refusées : DEBUG est faux (jamais en production).")
+    operator_user = None
+    if operator:
+        operator_user = User.objects.filter(username=operator).first()
+        if operator_user is None:
+            raise DemoError(f"Compte inconnu : {operator}.")
+    with transaction.atomic():
+        return _Builder(operator_user).run()
+
+
+class _Builder:
+    def __init__(self, operator: User | None) -> None:
+        self.operator = operator
+        self.report = DemoReport()
+        self.api = _Api()
+        self.saes: dict[str, Situation] = {}
+        self.traces: dict[str, Trace] = {}
+
+    def run(self) -> DemoReport:
+        self.department = self._department()
+        self._referential()
+        imported = import_students((DATA / "etudiants.csv").read_bytes(), self.department, content.YEAR)
+        if imported.rejected:  # pragma: no cover - fichier du dépôt, vérifié par les tests
+            raise DemoError(str(imported))
+        self.report.students = str(imported)
+        self.semester = Semester.objects.get(
+            department=self.department, number=content.SEMESTER, academic_year__label=content.YEAR
+        )
+        self.staff = {s.username: self._staff_account(s) for s in content.STAFF}
+        self._role(self.staff[content.DIRECTOR], Role.DIRECTOR, "", None)
+        self._situations()
+        for s in content.STAFF:
+            if s.role != Role.DIRECTOR:
+                self._role(self.staff[s.username], s.role, *self._scope(s.scope))
+        if self.operator:
+            self._operator(self.operator)
+        self.students = {u.student_number: u for u in User.objects.filter(student_number__startswith="99000")}
+        self._personal_situation()
+        for trace in content.TRACES:
+            self._trace(trace)
+        for proof in content.PROOFS:
+            self._proof(proof)
+        for positioning in content.POSITIONINGS:
+            self._positioning(*positioning)
+        for assessment in content.ASSESSMENTS:
+            self._assessment(assessment)
+        return self.report
+
+    # --- organisation ---------------------------------------------------------------------
+    def _department(self) -> Department:
+        code, name = content.DEPARTMENT
+        department, created = Department.objects.get_or_create(code=code, defaults={"name": name})
+        self.report.created["département"] += created
+        return department
+
+    def _referential(self) -> None:
+        if not Programme.objects.filter(code=self.department.code).exists():
+            load_referential(REFERENTIAL)
+            self.report.created["référentiel"] += 1
+
+    def _staff_account(self, staff: content.Staff) -> User:
+        user, created = User.objects.get_or_create(
+            username=staff.username,
+            defaults={
+                "first_name": staff.first_name,
+                "last_name": staff.last_name,
+                "email": f"{staff.username}@example.org",
+            },
+        )
+        if created:
+            user.set_unusable_password()  # on le rejoint par « Changer de compte (dév.) »
+            user.save(update_fields=["password"])
+        self.report.created["comptes d'équipe"] += created
+        return user
+
+    def _scope(self, scope: tuple[str, str]) -> tuple[str, uuid.UUID]:
+        kind, key = scope
+        if kind == "situation":
+            return "situation", self.saes[key].pk
+        if kind == "competence":
+            competence = Competence.objects.get(programme=self.semester.programme, number=int(key), track=None)
+            return "competence", competence.pk
+        return "group", Group.objects.get(semester=self.semester, name=key).pk
+
+    def _role(self, user: User, role: str, scope_type: str, scope_id: uuid.UUID | None) -> None:
+        _, created = RoleAssignment.objects.get_or_create(
+            user=user, role=role, department=self.department, scope_type=scope_type, scope_id=scope_id
+        )
+        self.report.created["rôles"] += created
+
+    def _operator(self, user: User) -> None:
+        if not (user.is_superuser and user.is_staff):
+            user.is_superuser = user.is_staff = True
+            user.save(update_fields=["is_superuser", "is_staff"])
+        self._role(user, Role.DIRECTOR, "", None)
+
+    # --- situations -----------------------------------------------------------------------
+    def _situations(self) -> None:
+        api = self.api.as_user(self.staff[content.DIRECTOR])
+        for sae in content.SAES:
+            existing = Situation.objects.filter(semester=self.semester, title=sae.title).first()
+            if existing is None:
+                outcomes = self._outcomes(sae.outcomes)
+                payload = {
+                    "kind": "sae",
+                    "origin": "institutional",
+                    "semester": str(self.semester.pk),
+                    "title": sae.title,
+                    "description": sae.description,
+                    "starts_on": sae.starts_on.isoformat(),
+                    "ends_on": sae.ends_on.isoformat(),
+                    "targeted_outcomes": [str(o.pk) for o in outcomes.values()],
+                }
+                uid = api.call("post", "situations/", payload, expected=(201,)).json()["uuid"]
+                existing = Situation.objects.get(pk=uid)
+                self.report.created["SAÉ"] += 1
+            self.saes[sae.key] = existing
+
+    def _personal_situation(self) -> None:
+        p = content.PERSONAL
+        owner = self.students[p["student"]]
+        situation = Situation.objects.filter(owner=owner, title=p["title"]).first()
+        if situation is None:
+            payload = {k: v for k, v in p.items() if k != "student"} | {"kind": "personal", "origin": "personal"}
+            uid = self.api.as_user(owner).call("post", "situations/", payload, expected=(201,)).json()["uuid"]
+            situation = Situation.objects.get(pk=uid)
+            self.report.created["situations personnelles"] += 1
+        self.saes["perso"] = situation
+
+    def _outcomes(self, codes: tuple[str, ...]) -> dict[str, LearningOutcome]:
+        found = LearningOutcome.objects.filter(
+            code__in=codes, level__competence__programme=self.semester.programme
+        ).select_related("level")
+        return {o.code: o for o in found}
+
+    # --- travail des étudiants ------------------------------------------------------------
+    def _trace(self, t: content.TraceData) -> None:
+        api = self.api.as_user(self.students[t.student])
+        payload: dict[str, Any] = {
+            "situation": str(self.saes[t.situation].pk),
+            "title": t.title,
+            "body": t.body,
+            "client_uuid": str(uuid.uuid5(NAMESPACE, t.key)),
+        }
+        if t.url:
+            payload["url"] = t.url
+        if t.files:
+            payload["files"] = [SimpleUploadedFile(a.name, a.content()) for a in t.files]
+        response = api.call("post", "traces/", payload, expected=(200, 201), fmt="multipart")
+        body = response.json()
+        if response.status_code == 201:
+            self.report.created["traces"] += 1
+            patch: dict[str, Any] = {}
+            if t.context:
+                patch["contextualization"] = t.context
+            if t.files:
+                captions = zip(body["files"], t.files, strict=True)
+                patch["captions"] = [{"id": f["id"], "caption": a.caption} for f, a in captions]
+            if patch:
+                api.call("patch", f"traces/{body['uuid']}/", patch)
+            # La date de la séance, pas celle du chargement de la démo.
+            Trace.objects.filter(pk=body["uuid"]).update(captured_at=t.when.replace(tzinfo=PARIS))
+        self.traces[t.key] = Trace.objects.get(pk=body["uuid"])
+
+    def _proof(self, p: content.ProofData) -> None:
+        trace = self.traces[p.trace]
+        if trace.proofs.filter(portfolio__competence__short_name=p.competence).exists():
+            return
+        api = self.api.as_user(self.students[p.student])
+        portfolios = api.call("get", "portfolios/").json()["results"]
+        summary = next(x for x in portfolios if x["competence"]["short_name"] == p.competence)
+        detail = api.call("get", f"portfolios/{summary['uuid']}/").json()
+        payload = {
+            "portfolio": detail["uuid"],
+            "trace": str(trace.pk),
+            "outcomes": [o["uuid"] for o in detail["outcomes"] if o["code"] in p.outcomes],
+            "components": [c["id"] for c in detail["components"] if c["code"] in p.components],
+            "analysis": p.analysis,
+        }
+        api.call("post", "proofs/", payload, expected=(201,))
+        self.report.created["preuves"] += 1
+
+    def _positioning(self, student: str, code: str, value: str, sae: str | None) -> None:
+        user = self.students[student]
+        outcome = self._outcomes((code,))[code]
+        if Positioning.objects.filter(student=user, outcome=outcome).exists():
+            return
+        payload = {"outcome": str(outcome.pk), "value": value}
+        if sae:
+            payload["situation"] = str(self.saes[sae].pk)
+        self.api.as_user(user).call("post", "positionings/", payload, expected=(201,))
+        self.report.created["positionnements"] += 1
+
+    def _assessment(self, a: content.AssessmentData) -> None:
+        student, situation = self.students[a.student], self.saes[a.sae]
+        if Assessment.objects.filter(student=student, situation=situation).exists():
+            return
+        outcomes = self._outcomes(tuple(code for code, _, _ in a.outcomes))
+        payload = {
+            "student": str(student.uuid),
+            "situation": str(situation.pk),
+            "comment": a.comment,
+            "outcomes": [{"outcome": str(outcomes[c].pk), "level": lvl, "comment": txt} for c, lvl, txt in a.outcomes],
+            "criteria": [{"criterion": c, "level": lvl, "comment": txt} for c, lvl, txt in a.criteria],
+            "axes": [{"text": text, "outcomes": [str(outcomes[c].pk) for c in codes]} for text, codes in a.axes],
+        }
+        api = self.api.as_user(self.staff[a.assessor])
+        uid = api.call("post", "assessments/", payload, expected=(201,)).json()["uuid"]
+        if a.publish:
+            api.call("post", f"assessments/{uid}/publish/", {"confirm_regression": False})
+        self.report.created["évaluations publiées" if a.publish else "brouillons d'évaluation"] += 1

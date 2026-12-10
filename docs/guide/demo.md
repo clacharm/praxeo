@@ -1,0 +1,148 @@
+# Guide de démonstration
+
+> Pour présenter Praxeo à l'équipe pédagogique (tranche MVP, janvier 2027).
+> Durée : 30 à 40 minutes, questions comprises. Toutes les données sont
+> factices.
+
+## 1. Préparer (la veille)
+
+Sur le poste de démonstration, en suivant la section « Développement » du
+[README](../../README.md) :
+
+```bash
+docker compose --env-file .env -f docker/compose.dev.yml up -d
+uv sync && uv run python manage.py migrate
+uv run python manage.py createsuperuser          # votre compte de présentateur, si besoin
+uv run python manage.py demo_data --operateur <votre identifiant>
+uv run python manage.py runserver 8030           # terminal 1
+uv run python manage.py db_worker                # terminal 2 (vignettes des photos)
+cd frontend && npm ci && npm run dev             # terminal 3 → http://localhost:5175
+```
+
+`demo_data` ne fonctionne qu'en développement (`DEBUG`) et peut être relancée
+sans risque : elle complète ce qui manque et ne crée aucun doublon.
+`--operateur` fait de votre compte un super-utilisateur et le directeur des
+études du GEII, ce qui ouvre « Changer de compte (dév.) ».
+
+Connexion : http://localhost:5175/admin/ avec votre compte, puis revenir sur
+http://localhost:5175/. Ouvrir à l'avance un second onglet sur
+http://localhost:5175/auth/dev/ pour changer de compte vite.
+
+## 2. Ce que contient la base
+
+| Compte | Qui | Ce qu'il voit et fait |
+|---|---|---|
+| `demo.direction` | Isabelle Fournier, directrice des études GEII | Tous les étudiants, les situations, les évaluations publiées |
+| `demo.sae101` | Julien Fabre, responsable de la SAÉ 1.01 | Évalue les AC visés par la SAÉ 1.01 |
+| `demo.sae102` | Nadia Benali, responsable de la SAÉ 1.02 | Évalue les AC visés par la SAÉ 1.02 |
+| `demo.verifier` | Thomas Roux, responsable de la compétence « Vérifier » | Évalue les AC de « Vérifier » pour tout le département |
+| `demo.referent` | Hélène Mercier, référente PAÉ du TD1 | Suit le PAÉ des étudiants du TD1 |
+| 30 étudiants de S1 | NIP `99000101` à `99000130`, groupes TD1 / TD2 | Déposent, contextualisent, prouvent, se positionnent |
+
+Les comptes d'équipe n'ont pas de mot de passe : on les rejoint par
+« Changer de compte (dév.) ».
+
+Trois étudiants ont déjà du travail :
+
+- **Franck Barthelemy** (`99000101`), l'étudiant vitrine :
+  - une situation personnelle, « Club robotique de l'IUT » ;
+  - 6 traces : une photo de prototype, une analyse fonctionnelle en PDF, un
+    journal, une capture d'oscilloscope, un lien vers une fiche technique et
+    une trace de la situation personnelle ;
+  - 3 preuves, dont une incomplète (analyse « prouver » non terminée) ;
+  - une évaluation publiée en SAÉ 1.02 : AC12.01 acquis, AC12.02 en cours,
+    deux axes d'amélioration ;
+  - il s'estime « acquis » sur AC12.02 : le PAÉ affiche l'écart.
+- **Édouard Richard** (`99000102`) : 2 traces, 1 preuve, une évaluation en
+  **brouillon** en SAÉ 1.01.
+- **Marcelle Breton** (`99000103`) : une trace sans contextualisation.
+
+Les 27 autres étudiants n'ont rien : **Sophie Lebon** (`99000104`, TD1) sert
+au parcours en direct.
+
+## 3. Scénario
+
+### Acte 1 — Le cadre (directrice, 3 min)
+
+Compte `demo.direction`.
+
+1. **Référentiel** : les 5 compétences du GEII, les niveaux, les AC. Dire que
+   le référentiel viendra d'Orébut, et qu'il s'agit ici de la pré-version du
+   PN 2027.
+2. **Étudiants** : la promotion de S1, importée d'un fichier (ScoDoc plus tard).
+3. **Situations** : les deux SAÉ, avec leurs dates et les AC visés.
+
+### Acte 2 — L'étudiante en direct (Sophie Lebon, 10 min)
+
+Compte `99000104` (Sophie Lebon).
+
+1. **Situations → SAÉ 1.02** : la section « Mon positionnement dans cette
+   situation » ; se positionner « en cours d'acquisition » sur AC12.01.
+2. **Déposer une trace** dans la SAÉ 1.02 : un titre, une phrase, une photo
+   prise au téléphone ou n'importe quelle image.
+3. Sur la trace : **contextualiser** (qui, quand, quoi, où), puis
+   « Enregistrer la contextualisation ». Faire remarquer que le badge
+   « à contextualiser » disparaît.
+4. **Utiliser comme preuve** → « Vérifier » : cocher AC12.01, répondre aux
+   trois questions « prouver », « Enregistrer la preuve ».
+5. **Mon PAÉ → Vérifier** : la preuve apparaît sous AC12.01, avec le
+   positionnement.
+
+### Acte 3 — L'enseignante évalue (Nadia Benali, 10 min)
+
+Compte `demo.sae102`.
+
+1. **Situations → SAÉ 1.02** : la section « Évaluations » liste la promotion ;
+   Franck est « publiée », Sophie « à évaluer ».
+2. Ouvrir **Sophie Lebon** :
+   - AC12.01 : « Acquis » ; le compteur réclame **1 axe** ;
+   - cocher la preuve qu'elle vient de déposer ;
+   - **Ajouter un axe** (ex. « Noter la sonde utilisée »), le rattacher à
+     AC12.01 ;
+   - un critère transversal, par exemple « Démarche », et l'aide « Acquis : … » ;
+   - **Enregistrer le brouillon**, puis **Publier l'évaluation**.
+3. Montrer un refus : sur un autre étudiant, mettre AC12.02 « En cours » sans
+   axe et publier : le message dit combien d'axes manquent.
+
+### Acte 4 — Le retour (Sophie, puis Franck, 5 min)
+
+1. Compte Sophie, **Mon PAÉ → Vérifier** : AC12.01 acquis, la SAÉ et la date
+   de validation, l'axe à travailler ; l'écart entre son positionnement (« en
+   cours ») et l'évaluation (« acquis »).
+2. Compte Franck (`99000101`), **Mon PAÉ** : les deux compétences ouvertes en
+   S1, les preuves complètes et incomplètes, l'écart sur AC12.02.
+
+### Acte 5 — Le suivi (référente PAÉ, 2 min)
+
+Compte `demo.referent` : **Étudiants → Sophie Lebon** : ses traces, son PAÉ,
+l'évaluation publiée. Un étudiant du TD2 n'est pas visible par la référente.
+
+## 4. Points à faire remarquer
+
+- Une trace est un matériau : elle ne devient preuve qu'avec une analyse.
+- Pas de note : quatre niveaux par AC, des axes obligatoires selon le niveau
+  (2-3 / 2 / 1 / 0), réglables par département.
+- Une évaluation publiée est définitive ; une régression d'un AC déjà validé
+  demande une confirmation et un commentaire.
+- Chacun ne voit que son périmètre (SAÉ, compétence, groupe, département).
+
+## 5. Ce qui n'est pas encore là (et quand)
+
+ScoDoc et CAS réel (février 2027), capture mobile hors ligne (mars-avril),
+guides de réflexion (Gibbs, 5 Pourquoi…) et banque d'axes (avril-mai), PAÉ
+final, jury et PDF (mai-juin). Voir le plan technique,
+`docs/specs/02-plan-technique.md`.
+
+## 6. Remettre la base à zéro
+
+La commande ne supprime rien. Pour repartir d'une base propre :
+
+```bash
+docker compose --env-file .env -f docker/compose.dev.yml down -v   # efface la base de développement
+docker compose --env-file .env -f docker/compose.dev.yml up -d
+uv run python manage.py migrate
+uv run python manage.py createsuperuser
+uv run python manage.py demo_data --operateur <votre identifiant>
+```
+
+Les pièces jointes restent dans `var/protected/` : les effacer aussi si besoin.

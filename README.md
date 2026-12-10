@@ -75,6 +75,10 @@ activé sans `DEBUG`.
 déposer le fichier sur la page `/etudiants`. Les rôles (directeur, référent PAÉ…)
 s'attribuent dans l'admin Django, avec un semestre ou un groupe comme périmètre.
 
+Démonstration : `uv run python manage.py demo_data --operateur <identifiant>` construit une base
+factice complète (30 étudiants, équipe, deux SAÉ, traces, preuves, évaluations), en développement
+seulement et sans doublon si on la relance. Scénario : [docs/guide/demo.md](docs/guide/demo.md).
+
 Contrôles : `uv run ruff check .`, `uv run ruff format --check .`,
 `uv run mypy .`, `uv run bandit -c pyproject.toml -r apps config`.
 
