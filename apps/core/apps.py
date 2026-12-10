@@ -12,3 +12,6 @@ class CoreConfig(AppConfig):
     name = "apps.core"
     label = "core"
     verbose_name = "Socle"
+
+    def ready(self) -> None:
+        from apps.core import schema  # noqa: F401  (enregistre les extensions OpenAPI)

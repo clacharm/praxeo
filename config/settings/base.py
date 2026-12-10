@@ -26,7 +26,9 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     "drf_spectacular",
+    "django_cas_ng",
     "apps.core",
+    "apps.authz",
 ]
 
 MIDDLEWARE = [
@@ -118,3 +120,23 @@ LOGGING = {
     "handlers": {"console": {"class": "logging.StreamHandler"}},
     "root": {"handlers": ["console"], "level": "INFO"},
 }
+
+
+# --- Authentification : CAS de l'université uniquement ---------------------------
+AUTH_USER_MODEL = "core.User"
+AUTHENTICATION_BACKENDS = ["apps.authz.backends.cas.PraxeoCASBackend"]
+LOGIN_URL = "/auth/login"
+
+CAS_SERVER_URL = env("CAS_SERVER_URL", "https://cas.univ-lyon1.fr/cas/")
+CAS_VERSION = "3"
+CAS_CREATE_USER = False  # jamais de compte créé à la connexion
+CAS_APPLY_ATTRIBUTES_TO_USER = False
+CAS_CHECK_NEXT = True
+CAS_STORE_NEXT = False
+CAS_REDIRECT_URL = "/"
+CAS_LOGOUT_COMPLETELY = True
+CAS_LOGOUT_NEXT_PAGE = "/"
+CAS_LOGIN_MSG = None
+CAS_LOGGED_MSG = None
+# Identifiant CAS d'un étudiant : « p » suivi du NIP à Lyon 1. Adaptable par université.
+CAS_STUDENT_USERNAME_PATTERN: str = env("CAS_STUDENT_USERNAME_PATTERN") or r"^p(\d+)$"

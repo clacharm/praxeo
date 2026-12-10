@@ -40,15 +40,27 @@ def test_prod_refuse_hotes_absents(monkeypatch):
 
 
 @pytest.mark.security
+def test_prod_refuse_cas_absent(monkeypatch):
+    monkeypatch.setenv("DJANGO_SECRET_KEY", "valeur-de-test")
+    monkeypatch.setenv("DJANGO_ALLOWED_HOSTS", "praxeo.example.org")
+    monkeypatch.setenv("CAS_SERVER_URL", "")
+    with pytest.raises(ImproperlyConfigured, match="CAS_SERVER_URL"):
+        _load_prod_settings()
+
+
+@pytest.mark.security
 def test_prod_cookies_securises(monkeypatch):
     monkeypatch.setenv("DJANGO_SECRET_KEY", "valeur-de-test")
     monkeypatch.setenv("DJANGO_ALLOWED_HOSTS", "praxeo.example.org")
+    monkeypatch.setenv("CAS_SERVER_URL", "https://cas.example.org/cas/")
     prod = _load_prod_settings()
     assert prod.DEBUG is False
     assert prod.SESSION_COOKIE_SECURE is True
     assert prod.CSRF_COOKIE_SECURE is True
     assert prod.SESSION_COOKIE_HTTPONLY is True
     assert prod.SECURE_HSTS_SECONDS > 0
+    assert prod.CAS_CREATE_USER is False
+    assert "django.contrib.auth.backends.ModelBackend" not in prod.AUTHENTICATION_BACKENDS
 
 
 @pytest.mark.unit

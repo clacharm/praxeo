@@ -109,7 +109,7 @@ NIP.
 |---|---|---|
 | `test_connexion_cas_ouvre_session` | Callback avec un ticket valide (client CAS simulé) : session ouverte, redirection vers `next` | Mock de `verify_ticket` |
 | `test_next_externe_ignore` | `next=https://exemple.org` redirige vers `/` | idem |
-| `test_me_anonyme_403` | `GET /api/v1/me` sans session renvoie 403 | `client` |
+| `test_me_anonyme_401` | `GET /api/v1/me` sans session renvoie 401 (décision du 2026-12-10 : 401 = non connecté, 403 = interdit) | `client` |
 | `test_me_ne_renvoie_pas_le_nip` | La réponse ne contient pas `student_number` | `StudentFactory` |
 | `test_api_exige_csrf` | Un POST de l'API sans jeton CSRF est refusé | `client` avec `enforce_csrf_checks=True` |
 
