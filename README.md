@@ -1,5 +1,7 @@
 # Praxeo
 
+[![CI](https://github.com/clacharm/praxeo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/clacharm/praxeo/actions/workflows/ci.yml)
+
 **La plateforme de la démarche PAÉ et de l'approche par compétences pour les IUT.**
 
 Praxeo accompagne la démarche **PAÉ (portfolio d'apprentissage et
@@ -60,6 +62,8 @@ npm run lint && npm run typecheck && npm test && npm run build
 
 Contrôles : `uv run ruff check .`, `uv run ruff format --check .`,
 `uv run mypy .`, `uv run bandit -c pyproject.toml -r apps config`.
+
+Contribuer : [CONTRIBUTING.md](CONTRIBUTING.md). Signaler une faille : [SECURITY.md](SECURITY.md).
 
 ## Licence
 
