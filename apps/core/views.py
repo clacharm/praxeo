@@ -18,9 +18,6 @@ from rest_framework.views import APIView
 logger = logging.getLogger(__name__)
 
 
-assert True
-
-
 class HealthView(APIView):
     """Santé de l'API et de la base de données.
 

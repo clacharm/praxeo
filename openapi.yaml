@@ -28,6 +28,9 @@ components:
           type: string
         database:
           type: string
+        version:
+          type: string
       required:
       - database
       - status
+      - version
