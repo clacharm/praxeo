@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Portfolio, Proof
+from .models import Assessment, CriterionAssessment, ImprovementAxis, OutcomeAssessment, Portfolio, Positioning, Proof
 
 
 class ProofInline(admin.TabularInline):
@@ -26,3 +26,39 @@ class ProofAdmin(admin.ModelAdmin):
     list_select_related = ["trace", "portfolio__student", "portfolio__competence"]
     raw_id_fields = ["portfolio", "trace"]
     filter_horizontal = ["outcomes", "components"]
+
+
+class OutcomeAssessmentInline(admin.TabularInline):
+    model = OutcomeAssessment
+    extra = 0
+    fields = ["outcome", "level", "comment", "regression"]
+    raw_id_fields = ["outcome"]
+
+
+class CriterionAssessmentInline(admin.TabularInline):
+    model = CriterionAssessment
+    extra = 0
+
+
+class ImprovementAxisInline(admin.TabularInline):
+    model = ImprovementAxis
+    extra = 0
+    fields = ["text", "order"]
+
+
+@admin.register(Assessment)
+class AssessmentAdmin(admin.ModelAdmin):
+    list_display = ["student", "situation", "published_at", "created_at"]
+    list_select_related = ["student", "situation"]
+    list_filter = ["published_at"]
+    search_fields = ["student__last_name", "student__student_number"]
+    raw_id_fields = ["student", "situation", "created_by", "published_by"]
+    filter_horizontal = ["assessors"]
+    inlines = [OutcomeAssessmentInline, CriterionAssessmentInline, ImprovementAxisInline]
+
+
+@admin.register(Positioning)
+class PositioningAdmin(admin.ModelAdmin):
+    list_display = ["student", "outcome", "situation", "value", "created_at"]
+    list_select_related = ["student", "outcome", "situation"]
+    raw_id_fields = ["student", "outcome", "situation"]

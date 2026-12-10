@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from django.db.models import Q, QuerySet
 
 from apps.core.models import User
@@ -9,7 +11,7 @@ from apps.organization.models import Enrollment
 from apps.organization.scopes import current_enrollment
 from apps.referentials.models import Competence, LearningOutcome
 
-from .models import Portfolio
+from .models import VALIDATED_LEVELS, ImprovementAxis, OutcomeAssessment, Portfolio, Positioning
 
 
 def open_level(enrollment: Enrollment | None) -> int:
@@ -46,3 +48,46 @@ def ensure_portfolios(student: User) -> None:
     """Crée les PAÉ des compétences ouvertes qui n'existent pas encore (idempotent)."""
     for competence in open_competences(current_enrollment(student)):
         Portfolio.objects.get_or_create(student=student, competence=competence)
+
+
+def outcome_progress(student_id: int, outcome_ids: list[Any]) -> dict[Any, dict[str, Any]]:
+    """Pour chaque AC : dernier état publié, validations (lieu, date), dernier positionnement, axes en cours."""
+    progress: dict[Any, dict[str, Any]] = {
+        pk: {"current": None, "validations": [], "positioning": None, "axes": []} for pk in outcome_ids
+    }
+    lines = (
+        OutcomeAssessment.objects.filter(
+            assessment__student_id=student_id, assessment__published_at__isnull=False, outcome__in=outcome_ids
+        )
+        .select_related("assessment__situation")
+        .order_by("assessment__published_at", "pk")
+    )
+    latest_assessment: dict[Any, Any] = {}
+    for line in lines:
+        entry = {
+            "level": line.level,
+            "date": line.assessment.published_at,
+            "situation": line.assessment.situation.title if line.assessment.situation else None,
+            "regression": line.regression,
+        }
+        progress[line.outcome_id]["current"] = entry
+        latest_assessment[line.outcome_id] = line.assessment_id
+        if line.level in VALIDATED_LEVELS:
+            progress[line.outcome_id]["validations"].append(entry)
+    axes = ImprovementAxis.objects.filter(assessment__in=set(latest_assessment.values())).prefetch_related("outcomes")
+    for axis in axes:
+        for outcome in axis.outcomes.all():
+            if latest_assessment.get(outcome.pk) == axis.assessment_id:
+                progress[outcome.pk]["axes"].append(axis.text)
+    positionings = (
+        Positioning.objects.filter(student_id=student_id, outcome__in=outcome_ids)
+        .select_related("situation")
+        .order_by("created_at", "pk")
+    )
+    for positioning in positionings:
+        progress[positioning.outcome_id]["positioning"] = {
+            "value": positioning.value,
+            "date": positioning.created_at,
+            "situation": positioning.situation.title if positioning.situation else None,
+        }
+    return progress

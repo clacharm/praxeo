@@ -3,6 +3,8 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
 import { SituationForm } from "../components/situations/SituationForm";
+import { AssessmentRoster } from "../components/assessment/AssessmentRoster";
+import { MySituationAssessment } from "../components/assessment/MySituationAssessment";
 import { TraceDepositForm } from "../components/traces/TraceDepositForm";
 import { TraceList } from "../components/traces/TraceList";
 import { useMe } from "../hooks/useMe";
@@ -144,6 +146,8 @@ export default function SituationPage() {
         </>
       )}
 
+      {me?.is_student && <MySituationAssessment situation={s} student={me.uuid} />}
+      {me && !me.is_student && <AssessmentRoster situation={s.uuid} />}
       {me?.is_student && <TraceDepositForm situation={s.uuid} />}
       <section aria-labelledby="titre-traces" className="space-y-2">
         <h2 id="titre-traces" className="text-lg font-semibold">

@@ -5,11 +5,20 @@
  * API de Praxeo : démarche PAÉ et approche par compétences.
  * OpenAPI spec version: 0.1.0
  */
+import type { Assessed } from './assessed';
+import type { Positioned } from './positioned';
 
+/**
+ * Schéma d'un AC dans le détail d'un PAÉ (la réponse est construite par ``get_outcomes``).
+ */
 export interface PortfolioOutcome {
   readonly uuid: string;
   readonly code: string;
   readonly text: string;
   readonly level: number;
   readonly proof_count: number;
+  readonly current: Assessed | null;
+  readonly validations: readonly Assessed[];
+  readonly positioning: Positioned | null;
+  readonly axes: readonly string[];
 }

@@ -11,8 +11,8 @@ from apps.referentials.models import Competence, EssentialComponent, LearningOut
 from apps.traces.models import Trace
 from apps.traces.serializers import TraceOwnerSerializer, TraceSerializer
 
-from .models import PROVE_QUESTIONS, Portfolio, Proof
-from .services import open_outcomes, student_level
+from .models import PROVE_QUESTIONS, Level, Portfolio, Positioning, Proof
+from .services import open_outcomes, outcome_progress, student_level
 
 
 class ProofAnalysisSerializer(serializers.Serializer[dict[str, str]]):
@@ -101,11 +101,32 @@ class PortfolioSerializer(serializers.ModelSerializer[Portfolio]):
         return len(proven & self._open_outcome_ids(obj))
 
 
+class AssessedSerializer(serializers.Serializer[dict[str, Any]]):
+    """Une évaluation publiée d'un AC : niveau, date, lieu."""
+
+    level = serializers.ChoiceField(choices=Level.choices)
+    date = serializers.DateTimeField()
+    situation = serializers.CharField(allow_null=True)
+    regression = serializers.BooleanField()
+
+
+class PositionedSerializer(serializers.Serializer[dict[str, Any]]):
+    value = serializers.ChoiceField(choices=Positioning.Value.choices)
+    date = serializers.DateTimeField()
+    situation = serializers.CharField(allow_null=True)
+
+
 class PortfolioOutcomeSerializer(OutcomeRefSerializer):
+    """Schéma d'un AC dans le détail d'un PAÉ (la réponse est construite par ``get_outcomes``)."""
+
     proof_count = serializers.IntegerField(read_only=True)
+    current = AssessedSerializer(read_only=True, allow_null=True)
+    validations = AssessedSerializer(many=True, read_only=True)
+    positioning = PositionedSerializer(read_only=True, allow_null=True)
+    axes = serializers.ListField(child=serializers.CharField(), read_only=True)
 
     class Meta(OutcomeRefSerializer.Meta):
-        fields = [*OutcomeRefSerializer.Meta.fields, "proof_count"]
+        fields = [*OutcomeRefSerializer.Meta.fields, "proof_count", "current", "validations", "positioning", "axes"]
         read_only_fields = fields
 
 
@@ -127,9 +148,21 @@ class PortfolioDetailSerializer(PortfolioSerializer):
             for outcome in proof.outcomes.all():
                 counts[outcome.pk] = counts.get(outcome.pk, 0) + 1
         outcomes = list(open_outcomes(obj, self.get_level(obj)))
+        progress = outcome_progress(obj.student_id, [o.pk for o in outcomes])
+        rows = []
         for outcome in outcomes:
-            outcome.proof_count = counts.get(outcome.pk, 0)  # type: ignore[attr-defined]
-        return list(PortfolioOutcomeSerializer(outcomes, many=True).data)
+            state = progress[outcome.pk]
+            rows.append(
+                {
+                    **OutcomeRefSerializer(outcome).data,
+                    "proof_count": counts.get(outcome.pk, 0),
+                    "current": AssessedSerializer(state["current"]).data if state["current"] else None,
+                    "validations": AssessedSerializer(state["validations"], many=True).data,
+                    "positioning": PositionedSerializer(state["positioning"]).data if state["positioning"] else None,
+                    "axes": state["axes"],
+                }
+            )
+        return rows
 
     def get_can_edit(self, obj: Portfolio) -> bool:
         request = self.context.get("request")

@@ -4,6 +4,211 @@ info:
   version: 0.1.0
   description: 'API de Praxeo : démarche PAÉ et approche par compétences.'
 paths:
+  /api/v1/assessments/:
+    get:
+      operationId: v1_assessments_list
+      description: 'Évaluations : brouillon modifiable par ses co-évaluateurs, puis
+        publiée une fois pour toutes.'
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - in: query
+        name: published
+        schema:
+          type: boolean
+        description: Publiées, ou brouillons
+      - in: query
+        name: situation
+        schema:
+          type: string
+          format: uuid
+        description: Situation
+      - in: query
+        name: student
+        schema:
+          type: string
+          format: uuid
+        description: Étudiant (uuid)
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAssessmentList'
+          description: ''
+    post:
+      operationId: v1_assessments_create
+      description: 'Évaluations : brouillon modifiable par ses co-évaluateurs, puis
+        publiée une fois pour toutes.'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssessmentWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AssessmentWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AssessmentWrite'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assessment'
+          description: ''
+  /api/v1/assessments/{uuid}/:
+    get:
+      operationId: v1_assessments_retrieve
+      description: 'Évaluations : brouillon modifiable par ses co-évaluateurs, puis
+        publiée une fois pour toutes.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) évaluation.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assessment'
+          description: ''
+    patch:
+      operationId: v1_assessments_partial_update
+      description: 'Évaluations : brouillon modifiable par ses co-évaluateurs, puis
+        publiée une fois pour toutes.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) évaluation.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAssessmentWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAssessmentWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAssessmentWrite'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assessment'
+          description: ''
+    delete:
+      operationId: v1_assessments_destroy
+      description: 'Évaluations : brouillon modifiable par ses co-évaluateurs, puis
+        publiée une fois pour toutes.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) évaluation.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/assessments/{uuid}/publish/:
+    post:
+      operationId: v1_assessments_publish_create
+      description: 'Évaluations : brouillon modifiable par ses co-évaluateurs, puis
+        publiée une fois pour toutes.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) évaluation.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Publish'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Publish'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Publish'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assessment'
+          description: ''
+  /api/v1/assessments/roster/:
+    get:
+      operationId: v1_assessments_roster_list
+      description: Étudiants de la situation et leur dernière évaluation visible,
+        pour qui l'évalue ou la dirige.
+      parameters:
+      - in: query
+        name: situation
+        schema:
+          type: string
+          format: uuid
+        description: Situation
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RosterEntry'
+          description: ''
   /api/v1/departments/{code}/student-imports:
     post:
       operationId: v1_departments_student_imports_create
@@ -231,6 +436,95 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PortfolioDetail'
+          description: ''
+  /api/v1/positionings/:
+    get:
+      operationId: v1_positionings_list
+      description: 'Positionnements de l''étudiant : ajout seul, le dernier fait foi.'
+      parameters:
+      - in: query
+        name: outcome
+        schema:
+          type: string
+          format: uuid
+        description: AC
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - in: query
+        name: situation
+        schema:
+          type: string
+          format: uuid
+        description: Situation
+      - in: query
+        name: student
+        schema:
+          type: string
+          format: uuid
+        description: Étudiant (uuid)
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPositioningList'
+          description: ''
+    post:
+      operationId: v1_positionings_create
+      description: 'Positionnements de l''étudiant : ajout seul, le dernier fait foi.'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Positioning'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Positioning'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Positioning'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Positioning'
+          description: ''
+  /api/v1/positionings/{uuid}/:
+    get:
+      operationId: v1_positionings_retrieve
+      description: 'Positionnements de l''étudiant : ajout seul, le dernier fait foi.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) positionnement.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Positioning'
           description: ''
   /api/v1/programmes/:
     get:
@@ -824,6 +1118,195 @@ paths:
           description: No response body
 components:
   schemas:
+    Assessed:
+      type: object
+      description: 'Une évaluation publiée d''un AC : niveau, date, lieu.'
+      properties:
+        level:
+          $ref: '#/components/schemas/AssessmentLevelEnum'
+        date:
+          type: string
+          format: date-time
+        situation:
+          type: string
+          nullable: true
+        regression:
+          type: boolean
+      required:
+      - date
+      - level
+      - regression
+      - situation
+    Assessment:
+      type: object
+      description: Évaluation telle qu'on la lit.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        student:
+          allOf:
+          - $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+        situation:
+          allOf:
+          - $ref: '#/components/schemas/SituationRef'
+          readOnly: true
+          nullable: true
+        assessors:
+          type: array
+          items:
+            $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+        comment:
+          type: string
+          readOnly: true
+          title: Commentaire général
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/OutcomeLine'
+          readOnly: true
+        criteria:
+          type: array
+          items:
+            $ref: '#/components/schemas/CriterionLine'
+          readOnly: true
+        axes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Axis'
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Publiée le
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        can_edit:
+          type: boolean
+          readOnly: true
+        can_publish:
+          type: boolean
+          readOnly: true
+      required:
+      - assessors
+      - axes
+      - can_edit
+      - can_publish
+      - comment
+      - created_at
+      - criteria
+      - outcomes
+      - published_at
+      - situation
+      - student
+      - updated_at
+      - uuid
+    AssessmentLevelEnum:
+      enum:
+      - nacq
+      - in_progress
+      - acquired
+      - exceeded
+      type: string
+      description: |-
+        * `nacq` - Non acquis
+        * `in_progress` - En cours d'acquisition
+        * `acquired` - Acquis
+        * `exceeded` - Dépassé
+    AssessmentState:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Publiée le
+      required:
+      - published_at
+      - uuid
+    AssessmentWrite:
+      type: object
+      description: Création et modification d'un brouillon. Les listes fournies remplacent
+        les anciennes.
+      properties:
+        student:
+          type: string
+          format: uuid
+        situation:
+          type: string
+          format: uuid
+          nullable: true
+        assessors:
+          type: array
+          items:
+            type: string
+            format: uuid
+        comment:
+          type: string
+          title: Commentaire général
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/OutcomeLineWrite'
+        criteria:
+          type: array
+          items:
+            $ref: '#/components/schemas/CriterionLineWrite'
+        axes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AxisWrite'
+      required:
+      - student
+    Axis:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        text:
+          type: string
+          readOnly: true
+          title: Axe
+        outcomes:
+          type: array
+          items:
+            type: string
+          readOnly: true
+      required:
+      - id
+      - outcomes
+      - text
+    AxisWrite:
+      type: object
+      properties:
+        text:
+          type: string
+          maxLength: 2000
+        outcomes:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - outcomes
+      - text
     BlankEnum:
       enum:
       - ''
@@ -928,6 +1411,51 @@ components:
       description: |-
         * `to_contextualize` - À contextualiser
         * `done` - Contextualisée
+    CriterionEnum:
+      enum:
+      - result
+      - approach
+      - justification
+      - critical_review
+      - adaptability
+      type: string
+      description: |-
+        * `result` - Résultat
+        * `approach` - Démarche
+        * `justification` - Justification
+        * `critical_review` - Retour critique
+        * `adaptability` - Capacité d'adaptation
+    CriterionLine:
+      type: object
+      properties:
+        criterion:
+          allOf:
+          - $ref: '#/components/schemas/CriterionEnum'
+          title: Critère
+        level:
+          allOf:
+          - $ref: '#/components/schemas/AssessmentLevelEnum'
+          title: Niveau
+        comment:
+          type: string
+          title: Commentaire
+      required:
+      - criterion
+      - level
+    CriterionLineWrite:
+      type: object
+      properties:
+        criterion:
+          $ref: '#/components/schemas/CriterionEnum'
+        level:
+          $ref: '#/components/schemas/AssessmentLevelEnum'
+        comment:
+          type: string
+          default: ''
+          maxLength: 5000
+      required:
+      - criterion
+      - level
     DepartmentSummary:
       type: object
       properties:
@@ -1214,6 +1742,58 @@ components:
       description: |-
         * `institutional` - Institutionnelle
         * `personal` - Personnelle
+    OutcomeLine:
+      type: object
+      properties:
+        outcome:
+          allOf:
+          - $ref: '#/components/schemas/OutcomeRef'
+          readOnly: true
+        level:
+          allOf:
+          - $ref: '#/components/schemas/AssessmentLevelEnum'
+          readOnly: true
+          title: Niveau
+        comment:
+          type: string
+          readOnly: true
+          title: Commentaire
+        proofs:
+          type: array
+          items:
+            type: string
+            format: uuid
+          readOnly: true
+        regression:
+          type: boolean
+          readOnly: true
+          title: Régression confirmée
+      required:
+      - comment
+      - level
+      - outcome
+      - proofs
+      - regression
+    OutcomeLineWrite:
+      type: object
+      properties:
+        outcome:
+          type: string
+          format: uuid
+        level:
+          $ref: '#/components/schemas/AssessmentLevelEnum'
+        comment:
+          type: string
+          default: ''
+          maxLength: 5000
+        proofs:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - level
+      - outcome
     OutcomeRef:
       type: object
       properties:
@@ -1273,6 +1853,29 @@ components:
       - first_name
       - last_name
       - uuid
+    PaginatedAssessmentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Assessment'
     PaginatedEnrollmentList:
       type: object
       required:
@@ -1319,6 +1922,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Portfolio'
+    PaginatedPositioningList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Positioning'
     PaginatedProgrammeSummaryList:
       type: object
       required:
@@ -1434,6 +2060,38 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Trace'
+    PatchedAssessmentWrite:
+      type: object
+      description: Création et modification d'un brouillon. Les listes fournies remplacent
+        les anciennes.
+      properties:
+        student:
+          type: string
+          format: uuid
+        situation:
+          type: string
+          format: uuid
+          nullable: true
+        assessors:
+          type: array
+          items:
+            type: string
+            format: uuid
+        comment:
+          type: string
+          title: Commentaire général
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/OutcomeLineWrite'
+        criteria:
+          type: array
+          items:
+            $ref: '#/components/schemas/CriterionLineWrite'
+        axes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AxisWrite'
     PatchedProofUpdate:
       type: object
       description: 'Modification : AC, CE, analyse et ordre. La trace et le PAÉ ne
@@ -1643,6 +2301,8 @@ components:
       - uuid
     PortfolioOutcome:
       type: object
+      description: Schéma d'un AC dans le détail d'un PAÉ (la réponse est construite
+        par ``get_outcomes``).
       properties:
         uuid:
           type: string
@@ -1661,12 +2321,93 @@ components:
         proof_count:
           type: integer
           readOnly: true
+        current:
+          allOf:
+          - $ref: '#/components/schemas/Assessed'
+          readOnly: true
+          nullable: true
+        validations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Assessed'
+          readOnly: true
+        positioning:
+          allOf:
+          - $ref: '#/components/schemas/Positioned'
+          readOnly: true
+          nullable: true
+        axes:
+          type: array
+          items:
+            type: string
+          readOnly: true
       required:
+      - axes
       - code
+      - current
       - level
+      - positioning
       - proof_count
       - text
       - uuid
+      - validations
+    Positioned:
+      type: object
+      properties:
+        value:
+          $ref: '#/components/schemas/PositioningValueEnum'
+        date:
+          type: string
+          format: date-time
+        situation:
+          type: string
+          nullable: true
+      required:
+      - date
+      - situation
+      - value
+    Positioning:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        student:
+          type: string
+          format: uuid
+          readOnly: true
+        outcome:
+          type: string
+          format: uuid
+        situation:
+          type: string
+          format: uuid
+          nullable: true
+        value:
+          allOf:
+          - $ref: '#/components/schemas/PositioningValueEnum'
+          title: Positionnement
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - outcome
+      - student
+      - uuid
+      - value
+    PositioningValueEnum:
+      enum:
+      - not_addressed
+      - in_progress
+      - acquired
+      type: string
+      description: |-
+        * `not_addressed` - Non abordé
+        * `in_progress` - En cours d'acquisition
+        * `acquired` - Acquis
     Programme:
       type: object
       properties:
@@ -1863,6 +2604,12 @@ components:
       description: |-
         * `incomplete` - Incomplète
         * `complete` - Complète
+    Publish:
+      type: object
+      properties:
+        confirm_regression:
+          type: boolean
+          default: false
     RejectedLine:
       type: object
       properties:
@@ -1920,6 +2667,21 @@ components:
         * `academic_tutor` - Tuteur universitaire
         * `animator` - Animateur
         * `jury_member` - Membre de jury
+    RosterEntry:
+      type: object
+      properties:
+        student:
+          allOf:
+          - $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+        assessment:
+          allOf:
+          - $ref: '#/components/schemas/AssessmentState'
+          readOnly: true
+          nullable: true
+      required:
+      - assessment
+      - student
     ScopeTypeEnum:
       enum:
       - semester
