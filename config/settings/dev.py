@@ -14,5 +14,6 @@ CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", ["http://localhos
 # Connexion par mot de passe à l'admin Django, en développement seulement.
 AUTHENTICATION_BACKENDS = [
     "apps.authz.backends.cas.PraxeoCASBackend",
+    "rules.permissions.ObjectPermissionBackend",
     "django.contrib.auth.backends.ModelBackend",
 ]

@@ -43,6 +43,8 @@ repos:
       - id: ruff-check
         args: ["--fix"]
       - id: ruff-format
+        # Comme en CI : les blocs Python des fichiers Markdown sont aussi mis en forme.
+        types_or: [python, pyi, markdown]
 
   # Messages de commit : Conventional Commits (voir .gitlint)
   - repo: https://github.com/jorisroovers/gitlint

@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "drf_spectacular",
     "django_cas_ng",
+    "rules.apps.AutodiscoverRulesConfig",
     "apps.core",
     "apps.authz",
 ]
@@ -124,7 +125,10 @@ LOGGING = {
 
 # --- Authentification : CAS de l'université uniquement ---------------------------
 AUTH_USER_MODEL = "core.User"
-AUTHENTICATION_BACKENDS = ["apps.authz.backends.cas.PraxeoCASBackend"]
+AUTHENTICATION_BACKENDS = [
+    "apps.authz.backends.cas.PraxeoCASBackend",
+    "rules.permissions.ObjectPermissionBackend",  # permissions objet (django-rules)
+]
 LOGIN_URL = "/auth/login"
 
 CAS_SERVER_URL = env("CAS_SERVER_URL", "https://cas.univ-lyon1.fr/cas/")

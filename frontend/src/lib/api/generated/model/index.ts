@@ -6,5 +6,11 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './blankEnum';
+export * from './departmentSummary';
 export * from './health';
 export * from './me';
+export * from './role';
+export * from './roleEnum';
+export * from './roleScopeType';
+export * from './scopeTypeEnum';

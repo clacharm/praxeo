@@ -36,6 +36,27 @@ paths:
           description: ''
 components:
   schemas:
+    BlankEnum:
+      enum:
+      - ''
+    DepartmentSummary:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          title: Nom
+          maxLength: 200
+      required:
+      - code
+      - name
+      - uuid
     Health:
       type: object
       properties:
@@ -76,10 +97,15 @@ components:
         is_student:
           type: boolean
           readOnly: true
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+          readOnly: true
         departments:
           type: array
           items:
-            type: string
+            $ref: '#/components/schemas/DepartmentSummary'
           readOnly: true
       required:
       - departments
@@ -87,8 +113,69 @@ components:
       - first_name
       - is_student
       - last_name
+      - roles
       - username
       - uuid
+    Role:
+      type: object
+      properties:
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          title: Rôle
+        department:
+          type: string
+          readOnly: true
+        scope_type:
+          title: Type de périmètre
+          oneOf:
+          - $ref: '#/components/schemas/ScopeTypeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        scope_id:
+          type: string
+          format: uuid
+          nullable: true
+          title: Identifiant du périmètre
+      required:
+      - department
+      - role
+    RoleEnum:
+      enum:
+      - admin
+      - director
+      - situation_lead
+      - competence_lead
+      - pae_referent
+      - ppp_teacher
+      - academic_tutor
+      - animator
+      - jury_member
+      type: string
+      description: |-
+        * `admin` - Administrateur de l'instance
+        * `director` - Directeur des études
+        * `situation_lead` - Responsable de situation
+        * `competence_lead` - Responsable de compétence
+        * `pae_referent` - Référent PAÉ
+        * `ppp_teacher` - Enseignant de PPP
+        * `academic_tutor` - Tuteur universitaire
+        * `animator` - Animateur
+        * `jury_member` - Membre de jury
+    ScopeTypeEnum:
+      enum:
+      - semester
+      - group
+      - situation
+      - competence
+      - jury
+      type: string
+      description: |-
+        * `` - Département entier
+        * `semester` - Semestre
+        * `group` - Groupe
+        * `situation` - Situation
+        * `competence` - Compétence
+        * `jury` - Jury
   securitySchemes:
     cookieAuth:
       type: apiKey

@@ -23,6 +23,7 @@ def test_me_personnel(client):
     assert data["is_student"] is False
     assert data["uuid"] == str(agent.uuid)
     assert data["departments"] == []
+    assert data["roles"] == []
 
 
 @pytest.mark.security
@@ -50,3 +51,24 @@ def test_departement_affiche_son_code():
     from tests.factories import DepartmentFactory
 
     assert str(DepartmentFactory.create(code="GEII")) == "GEII"
+
+
+@pytest.mark.security
+def test_me_liste_les_roles(client):
+    import datetime
+
+    from apps.authz.roles import Role
+    from tests.factories import DepartmentFactory, RoleAssignmentFactory
+
+    geii = DepartmentFactory.create(code="GEII", name="Génie électrique")
+    user = UserFactory.create()
+    RoleAssignmentFactory.create(user=user, department=geii, role=Role.DIRECTOR)
+    RoleAssignmentFactory.create(user=user, department=geii, role=Role.PPP_TEACHER)
+    RoleAssignmentFactory.create(
+        user=user, role=Role.PAE_REFERENT, valid_to=datetime.date(2000, 1, 1)
+    )  # expiré : ni rôle ni département
+    client.force_login(user)
+    data = client.get("/api/v1/me").json()
+    assert [r["role"] for r in data["roles"]] == ["director", "ppp_teacher"]
+    assert data["roles"][0] == {"role": "director", "department": "GEII", "scope_type": "", "scope_id": None}
+    assert data["departments"] == [{"uuid": str(geii.uuid), "code": "GEII", "name": "Génie électrique"}]
