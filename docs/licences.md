@@ -17,7 +17,24 @@ liaison dynamique**. Chaque exception est listée ici et dans le script.
 | Dépendance | Licence | Usage | Justification |
 |---|---|---|---|
 | `psycopg`, `psycopg-binary` | LGPL-3.0 | Pilote PostgreSQL | Importé comme bibliothèque, non modifié |
-| `libheif` (via `pillow-heif`, story J0-06) | LGPL-3.0 | Lecture des photos HEIC | Bibliothèque partagée, non modifiée |
+| `pillow-heif` (BSD-3) : ses wheels embarquent `libheif` et `libde265` | LGPL-3.0 | Décodage des photos HEIC des téléphones | Bibliothèques partagées, non modifiées |
+| `pillow-heif` : ses wheels embarquent aussi l'encodeur `x265` | GPL-2.0 ou ultérieure | **Aucun** : Praxeo ne fait que décoder | Voir ci-dessous |
+
+### Le cas de x265 (GPL)
+
+Les wheels officiels de `pillow-heif` incluent l'encodeur HEVC `x265`, sous
+GPL. Praxeo ne l'appelle jamais (il convertit les HEIC en JPEG). Tant que
+Praxeo est **installé** sur un serveur à partir des sources, rien n'est
+redistribué et la GPL n'impose rien de plus (ce n'est pas l'AGPL).
+
+**Si un jour une image Docker de Praxeo est publiée**, elle redistribuera
+`x265` : il faudra alors respecter la GPL pour cette image (mention et accès
+aux sources de `x265`), ou construire `libheif` sans encodeur.
+
+L'alternative `pi-heif`, sans encodeur, est abandonnée depuis sa version
+1.4.0, dont la `libheif` est vulnérable (CVE-2026-84383, dépassement de
+tampon au décodage d'un HEIC piégé). Comme Praxeo décode des fichiers envoyés
+par des tiers, on garde `pillow-heif`, maintenu et corrigé.
 
 ## Ajouter une dépendance
 

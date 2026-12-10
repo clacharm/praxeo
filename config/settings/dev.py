@@ -17,3 +17,5 @@ AUTHENTICATION_BACKENDS = [
     "rules.permissions.ObjectPermissionBackend",
     "django.contrib.auth.backends.ModelBackend",
 ]
+
+PRAXEO_SERVE_PROTECTED_DIRECTLY = True

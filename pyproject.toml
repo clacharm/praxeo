@@ -8,8 +8,11 @@ requires-python = ">=3.12"
 dependencies = [
     "django>=6.0,<6.2",
     "django-cas-ng>=5.1",
+    "django-tasks-db>=0.13",
     "djangorestframework>=3.16",
     "drf-spectacular>=0.28",
+    "pillow>=12",
+    "pillow-heif>=1",
     "psycopg[binary]>=3.2",
     "python-dotenv>=1.0",
     "rules>=3.5",

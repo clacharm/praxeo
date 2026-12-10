@@ -47,6 +47,7 @@ uv sync                                    # dépendances Python
 uv tool install pre-commit && pre-commit install   # contrôles avant commit (secrets, lint…)
 uv run pytest -n 4                         # tests
 uv run python manage.py runserver 8030     # API sur http://localhost:8030/api/v1/health
+uv run python manage.py db_worker          # tâches de fond (vignettes…), dans un autre terminal
 ```
 
 Front (React, port 5175, proxy vers l'API) :

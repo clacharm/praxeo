@@ -4,6 +4,58 @@ info:
   version: 0.1.0
   description: 'API de Praxeo : démarche PAÉ et approche par compétences.'
 paths:
+  /api/v1/files/{sha}:
+    get:
+      operationId: v1_files_retrieve
+      description: Contenu d'un fichier stocké.
+      parameters:
+      - in: path
+        name: sha
+        schema:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/files/{sha}/thumb/{size}:
+    get:
+      operationId: v1_files_thumb_retrieve
+      description: Vignette d'une image (320 ou 1024 px), produite à la demande si
+        besoin.
+      parameters:
+      - in: path
+        name: sha
+        schema:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        required: true
+      - in: path
+        name: size
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            image/*:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/health:
     get:
       operationId: v1_health_retrieve

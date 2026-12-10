@@ -18,6 +18,8 @@ from .scoping import scope_queryset
 UNSCOPED_VIEWS_ALLOWED: dict[str, str] = {
     "apps.core.views.HealthView": "santé de l'API, anonyme, ne sert aucune donnée",
     "apps.core.api.MeView": "ne sert que l'utilisateur connecté lui-même",
+    "apps.traces.api.FileView": "accès vérifié fichier par fichier par can_read_file (référents de fichiers)",
+    "apps.traces.api.ThumbnailView": "accès vérifié fichier par fichier par can_read_file (référents de fichiers)",
 }
 
 

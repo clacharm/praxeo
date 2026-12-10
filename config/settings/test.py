@@ -18,3 +18,6 @@ CAS_SERVER_URL = "https://cas.example.org/cas/"
 
 # Application factice des tests de permissions (aucune migration, jamais installée ailleurs).
 INSTALLED_APPS = [*INSTALLED_APPS, "tests.authz.testapp"]  # noqa: F405
+
+PRAXEO_SERVE_PROTECTED_DIRECTLY = True
+TASKS = {"default": {"BACKEND": "django.tasks.backends.immediate.ImmediateBackend"}}

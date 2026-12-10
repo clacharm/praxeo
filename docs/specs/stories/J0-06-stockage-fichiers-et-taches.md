@@ -110,7 +110,7 @@ class Thumbnail(models.Model):
 | Test | Description |
 |---|---|
 | `test_fichier_inaccessible_sans_referent` | Un autre utilisateur reçoit 404 |
-| `test_fichier_anonyme_refuse` | Sans session : 403 |
+| `test_fichier_anonyme_refuse` | Sans session : 401 (décision du 2026-12-10) |
 | `test_entete_nosniff` | `X-Content-Type-Options: nosniff` est présent |
 
 ## Critères Done
@@ -121,6 +121,19 @@ class Thumbnail(models.Model):
 - [ ] Images de test générées par un script (`tests/fixtures/make_images.py`),
       sans photo réelle
 - [ ] `pillow-heif` (libheif en LGPL) est documenté dans `docs/licences.md`
+
+## Écarts constatés à la réalisation (2026-12-10)
+
+- Le nom d'origine est rangé sur chaque envoi (`FileUpload`) et non sur
+  `StoredFile`, car un même contenu peut être envoyé par plusieurs personnes.
+  Le téléchargement utilise un nom neutre (`fichier-<empreinte>.<ext>`).
+- Tâches de fond : framework `django.tasks` de Django 6 et backend
+  `django-tasks-db` (le backport `django-tasks` n'a plus de backend base de
+  données). Le worker se lance avec `uv run python manage.py db_worker`. Il
+  n'est pas dans `docker/compose.dev.yml` faute d'image Docker de
+  l'application (elle viendra avec le déploiement, J5).
+- Images de test générées à la volée par `tests/fixtures/make_images.py`,
+  sans fichier binaire dans le dépôt.
 
 ## Notes
 
