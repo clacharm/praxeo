@@ -2,6 +2,9 @@
 # Aucun secret ne doit entrer dans le dépôt (public) : gitleaks bloque le commit.
 default_install_hook_types: [pre-commit, commit-msg]
 
+# Code généré par orval : jamais retouché à la main ni par les hooks (sinon dérive en CI).
+exclude: ^frontend/src/lib/api/generated/
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -46,3 +49,13 @@ repos:
     rev: v0.19.1
     hooks:
       - id: gitlint
+
+  # Lint du front (ESLint, avec jsx-a11y pour l'accessibilité)
+  - repo: local
+    hooks:
+      - id: eslint
+        name: eslint (frontend)
+        entry: bash -c 'cd frontend && npx eslint --max-warnings=0 .'
+        language: system
+        files: ^frontend/.*\.(ts|tsx|js)$
+        pass_filenames: false

@@ -47,6 +47,14 @@ uv run pytest -n 4                         # tests
 uv run python manage.py runserver 8030     # API sur http://localhost:8030/api/v1/health
 ```
 
+Front (React, port 5175, proxy vers l'API) :
+
+```bash
+cd frontend && npm ci && npm run dev       # http://localhost:5175
+npm run lint && npm run typecheck && npm test && npm run build
+../scripts/export-openapi.sh               # après un changement d'API : schéma + client généré
+```
+
 > Ne pas lancer `migrate` avant que le modèle utilisateur personnalisé
 > soit en place (story J0-04).
 
