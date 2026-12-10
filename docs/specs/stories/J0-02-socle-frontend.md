@@ -27,7 +27,7 @@ session Django (cookie HttpOnly) et le CSRF, sans jeton JWT.
 | `frontend/eslint.config.js` | CRÉER | ESLint « flat », react-hooks, react-refresh, **jsx-a11y** |
 | `frontend/orval.config.ts` | CRÉER | Génère `src/lib/api/` depuis `../openapi.yaml` |
 | `frontend/src/lib/http.ts` | CRÉER | Axios : `withCredentials`, `xsrfCookieName: "csrftoken"`, `xsrfHeaderName: "X-CSRFToken"`, redirection 401 → `/auth/login?next=` |
-| `frontend/src/{main,App,router}.tsx` | CRÉER | React Router 7, QueryClient, lazy loading |
+| `frontend/src/{main,App,router}.tsx` | CRÉER | React Router (7 à la création, 8 depuis le 2026-12-10), QueryClient, lazy loading |
 | `frontend/src/pages/{HomePage,NotFoundPage}.tsx` | CRÉER | En français |
 | `frontend/src/components/layout/AppShell.tsx` | CRÉER | Lien d'évitement, `<main id="contenu">` |
 | `frontend/src/index.css` | CRÉER | Tailwind 4 |
