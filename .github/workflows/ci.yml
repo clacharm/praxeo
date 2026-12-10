@@ -34,8 +34,11 @@ jobs:
           curl -sSfL -o "$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
           echo "${GITLEAKS_SHA256}  ${archive}" | sha256sum --check --strict
           tar -xzf "$archive" gitleaks
+      # Tout l'historique du commit testé (et non toutes les branches du dépôt :
+      # par défaut gitleaks lit `--all`, si bien qu'une branche fautive ferait échouer les autres PR).
+      # --verbose affiche la règle et le fichier en cause ; --redact masque la valeur.
       - name: Rechercher des secrets dans tout l'historique
-        run: ./gitleaks git . --redact --config .gitleaks.toml --no-banner --exit-code 1
+        run: ./gitleaks git . --redact --verbose --config .gitleaks.toml --no-banner --exit-code 1 --log-opts="--full-history HEAD"
 
   backend:
     name: backend
