@@ -46,13 +46,18 @@ export const POSITIONING_LABELS: Record<PositioningValueEnum, string> = {
 
 export const POSITIONING_VALUES: readonly PositioningValueEnum[] = ["not_addressed", "in_progress", "acquired"];
 
+/** « de Franck », « d'Andrée » : élision devant une voyelle ou un h (muet dans la plupart des prénoms). */
+export function ofName(name: string): string {
+  return /^[aeiouyhàâäéèêëîïôöùûüœ]/i.test(name) ? `d'${name}` : `de ${name}`;
+}
+
 /** Écart entre le positionnement de l'étudiant et l'évaluation de l'équipe. */
 export function gap(positioning: PositioningValueEnum | undefined, level: AssessmentLevelEnum | undefined): string | null {
   if (!positioning || !level) return null;
   const student = { not_addressed: 0, in_progress: 1, acquired: 2 }[positioning];
   const team = { nacq: 0, in_progress: 1, acquired: 2, exceeded: 2 }[level];
   if (student === team) return null;
-  return student > team ? "l'étudiant s'estime plus avancé" : "l'étudiant se sous-estime";
+  return student > team ? "positionnement au-dessus de l'évaluation" : "positionnement en dessous de l'évaluation";
 }
 
 /** État d'une régression, décidée par le responsable de la compétence. */

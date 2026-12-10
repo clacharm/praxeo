@@ -47,7 +47,7 @@ function DecisionForm({ regression }: { regression: Regression }) {
           {apiErrorMessages(decide.error).join(" ")}
         </p>
       )}
-      <button type="submit" disabled={verdict === "" || decide.isPending} className="rounded bg-praxeo-700 px-3 py-1.5 text-white disabled:opacity-50">
+      <button type="submit" disabled={verdict === "" || (verdict === "overruled" && note.trim() === "") || decide.isPending} className="rounded bg-praxeo-700 px-3 py-1.5 text-white disabled:opacity-50">
         Enregistrer la décision
       </button>
       <p className="text-sm text-slate-600">La décision est définitive ; l'étudiant et les évaluateurs la voient.</p>

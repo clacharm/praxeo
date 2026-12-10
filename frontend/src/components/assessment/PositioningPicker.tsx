@@ -35,6 +35,11 @@ export function PositioningPicker({ outcome, code, situation, value }: Props) {
           </option>
         ))}
       </select>
+      {save.isSuccess && (
+        <span role="status" className="text-sm text-green-800">
+          Enregistré
+        </span>
+      )}
       {save.isError && <span role="alert" className="text-sm text-red-800">{apiErrorMessages(save.error).join(" ")}</span>}
     </span>
   );

@@ -12,6 +12,7 @@ import {
   useV1ProofsList,
   useV1SituationsRetrieve,
 } from "../lib/api/generated/endpoints/v1/v1";
+import { ofName } from "../lib/assessment";
 
 /** Évaluer un étudiant dans une situation : brouillon en cours, ou nouvelle évaluation ; historique publié. */
 export default function AssessmentPage() {
@@ -25,7 +26,8 @@ export default function AssessmentPage() {
   const [starting, setStarting] = useState(false);
   const person = roster.data?.find((r) => r.student.uuid === student)?.student;
   const name = person ? `${person.first_name} ${person.last_name}` : "l'étudiant";
-  usePageTitle(`Évaluation de ${name}`);
+  const title = `Évaluation ${ofName(name)}`;
+  usePageTitle(title);
 
   if (situation.isError || roster.isError) {
     return <p role="alert">Vous ne pouvez pas évaluer dans cette situation.</p>;
@@ -48,11 +50,11 @@ export default function AssessmentPage() {
         </Link>
       </p>
       <h1 id="titre-evaluation" className="text-2xl font-bold">
-        Évaluation de {name}
+        {title}
       </h1>
       {showForm ? (
         <AssessmentForm
-          key={draft?.uuid ?? "nouvelle"}
+          key={student}
           situation={s}
           student={student}
           me={me.uuid}

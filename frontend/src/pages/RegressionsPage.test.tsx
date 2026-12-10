@@ -90,7 +90,9 @@ describe("régressions", () => {
     expect(save).toBeDisabled();
     await user.click(within(pending).getByRole("radio", { name: /Annuler la régression \(le niveau acquis est rétabli\)/ }));
     expect(within(pending).getByText("Motif (obligatoire)")).toBeInTheDocument();
+    expect(save).toBeDisabled();
     await user.type(within(pending).getByRole("textbox"), "Panne du banc.");
+    expect(save).toBeEnabled();
     await user.click(save);
     await vi.waitFor(() => expect(body).toEqual({ decision: "overruled", note: "Panne du banc." }));
   });
@@ -99,13 +101,13 @@ describe("régressions", () => {
     const user = userEvent.setup();
     mockApi(judge, [regression()], [], {
       "POST /api/v1/regressions/7/decide/": () => {
-        throw httpError(400, { note: ["Expliquez pourquoi la régression est annulée."] });
+        throw httpError(400, { detail: ["Cette régression est déjà tranchée."] });
       },
     });
     renderAt("/regressions");
-    await user.click(await screen.findByRole("radio", { name: /Annuler la régression/ }));
+    await user.click(await screen.findByRole("radio", { name: /Maintenir la régression/ }));
     await user.click(screen.getByRole("button", { name: "Enregistrer la décision" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Expliquez pourquoi la régression est annulée.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Cette régression est déjà tranchée.");
   });
 
   it("test_tranchees_et_lecture_seule", async () => {

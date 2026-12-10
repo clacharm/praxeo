@@ -218,6 +218,7 @@ describe("page d'une trace", () => {
     });
     renderAt("/traces/t1");
     const who = await screen.findByLabelText("Qui ?");
+    expect(screen.getByRole("heading", { level: 2, name: "Contextualisation à compléter" })).toBeInTheDocument();
     expect(who).toHaveAccessibleDescription("Seul ou en équipe ? Quelle était ma part du travail ?");
     await user.type(who, "En binôme");
     await user.click(screen.getByRole("button", { name: "Enregistrer la contextualisation" }));

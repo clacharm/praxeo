@@ -156,7 +156,10 @@ export default function TracePage() {
         <h2 id="titre-contexte" className="text-lg font-semibold">
           Contextualisation
           {t.context_status === "to_contextualize" && (
-            <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-normal text-amber-900">à compléter</span>
+            <>
+              {" "}
+              <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-normal text-amber-900">à compléter</span>
+            </>
           )}
         </h2>
         <ContextForm key={t.uuid} trace={t} />

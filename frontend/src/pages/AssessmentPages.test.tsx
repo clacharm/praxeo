@@ -124,9 +124,12 @@ describe("évaluation d'une SAÉ", () => {
     let created: unknown;
     let patched: unknown;
     let published: unknown;
+    let listed: Assessment[] = [];
     mockApi(lead, [], {
+      "GET /api/v1/assessments/": () => page(listed).data,
       "POST /api/v1/assessments/": (config) => {
         created = config.data;
+        listed = [assessment()];
         return assessment();
       },
       "PATCH /api/v1/assessments/a1/": (config) => {
@@ -163,7 +166,15 @@ describe("évaluation d'une SAÉ", () => {
       criteria: [{ criterion: "approach", level: "acquired", comment: "" }],
       axes: [{ text: "Noter le calibre", outcomes: ["o1"] }],
     });
+    expect(screen.getByRole("textbox", { name: "Commentaire AC12.01" })).toHaveValue("rigoureux");
     await user.click(screen.getByRole("button", { name: "Publier l'évaluation" }));
+    const confirm = screen.getByRole("alertdialog", { name: /Publier définitivement/ });
+    await user.click(within(confirm).getByRole("button", { name: "Annuler" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(published).toBeUndefined();
+    await user.click(screen.getByRole("button", { name: "Publier l'évaluation" }));
+    expect(screen.getByRole("button", { name: "Confirmer la publication" })).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "Confirmer la publication" }));
     expect(await screen.findByText("Évaluation publiée.")).toBeInTheDocument();
     expect(patched).toMatchObject({ outcomes: [{ outcome: "o1", level: "acquired" }] });
     expect(published).toEqual({ confirm_regression: false });
@@ -184,6 +195,7 @@ describe("évaluation d'une SAÉ", () => {
     });
     renderAt("/situations/x1/evaluations/s1");
     await user.click(await screen.findByRole("button", { name: "Publier l'évaluation" }));
+    await user.click(screen.getByRole("button", { name: "Confirmer la publication" }));
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Ces AC étaient validés. (AC12.01)");
     await user.click(within(alert).getByRole("button", { name: "Confirmer la régression et publier" }));
@@ -201,6 +213,7 @@ describe("évaluation d'une SAÉ", () => {
     });
     renderAt("/situations/x1/evaluations/s1");
     await user.click(await screen.findByRole("button", { name: "Publier l'évaluation" }));
+    await user.click(screen.getByRole("button", { name: "Confirmer la publication" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("AC12.01 (acquis) : 1 axe(s) attendu(s), 0 saisi(s).");
   });
 
@@ -241,6 +254,7 @@ describe("côté étudiant", () => {
     expect(screen.queryByRole("region", { name: "Évaluations" })).not.toBeInTheDocument();
     await user.selectOptions(within(section).getByRole("combobox", { name: "Mon positionnement AC12.01" }), "acquired");
     await vi.waitFor(() => expect(body).toEqual({ outcome: "o1", value: "acquired", situation: "x1" }));
+    expect(await within(section).findByRole("status")).toHaveTextContent("Enregistré");
     expect(within(section).getByText("rigoureux")).toBeInTheDocument();
   });
 
@@ -276,7 +290,7 @@ describe("côté étudiant", () => {
     expect(item).toHaveTextContent("En cours d'acquisition");
     expect(item).toHaveTextContent("régression signalée au responsable de compétence");
     expect(item).toHaveTextContent("Validé : SAÉ 1.01 le 20/11/2026 (acquis)");
-    expect(item).toHaveTextContent("écart : l'étudiant s'estime plus avancé");
+    expect(item).toHaveTextContent("écart : positionnement au-dessus de l'évaluation");
     expect(item).toHaveTextContent("Axe : Noter le calibre");
     expect(within(item).getByRole("combobox", { name: "Mon positionnement AC12.01" })).toHaveValue("acquired");
   });
