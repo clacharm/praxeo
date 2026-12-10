@@ -1,0 +1,39 @@
+# Praxeo
+
+**La plateforme de la démarche PAÉ et de l'approche par compétences pour les IUT.**
+
+Praxeo accompagne la démarche **PAÉ (portfolio d'apprentissage et
+d'évaluation)** du BUT, telle que la décrit le programme national 2027 :
+
+- **collecter** des traces dans chaque situation : SAÉ, stage, alternance,
+  jeu sérieux, séance, situation personnelle ;
+- **construire** un PAÉ par compétence, en transformant les traces en preuves
+  grâce à des questions guides (contextualiser, prouver) et à des méthodes
+  d'analyse de pratique (Gibbs, 5 Pourquoi, GEASE, CODEV…) ;
+- **évaluer** : évaluation des apprentissages critiques par les enseignants,
+  avec axes d'amélioration, puis PAÉ final figé et évalué par un jury selon
+  les cinq critères du PN.
+
+Praxeo est conçu pour être installé **une fois par IUT** (plusieurs
+départements par instance). Il est relié à ScoDoc 9 (lecture seule) et au CAS
+de l'université.
+
+> **État : conception.** Le projet en est à la spécification. Le pilote est
+> prévu dans le département GEII de l'IUT Lyon 1 à la rentrée 2027.
+
+## Documentation
+
+| Document | Contenu |
+|---|---|
+| [`docs/specs/01-specification.md`](docs/specs/01-specification.md) | Spécification produit : contexte, personas, modèle métier, user stories, critères d'acceptation |
+| [`docs/specs/02-plan-technique.md`](docs/specs/02-plan-technique.md) | Plan technique : architecture, données, permissions, API, tests, jalons |
+| [`docs/guide/methodes-analyse-reflexive.md`](docs/guide/methodes-analyse-reflexive.md) | Méthodes d'analyse réflexive proposées dans Praxeo |
+
+## Stack prévue
+
+Django 6 + Django REST Framework, PostgreSQL, React 19 + TypeScript + Vite
+(PWA), Gotenberg pour les PDF, Docker Compose pour l'installation.
+
+## Licence
+
+[MIT](LICENSE).
