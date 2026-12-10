@@ -27,3 +27,6 @@ staticfiles/
 # Fichiers d environnement réels (seul .env.example est versionné)
 .env.*
 !.env.example
+
+# Fichiers déposés en local (stockage protégé)
+var/

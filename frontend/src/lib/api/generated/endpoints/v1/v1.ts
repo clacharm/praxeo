@@ -49,6 +49,199 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 /**
+ * Contenu d'un fichier stocké.
+ */
+export const v1FilesRetrieve = (
+    sha: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Blob>(
+      {url: `/api/v1/files/${sha}`, method: 'GET',
+        responseType: 'blob', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1FilesRetrieveQueryKey = (sha: string,) => {
+    return [
+    `/api/v1/files/${sha}`
+    ] as const;
+    }
+
+
+export const getV1FilesRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1FilesRetrieve>>, TError = ErrorType<unknown>>(sha: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FilesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1FilesRetrieveQueryKey(sha);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1FilesRetrieve>>> = ({ signal }) => v1FilesRetrieve(sha, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: sha !== null && sha !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1FilesRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1FilesRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1FilesRetrieve>>>
+export type V1FilesRetrieveQueryError = ErrorType<unknown>
+
+
+/** Contenu d'un fichier stocké. */
+export function useV1FilesRetrieve<TData = Awaited<ReturnType<typeof v1FilesRetrieve>>, TError = ErrorType<unknown>>(
+ sha: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FilesRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FilesRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1FilesRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Contenu d'un fichier stocké. */
+export function useV1FilesRetrieve<TData = Awaited<ReturnType<typeof v1FilesRetrieve>>, TError = ErrorType<unknown>>(
+ sha: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FilesRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FilesRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1FilesRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Contenu d'un fichier stocké. */
+export function useV1FilesRetrieve<TData = Awaited<ReturnType<typeof v1FilesRetrieve>>, TError = ErrorType<unknown>>(
+ sha: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FilesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Contenu d'un fichier stocké. */
+export function useV1FilesRetrieve<TData = Awaited<ReturnType<typeof v1FilesRetrieve>>, TError = ErrorType<unknown>>(
+ sha: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FilesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1FilesRetrieveQueryOptions(sha,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Vignette d'une image (320 ou 1024 px), produite à la demande si besoin.
+ */
+export const v1FilesThumbRetrieve = (
+    sha: string,
+    size: number,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Blob>(
+      {url: `/api/v1/files/${sha}/thumb/${size}`, method: 'GET',
+        responseType: 'blob', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1FilesThumbRetrieveQueryKey = (sha: string,
+    size: number,) => {
+    return [
+    `/api/v1/files/${sha}/thumb/${size}`
+    ] as const;
+    }
+
+
+export const getV1FilesThumbRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1FilesThumbRetrieve>>, TError = ErrorType<unknown>>(sha: string,
+    size: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FilesThumbRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1FilesThumbRetrieveQueryKey(sha,size);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1FilesThumbRetrieve>>> = ({ signal }) => v1FilesThumbRetrieve(sha,size, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: sha !== null && sha !== undefined && size !== null && size !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1FilesThumbRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1FilesThumbRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1FilesThumbRetrieve>>>
+export type V1FilesThumbRetrieveQueryError = ErrorType<unknown>
+
+
+/** Vignette d'une image (320 ou 1024 px), produite à la demande si besoin. */
+export function useV1FilesThumbRetrieve<TData = Awaited<ReturnType<typeof v1FilesThumbRetrieve>>, TError = ErrorType<unknown>>(
+ sha: string,
+    size: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FilesThumbRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FilesThumbRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1FilesThumbRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Vignette d'une image (320 ou 1024 px), produite à la demande si besoin. */
+export function useV1FilesThumbRetrieve<TData = Awaited<ReturnType<typeof v1FilesThumbRetrieve>>, TError = ErrorType<unknown>>(
+ sha: string,
+    size: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FilesThumbRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FilesThumbRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1FilesThumbRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Vignette d'une image (320 ou 1024 px), produite à la demande si besoin. */
+export function useV1FilesThumbRetrieve<TData = Awaited<ReturnType<typeof v1FilesThumbRetrieve>>, TError = ErrorType<unknown>>(
+ sha: string,
+    size: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FilesThumbRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Vignette d'une image (320 ou 1024 px), produite à la demande si besoin. */
+export function useV1FilesThumbRetrieve<TData = Awaited<ReturnType<typeof v1FilesThumbRetrieve>>, TError = ErrorType<unknown>>(
+ sha: string,
+    size: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FilesThumbRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1FilesThumbRetrieveQueryOptions(sha,size,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
  * Renvoie l'état de l'API et de la base de données.
  */
 export const v1HealthRetrieve = (

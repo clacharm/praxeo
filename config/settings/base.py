@@ -30,6 +30,8 @@ INSTALLED_APPS = [
     "rules.apps.AutodiscoverRulesConfig",
     "apps.core",
     "apps.authz",
+    "apps.traces",
+    "django_tasks_db",
 ]
 
 MIDDLEWARE = [
@@ -144,3 +146,24 @@ CAS_LOGIN_MSG = None
 CAS_LOGGED_MSG = None
 # Identifiant CAS d'un étudiant : « p » suivi du NIP à Lyon 1. Adaptable par université.
 CAS_STUDENT_USERNAME_PATTERN: str = env("CAS_STUDENT_USERNAME_PATTERN") or r"^p(\d+)$"
+
+
+# --- Fichiers protégés (traces) -------------------------------------------------------
+# Jamais servis par une URL statique : la vue vérifie les droits, puis Nginx envoie le fichier.
+PROTECTED_MEDIA_ROOT = env("PRAXEO_PROTECTED_MEDIA_ROOT") or str(BASE_DIR / "var" / "protected")
+PROTECTED_MEDIA_URL = "/protected/"  # emplacement « internal » de Nginx (X-Accel-Redirect)
+PRAXEO_SERVE_PROTECTED_DIRECTLY = False  # True en développement : Django envoie lui-même le fichier
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    "protected": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "OPTIONS": {"location": PROTECTED_MEDIA_ROOT, "base_url": PROTECTED_MEDIA_URL},
+    },
+}
+PRAXEO_MAX_UPLOAD_MB = int(env("PRAXEO_MAX_UPLOAD_MB") or 25)
+PRAXEO_IMAGE_MAX_SIDE = 2560
+PRAXEO_IMAGE_MAX_PIXELS = 50_000_000  # au-delà : refus (protection contre les bombes de décompression)
+
+# --- Tâches de fond (django.tasks, stockage en base, worker : manage.py db_worker) ----
+TASKS = {"default": {"BACKEND": "django_tasks_db.DatabaseBackend"}}
