@@ -164,6 +164,9 @@ CAS_STUDENT_USERNAME_PATTERN: str = env("CAS_STUDENT_USERNAME_PATTERN") or r"^p(
 PROTECTED_MEDIA_ROOT = env("PRAXEO_PROTECTED_MEDIA_ROOT") or str(BASE_DIR / "var" / "protected")
 PROTECTED_MEDIA_URL = "/protected/"  # emplacement « internal » de Nginx (X-Accel-Redirect)
 PRAXEO_SERVE_PROTECTED_DIRECTLY = False  # True en développement : Django envoie lui-même le fichier
+# « Se connecter en tant que » (/auth/dev/), pour essayer l'application sans CAS.
+# Développement seulement : une vérification Django refuse de démarrer si DEBUG est faux.
+PRAXEO_DEV_LOGIN = False
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},

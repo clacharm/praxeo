@@ -15,6 +15,7 @@ const director: Me = {
   last_name: "Directrice",
   email: "dir@example.org",
   is_student: false,
+  dev_login: false,
   roles: [{ role: "director", department: "GEII", scope_type: "", scope_id: null }],
   departments: [{ uuid: "d1", code: "GEII", name: "GEII" }],
 };
@@ -31,6 +32,7 @@ const enrollments: Record<string, Enrollment[]> = {
       uuid: "e1",
       student: { uuid: "a", last_name: "Martin", first_name: "Alice", email: "alice@example.org" },
       semester: "s1",
+      semester_label: "S1 · 2026-2027",
       track: null,
       groups: ["TD1", "TP1A"],
       status: "active",
@@ -41,6 +43,7 @@ const enrollments: Record<string, Enrollment[]> = {
       uuid: "e2",
       student: { uuid: "b", last_name: "Leroy", first_name: "David", email: "david@example.org" },
       semester: "s3",
+      semester_label: "S3 · 2026-2027",
       track: "ESE",
       groups: ["TD1"],
       status: "active",
@@ -164,7 +167,7 @@ describe("page des étudiants", () => {
     const user = userEvent.setup();
     mockApi(referent);
     renderAt("/etudiants");
-    expect(await screen.findByRole("cell", { name: "Martin" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Martin" })).toHaveAttribute("href", "/etudiants/a");
     expect(screen.getByRole("cell", { name: "TD1, TP1A" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: /Importer/ })).not.toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText("Semestre"), "s3");

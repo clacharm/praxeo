@@ -14,4 +14,6 @@ export type V1EnrollmentsListParams = {
   semester?: string;
   /** Statut */
   status?: V1EnrollmentsListStatus;
+  /** Étudiant (uuid) */
+  student?: string;
 };

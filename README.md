@@ -64,6 +64,10 @@ CAS (`CAS_SERVER_URL`) ; aucun compte n'est créé à la connexion. En développ
 créer un compte avec `uv run python manage.py createsuperuser` pour l'admin
 Django (`/admin/`, mot de passe accepté en développement seulement). Se connecter sur
 http://localhost:5175/admin/ ouvre aussi la session du front (même origine via le proxy).
+Un super-utilisateur peut ensuite **se connecter en tant que** n'importe quel compte, étudiant
+compris, sur http://localhost:5175/auth/dev/ (lien « Changer de compte (dév.) » dans l'en-tête).
+Cet outil n'existe qu'en développement (`PRAXEO_DEV_LOGIN`) : Django refuse de démarrer s'il est
+activé sans `DEBUG`.
 
 Étudiants (en attendant ScoDoc) : créer le département `GEII` dans l'admin, puis
 `uv run python manage.py import_students docs/exemples/etudiants.csv --departement GEII --annee 2026-2027`

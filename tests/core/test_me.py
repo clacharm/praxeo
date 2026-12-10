@@ -24,6 +24,7 @@ def test_me_personnel(client):
     assert data["uuid"] == str(agent.uuid)
     assert data["departments"] == []
     assert data["roles"] == []
+    assert data["dev_login"] is False
 
 
 @pytest.mark.security
