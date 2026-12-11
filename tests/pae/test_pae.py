@@ -85,6 +85,48 @@ def test_detail_ac_ouverts_et_ce(client, world):
 
 
 @pytest.mark.api
+def test_pae_vivant_traces_sous_chaque_ac(client, world):
+    promo = world.promo
+    other = Situation.objects.create(
+        department=promo.geii, kind="sae", origin="institutional", semester=promo.s1, title="SAÉ 1.02"
+    )
+    world.trace.outcomes.set([world.a1, world.a2])
+    later = Trace.objects.create(owner=world.alice, situation=other, title="Mesures", body="x")
+    later.outcomes.set([world.a1, world.a_level2])  # le second AC n'est pas encore ouvert
+    gone = Trace.objects.create(
+        owner=world.alice, situation=other, title="Supprimée", body="x", deleted_at=timezone.now()
+    )
+    gone.outcomes.set([world.a1])
+    closed = Trace.objects.create(owner=world.alice, situation=other, title="Niveau 2", body="x")
+    closed.outcomes.set([world.a_level2])  # AC pas encore ouvert
+    bruno = Trace.objects.create(owner=promo.bruno.student, situation=world.sae, title="De Bruno", body="x")
+    bruno.outcomes.set([world.a1])
+    proof(world, outcomes=[world.a1])
+
+    def traces(user) -> dict[str, list[tuple[str, str, bool]]]:
+        client.force_login(user)
+        data = client.get(f"{PORTFOLIOS}{portfolio(world).pk}/").json()
+        return {o["code"]: [(t["title"], t["situation"], t["in_proof"]) for t in o["traces"]] for o in data["outcomes"]}
+
+    assert traces(world.alice) == {
+        "AC11.01": [("Mesures", "SAÉ 1.02", False), ("Prototype", "SAÉ 1.01", True)],
+        "AC11.02": [("Prototype", "SAÉ 1.01", True)],
+    }
+    # Le responsable de la SAÉ 1.01 ne voit que les traces de sa SAÉ.
+    lead = promo.staff(Role.SITUATION_LEAD, ScopeType.SITUATION, world.sae.pk)
+    assert traces(lead) == {"AC11.01": [("Prototype", "SAÉ 1.01", True)], "AC11.02": [("Prototype", "SAÉ 1.01", True)]}
+    # Le directeur voit tout le PAÉ vivant.
+    assert traces(promo.staff(Role.DIRECTOR))["AC11.01"][0][0] == "Mesures"
+
+
+@pytest.mark.unit
+def test_pae_vivant_sans_requete():
+    from apps.pae.serializers import PortfolioDetailSerializer
+
+    assert PortfolioDetailSerializer(context={})._traces_by_outcome(None, []) == {}  # type: ignore[arg-type]
+
+
+@pytest.mark.api
 def test_equipe_ouvre_les_pae_d_un_etudiant_suivi(client, world):
     promo = world.promo
     director = promo.staff(Role.DIRECTOR)

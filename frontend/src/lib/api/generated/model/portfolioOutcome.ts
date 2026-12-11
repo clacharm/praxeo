@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { Assessed } from './assessed';
+import type { OutcomeTrace } from './outcomeTrace';
 import type { Positioned } from './positioned';
 
 /**
@@ -17,6 +18,7 @@ export interface PortfolioOutcome {
   readonly text: string;
   readonly level: number;
   readonly proof_count: number;
+  readonly traces: readonly OutcomeTrace[];
   readonly current: Assessed | null;
   readonly validations: readonly Assessed[];
   readonly positioning: Positioned | null;
