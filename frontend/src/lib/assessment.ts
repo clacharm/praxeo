@@ -9,13 +9,6 @@ export const LEVEL_LABELS: Record<AssessmentLevelEnum, string> = {
   exceeded: "Dépassé",
 };
 
-export const LEVEL_STYLES: Record<AssessmentLevelEnum, string> = {
-  nacq: "bg-red-100 text-red-900",
-  in_progress: "bg-amber-100 text-amber-900",
-  acquired: "bg-green-100 text-green-900",
-  exceeded: "bg-praxeo-50 text-praxeo-700",
-};
-
 /** Axes attendus par niveau (règle par défaut ; le serveur applique celle du département). */
 export const DEFAULT_AXES: Record<AssessmentLevelEnum, readonly [number, number]> = {
   nacq: [2, 3],

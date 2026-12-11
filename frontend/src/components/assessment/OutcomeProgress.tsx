@@ -1,15 +1,16 @@
 import type { PortfolioOutcome } from "../../lib/api/generated/model";
-import { gap, LEVEL_LABELS, LEVEL_STYLES, POSITIONING_LABELS, regressionStatus } from "../../lib/assessment";
+import { gap, LEVEL_LABELS, POSITIONING_LABELS, regressionStatus } from "../../lib/assessment";
 import { formatDate } from "../../lib/traces";
+import { LevelGauge } from "../ui/LevelGauge";
 import { PositioningPicker } from "./PositioningPicker";
 
 /** Un AC dans le PAÉ : preuves, évaluation courante, validations (lieux et dates), positionnement, écart, axes. */
 export function OutcomeProgress({ outcome: o, editable }: { outcome: PortfolioOutcome; editable: boolean }) {
   const difference = gap(o.positioning?.value, o.current?.level);
   return (
-    <li className="space-y-1 rounded border border-slate-200 p-3">
+    <li className="space-y-1.5 rounded-md border border-trait bg-white p-3.5">
       <p className="flex flex-wrap items-baseline gap-2">
-        <span className="font-semibold">{o.code}</span>
+        <span className="font-semibold tabular-nums text-vernis">{o.code}</span>
         <span className="flex-1">{o.text}</span>
         <span className={o.proof_count > 0 ? "text-green-800" : "text-slate-500"}>
           {o.proof_count} preuve{o.proof_count > 1 ? "s" : ""}
@@ -19,7 +20,7 @@ export function OutcomeProgress({ outcome: o, editable }: { outcome: PortfolioOu
         <span>Évaluation :</span>
         {o.current ? (
           <>
-            <span className={`rounded px-1.5 py-0.5 ${LEVEL_STYLES[o.current.level]}`}>{LEVEL_LABELS[o.current.level]}</span>
+            <LevelGauge level={o.current.level} />
             <span className="text-slate-600">
               {o.current.situation ?? "hors situation"}, le {formatDate(o.current.date)}
             </span>
@@ -50,7 +51,7 @@ export function OutcomeProgress({ outcome: o, editable }: { outcome: PortfolioOu
             ({o.positioning.situation ?? "global"}, le {formatDate(o.positioning.date)})
           </span>
         )}
-        {difference && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-900">écart : {difference}</span>}
+        {difference && <span className="rounded bg-amber-50 px-1.5 py-0.5 text-niveau-encours ring-1 ring-amber-200">écart : {difference}</span>}
       </p>
       {o.axes.length > 0 && (
         <ul className="list-inside list-disc text-sm text-slate-700">
