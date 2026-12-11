@@ -9,6 +9,7 @@ from __future__ import annotations
 import uuid
 from collections import Counter
 from dataclasses import dataclass, field
+from datetime import datetime, time
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -23,9 +24,9 @@ from apps.authz.roles import Role
 from apps.core.models import Department, User
 from apps.organization.importer import import_students
 from apps.organization.models import Group, Semester
-from apps.pae.models import Assessment, Positioning
+from apps.pae.models import Assessment, OutcomeAssessment, Positioning
 from apps.referentials.loader import load_referential
-from apps.referentials.models import Competence, LearningOutcome, Programme
+from apps.referentials.models import Competence, EssentialComponent, LearningOutcome, ProfessionalSituation, Programme
 from apps.situations.models import Situation
 from apps.traces.models import Trace
 
@@ -99,18 +100,20 @@ class _Builder:
         if imported.rejected:  # pragma: no cover - fichier du dépôt, vérifié par les tests
             raise DemoError(str(imported))
         self.report.students = str(imported)
-        self.semester = Semester.objects.get(
-            department=self.department, number=content.SEMESTER, academic_year__label=content.YEAR
-        )
+        self.semesters = {
+            s.number: s for s in Semester.objects.filter(department=self.department, academic_year__label=content.YEAR)
+        }
+        self.semester = self.semesters[content.SEMESTER]
         self.staff = {s.username: self._staff_account(s) for s in content.STAFF}
         self._role(self.staff[content.DIRECTOR], Role.DIRECTOR, "", None)
+        self.students = {u.student_number: u for u in User.objects.filter(student_number__startswith="99000")}
         self._situations()
         for s in content.STAFF:
             if s.role != Role.DIRECTOR:
                 self._role(self.staff[s.username], s.role, *self._scope(s.scope))
         if self.operator:
             self._operator(self.operator)
-        self.students = {u.student_number: u for u in User.objects.filter(student_number__startswith="99000")}
+        self._professional_situations()
         self._personal_situation()
         for trace in content.TRACES:
             self._trace(trace)
@@ -149,8 +152,10 @@ class _Builder:
         self.report.created["comptes d'équipe"] += created
         return user
 
-    def _scope(self, scope: tuple[str, str]) -> tuple[str, uuid.UUID]:
+    def _scope(self, scope: tuple[str, str]) -> tuple[str, uuid.UUID | None]:
         kind, key = scope
+        if kind == "department":
+            return "", None
         if kind == "situation":
             return "situation", self.saes[key].pk
         if kind == "competence":
@@ -174,18 +179,22 @@ class _Builder:
     def _situations(self) -> None:
         api = self.api.as_user(self.staff[content.DIRECTOR])
         for sae in content.SAES:
-            existing = Situation.objects.filter(semester=self.semester, title=sae.title).first()
+            semester = self.semesters[sae.semester]
+            existing = Situation.objects.filter(semester=semester, title=sae.title).first()
             if existing is None:
                 outcomes = self._outcomes(sae.outcomes)
+                groups = Group.objects.filter(semester=semester, name__in=sae.audience_groups)
                 payload = {
                     "kind": "sae",
                     "origin": "institutional",
-                    "semester": str(self.semester.pk),
+                    "semester": str(semester.pk),
                     "title": sae.title,
                     "description": sae.description,
                     "starts_on": sae.starts_on.isoformat(),
                     "ends_on": sae.ends_on.isoformat(),
                     "targeted_outcomes": [str(o.pk) for o in outcomes.values()],
+                    "audience_groups": [str(g.pk) for g in groups],
+                    "audience_students": [str(self.students[n].uuid) for n in sae.audience_students],
                 }
                 uid = api.call("post", "situations/", payload, expected=(201,)).json()["uuid"]
                 existing = Situation.objects.get(pk=uid)
@@ -202,6 +211,17 @@ class _Builder:
             situation = Situation.objects.get(pk=uid)
             self.report.created["situations personnelles"] += 1
         self.saes["perso"] = situation
+
+    def _professional_situations(self) -> None:
+        """Ajouts locaux au référentiel, saisis par l'administrateur dans le site."""
+        api = self.api.as_user(self.staff[content.ADMIN])
+        for short_name, code, text in content.PROFESSIONAL_SITUATIONS:
+            competence = Competence.objects.get(programme=self.semester.programme, short_name=short_name)
+            if ProfessionalSituation.objects.filter(competence=competence, code=code).exists():
+                continue
+            payload = {"competence": str(competence.pk), "code": code, "text": text}
+            api.call("post", "referential/professional-situations/", payload, expected=(201,))
+            self.report.created["situations professionnelles"] += 1
 
     def _outcomes(self, codes: tuple[str, ...]) -> dict[str, LearningOutcome]:
         found = LearningOutcome.objects.filter(
@@ -220,6 +240,15 @@ class _Builder:
         }
         if t.url:
             payload["url"] = t.url
+        programme = self.semester.programme
+        if t.outcomes:
+            payload["outcomes"] = [str(o.pk) for o in self._outcomes(t.outcomes).values()]
+        if t.components:
+            found = EssentialComponent.objects.filter(code__in=t.components, competence__programme=programme)
+            payload["components"] = [str(c.pk) for c in found]
+        if t.professional:
+            pros = ProfessionalSituation.objects.filter(code__in=t.professional, competence__programme=programme)
+            payload["professional_situations"] = [str(p.pk) for p in pros]
         if t.files:
             payload["files"] = [SimpleUploadedFile(a.name, a.content()) for a in t.files]
         response = api.call("post", "traces/", payload, expected=(200, 201), fmt="multipart")
@@ -284,4 +313,13 @@ class _Builder:
         uid = api.call("post", "assessments/", payload, expected=(201,)).json()["uuid"]
         if a.publish:
             api.call("post", f"assessments/{uid}/publish/", {"confirm_regression": a.confirm_regression})
+        if a.publish and a.published_on:
+            when = datetime.combine(a.published_on, time(17, 0), tzinfo=PARIS)
+            Assessment.objects.filter(pk=uid).update(published_at=when)
+        if a.decision:
+            username, verdict, note = a.decision
+            judge = self.api.as_user(self.staff[username])
+            for line in OutcomeAssessment.objects.filter(assessment_id=uid, regression=True):
+                judge.call("post", f"regressions/{line.pk}/decide/", {"decision": verdict, "note": note})
+                self.report.created["régressions tranchées"] += 1
         self.report.created["évaluations publiées" if a.publish else "brouillons d'évaluation"] += 1

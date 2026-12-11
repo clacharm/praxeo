@@ -5,6 +5,7 @@ from typing import Any
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 
 from apps.demo.builder import DemoError, build_demo
+from apps.demo.content import STAFF
 
 
 class Command(BaseCommand):
@@ -23,7 +24,5 @@ class Command(BaseCommand):
         except DemoError as exc:
             raise CommandError(str(exc)) from exc
         self.stdout.write(self.style.SUCCESS(str(report)))
-        self.stdout.write(
-            "Comptes d'équipe (sans mot de passe, via « Changer de compte (dév.) ») : "
-            "demo.direction, demo.sae101, demo.sae102, demo.verifier, demo.referent."
-        )
+        staff = ", ".join(s.username for s in STAFF)
+        self.stdout.write(f"Comptes d'équipe (sans mot de passe, via « Changer de compte (dév.) ») : {staff}.")

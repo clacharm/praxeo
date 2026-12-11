@@ -29,3 +29,9 @@ nip;nom;prenom;email;semestre;groupes;parcours
 99000128;Hardy;Raymond;raymond.hardy@example.org;1;TD2,TP2B;
 99000129;Paris;Eugène;eugene.paris@example.org;1;TD2,TP2B;
 99000130;Legros;Paulette;paulette.legros@example.org;1;TD2,TP2B;
+99000201;Lambert;Nathan;nathan.lambert@example.org;3;TD3,TP3A;ESE
+99000202;Girard;Chloé;chloe.girard@example.org;3;TD3,TP3A;ESE
+99000203;Faure;Hugo;hugo.faure@example.org;3;TD3,TP3A;ESE
+99000204;Blanc;Manon;manon.blanc@example.org;3;TD3,TP3B;ESE
+99000205;Guérin;Théo;theo.guerin@example.org;3;TD3,TP3B;ESE
+99000206;Muller;Clara;clara.muller@example.org;3;TD3,TP3B;ESE
