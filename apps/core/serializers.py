@@ -34,6 +34,7 @@ class MeSerializer(serializers.ModelSerializer[User]):
     roles = serializers.SerializerMethodField()
     departments = serializers.SerializerMethodField()
     dev_login = serializers.SerializerMethodField()
+    tracks = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -47,6 +48,7 @@ class MeSerializer(serializers.ModelSerializer[User]):
             "roles",
             "departments",
             "dev_login",
+            "tracks",
         ]
         read_only_fields = fields
 
@@ -75,6 +77,13 @@ class MeSerializer(serializers.ModelSerializer[User]):
         departments = {r.department.pk: r.department for r in self._active_roles(user)}
         ordered = sorted(departments.values(), key=lambda d: d.code)
         return list(DepartmentSummarySerializer(ordered, many=True).data)
+
+    def get_tracks(self, user: User) -> list[str]:
+        """Codes des parcours de l'étudiant (inscriptions actives) : le référentiel s'ouvre sur le sien."""
+        from apps.organization.models import Enrollment
+
+        codes = Enrollment.objects.filter(student=user, status=Enrollment.Status.ACTIVE, track__isnull=False)
+        return sorted(set(codes.values_list("track__code", flat=True)))
 
 
 @extend_schema_field(OpenApiTypes.BINARY)

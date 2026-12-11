@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Programme } from "../lib/api/generated/model";
+import type { Me, Programme } from "../lib/api/generated/model";
 import { http } from "../lib/http";
 import { httpError, type RequestConfig } from "../test/http";
 import { renderAt } from "../test/render";
@@ -72,10 +72,34 @@ const programme: Programme = {
   ],
 };
 
+const teacher: Me = {
+  uuid: "u1",
+  username: "c.dumas",
+  first_name: "Claire",
+  last_name: "Dumas",
+  email: "",
+  is_student: false,
+  dev_login: false,
+  tracks: [],
+  roles: [],
+  departments: [],
+};
+
+function mockRead(me: Me) {
+  vi.spyOn(http, "request").mockImplementation(async (config) => {
+    if (config.url === "/api/v1/me") return { data: me };
+    if (config.url === "/api/v1/programmes/") {
+      return { data: { count: 1, next: null, previous: null, results: [programme] } };
+    }
+    return { data: programme };
+  });
+}
+
 describe("page du référentiel", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.spyOn(http, "request").mockImplementation(async (config) => {
+      if (config.url === "/api/v1/me") return { data: teacher };
       if (config.url === "/api/v1/programmes/") {
         return { data: { count: 1, next: null, previous: null, results: [programme] } };
       }
@@ -87,27 +111,54 @@ describe("page du référentiel", () => {
     renderAt("/referentiel");
     expect(await screen.findByRole("heading", { level: 1, name: "Référentiel GEII · PN 2027" })).toBeInTheDocument();
     expect(screen.getByRole("note")).toHaveTextContent("non validée");
-    expect(screen.getByRole("heading", { level: 2, name: /Concevoir/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: /Concevoir/ })).toBeInTheDocument();
     expect(screen.getByText("AC11.01")).toBeInTheDocument();
     expect(document.title).toBe("Référentiel · Praxeo");
   });
 
   it("test_badges_de_provenance", async () => {
     renderAt("/referentiel");
-    const concevoir = (await screen.findByRole("heading", { level: 2, name: /Concevoir/ })).closest("article")!;
+    const concevoir = (await screen.findByRole("heading", { level: 3, name: /Concevoir/ })).closest("article")!;
     expect(within(concevoir).getAllByText("à vérifier")).toHaveLength(2); // CE et intitulé de niveau du PN 2022
-    const implanter = screen.getByRole("heading", { level: 2, name: /Implanter/ }).closest("article")!;
+    const implanter = screen.getByRole("heading", { level: 3, name: /Implanter/ }).closest("article")!;
     expect(within(implanter).getAllByText("à compléter")).toHaveLength(2); // CE et intitulé de niveau absents
   });
 
-  it("test_filtre_par_parcours", async () => {
+  it("test_onglets_par_parcours_et_blocs_communs", async () => {
     const user = userEvent.setup();
     renderAt("/referentiel");
-    await screen.findByRole("heading", { level: 2, name: /Implanter/ });
-    expect(screen.getAllByRole("article")).toHaveLength(3);
-    await user.click(screen.getByRole("radio", { name: /^EGE/ }));
-    const titles = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(await screen.findByRole("tab", { name: "Parcours ESE", selected: true })).toBeInTheDocument();
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Parcours ESE", "Parcours EGE"]);
+    const common = screen.getByRole("region", { name: "Commun à tous les parcours" });
+    expect(within(common).getByRole("heading", { level: 3, name: /Concevoir/ })).toHaveTextContent("commune");
+    const own = screen.getByRole("region", { name: "Propre au parcours ESE" });
+    expect(within(own).getByRole("heading", { level: 3, name: /Implanter/ })).toHaveTextContent("parcours ESE");
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("1 compétence commune à tous les parcours, 1 propre au parcours ESE.");
+
+    await user.click(screen.getByRole("tab", { name: "Parcours EGE" }));
+    const titles = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
     expect(titles).toEqual([expect.stringContaining("Concevoir"), expect.stringContaining("Installer")]);
+  });
+
+  it("test_l_etudiant_arrive_sur_son_parcours", async () => {
+    vi.restoreAllMocks();
+    mockRead({ ...teacher, is_student: true, tracks: ["EGE"] });
+    renderAt("/referentiel");
+    expect(await screen.findByRole("tab", { name: "Parcours EGE", selected: true })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Propre au parcours EGE" })).toHaveTextContent("Installer");
+  });
+
+  it("test_referentiel_sans_parcours", async () => {
+    vi.restoreAllMocks();
+    vi.spyOn(http, "request").mockImplementation(async (config) => {
+      if (config.url === "/api/v1/me") return { data: teacher };
+      const flat = { ...programme, tracks: [], competences: [programme.competences[0]!] };
+      if (config.url === "/api/v1/programmes/") return { data: { count: 1, next: null, previous: null, results: [flat] } };
+      return { data: flat };
+    });
+    renderAt("/referentiel");
+    expect(await screen.findByRole("heading", { level: 3, name: /Concevoir/ })).toBeInTheDocument();
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
   });
 
   it("test_aucun_referentiel", async () => {
@@ -130,8 +181,8 @@ describe("page du référentiel", () => {
 
   it("test_lecture_seule_sans_droit", async () => {
     renderAt("/referentiel");
-    await screen.findByRole("heading", { level: 2, name: /Concevoir/ });
-    expect(screen.queryByRole("region", { name: "Administration du référentiel" })).not.toBeInTheDocument();
+    await screen.findByRole("heading", { level: 3, name: /Concevoir/ });
+    expect(screen.queryByRole("tab", { name: "Administration" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Modifier/ })).not.toBeInTheDocument();
     expect(screen.queryByText("Situations professionnelles")).not.toBeInTheDocument(); // aucune à montrer
   });
@@ -158,6 +209,7 @@ describe("administration du référentiel", () => {
         calls.push(config);
         return { data: await onWrite(config) };
       }
+      if (config.url === "/api/v1/me") return { data: teacher };
       if (config.url === "/api/v1/programmes/") {
         return { data: { count: 1, next: null, previous: null, results: [local] } };
       }
@@ -171,10 +223,7 @@ describe("administration du référentiel", () => {
     const user = userEvent.setup();
     mockApi();
     renderAt("/referentiel");
-    const tools = await screen.findByRole("region", { name: "Administration du référentiel" });
-    expect(within(tools).getByText("ajout local")).toBeInTheDocument(); // parcours MEC
-
-    await user.click(screen.getByRole("button", { name: "Ajouter un AC au niveau 1" }));
+    await user.click(await screen.findByRole("button", { name: "Ajouter un AC au niveau 1" }));
     expect(screen.getByLabelText("Code")).toHaveFocus();
     await user.type(screen.getByLabelText("Code"), "AC11.04");
     await user.type(screen.getByLabelText("Texte"), "Documenter");
@@ -186,6 +235,10 @@ describe("administration du référentiel", () => {
       data: { level: "l1", code: "AC11.04", text: "Documenter" },
     });
     await vi.waitFor(() => expect(screen.queryByLabelText("Code")).not.toBeInTheDocument());
+
+    await user.click(screen.getByRole("tab", { name: "Administration" }));
+    const tools = screen.getByRole("region", { name: "Administration du référentiel" });
+    expect(within(tools).getByText("ajout local")).toBeInTheDocument(); // parcours MEC
 
     await user.click(within(tools).getByRole("button", { name: "Ajouter une compétence" }));
     await user.type(screen.getByLabelText("Numéro"), "4");

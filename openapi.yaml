@@ -2792,6 +2792,13 @@ components:
           description: 'Lien « changer de compte » (développement seulement : super-utilisateur
             ou session ouverte par lui).'
           readOnly: true
+        tracks:
+          type: array
+          items:
+            type: string
+          description: 'Codes des parcours de l''étudiant (inscriptions actives) :
+            le référentiel s''ouvre sur le sien.'
+          readOnly: true
       required:
       - departments
       - dev_login
@@ -2800,6 +2807,7 @@ components:
       - is_student
       - last_name
       - roles
+      - tracks
       - username
       - uuid
     OriginEnum:

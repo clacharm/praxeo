@@ -36,14 +36,20 @@ export function CompetenceCard({ competence, canEdit = false }: { competence: Co
   const local = competence.source === "local";
   const label = `la compétence ${competence.number}. ${competence.short_name}`;
   return (
-    <article aria-labelledby={headingId} className="rounded-lg border border-slate-200 p-4 shadow-sm">
-      <h2 id={headingId} className="text-lg font-bold text-praxeo-700">
+    <article aria-labelledby={headingId} className="rounded-md border border-trait bg-white p-4">
+      <h3 id={headingId} className="font-display text-xl font-bold text-vernis">
         {competence.number}. {competence.short_name}
-        {competence.track && (
-          <span className="ml-2 rounded bg-praxeo-50 px-1.5 py-0.5 text-xs font-medium">parcours {competence.track}</span>
+        {competence.track ? (
+          <span className="ml-2 rounded bg-vernis-soft px-1.5 py-0.5 align-middle font-sans text-xs font-semibold text-vernis">
+            parcours {competence.track}
+          </span>
+        ) : (
+          <span className="ml-2 rounded bg-papier px-1.5 py-0.5 align-middle font-sans text-xs font-semibold text-slate-700 ring-1 ring-trait">
+            commune
+          </span>
         )}
         <SourceBadge source={competence.source} />
-      </h2>
+      </h3>
       <p className="text-slate-700">{competence.name}</p>
       {canEdit && (
         <ElementControls
@@ -59,7 +65,7 @@ export function CompetenceCard({ competence, canEdit = false }: { competence: Co
         />
       )}
 
-      <h3 className="mt-3 font-semibold">Composantes essentielles</h3>
+      <h4 className="mt-3 font-semibold">Composantes essentielles</h4>
       {competence.components.length === 0 ? (
         <p className="text-sm text-slate-600">
           Non disponibles dans les sources
@@ -95,7 +101,7 @@ export function CompetenceCard({ competence, canEdit = false }: { competence: Co
 
       {(canEdit || competence.professional_situations.length > 0) && (
         <>
-          <h3 className="mt-3 font-semibold">Situations professionnelles</h3>
+          <h4 className="mt-3 font-semibold">Situations professionnelles</h4>
           {competence.professional_situations.length === 0 ? (
             <p className="text-sm text-slate-600">Aucune pour l'instant.</p>
           ) : (
@@ -132,11 +138,11 @@ export function CompetenceCard({ competence, canEdit = false }: { competence: Co
 
       {competence.levels.map((level) => (
         <section key={level.uuid} className="mt-3">
-          <h3 className="font-semibold">
+          <h4 className="font-semibold">
             Niveau {level.number}
             {level.name ? ` : ${level.name}` : ""}
             <SourceBadge source={level.source} />
-          </h3>
+          </h4>
           {canEdit && (
             <ElementControls
               name={`le niveau ${level.number}`}
