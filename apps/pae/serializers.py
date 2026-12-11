@@ -117,17 +117,38 @@ class PositionedSerializer(serializers.Serializer[dict[str, Any]]):
     situation = serializers.CharField(allow_null=True)
 
 
+class OutcomeTraceSerializer(serializers.Serializer[dict[str, Any]]):
+    """Une trace reliée à un AC, dans le PAÉ vivant."""
+
+    uuid = serializers.UUIDField()
+    title = serializers.CharField()
+    captured_at = serializers.DateTimeField()
+    situation = serializers.CharField()
+    situation_uuid = serializers.UUIDField()
+    context_status = serializers.ChoiceField(choices=Trace.ContextStatus.choices)
+    in_proof = serializers.BooleanField(help_text="Déjà utilisée dans une preuve de ce PAÉ.")
+
+
 class PortfolioOutcomeSerializer(OutcomeRefSerializer):
     """Schéma d'un AC dans le détail d'un PAÉ (la réponse est construite par ``get_outcomes``)."""
 
     proof_count = serializers.IntegerField(read_only=True)
+    traces = OutcomeTraceSerializer(many=True, read_only=True)
     current = AssessedSerializer(read_only=True, allow_null=True)
     validations = AssessedSerializer(many=True, read_only=True)
     positioning = PositionedSerializer(read_only=True, allow_null=True)
     axes = serializers.ListField(child=serializers.CharField(), read_only=True)
 
     class Meta(OutcomeRefSerializer.Meta):
-        fields = [*OutcomeRefSerializer.Meta.fields, "proof_count", "current", "validations", "positioning", "axes"]
+        fields = [
+            *OutcomeRefSerializer.Meta.fields,
+            "proof_count",
+            "traces",
+            "current",
+            "validations",
+            "positioning",
+            "axes",
+        ]
         read_only_fields = fields
 
 
@@ -150,6 +171,7 @@ class PortfolioDetailSerializer(PortfolioSerializer):
                 counts[outcome.pk] = counts.get(outcome.pk, 0) + 1
         outcomes = list(open_outcomes(obj, self.get_level(obj)))
         progress = outcome_progress(obj.student_id, [o.pk for o in outcomes])
+        traces = self._traces_by_outcome(obj, [o.pk for o in outcomes])
         rows = []
         for outcome in outcomes:
             state = progress[outcome.pk]
@@ -157,12 +179,45 @@ class PortfolioDetailSerializer(PortfolioSerializer):
                 {
                     **OutcomeRefSerializer(outcome).data,
                     "proof_count": counts.get(outcome.pk, 0),
+                    "traces": traces.get(outcome.pk, []),
                     "current": AssessedSerializer(state["current"]).data if state["current"] else None,
                     "validations": AssessedSerializer(state["validations"], many=True).data,
                     "positioning": PositionedSerializer(state["positioning"]).data if state["positioning"] else None,
                     "axes": state["axes"],
                 }
             )
+        return rows
+
+    def _traces_by_outcome(self, obj: Portfolio, outcome_ids: list[Any]) -> dict[Any, list[dict[str, Any]]]:
+        """PAÉ vivant : sous chaque AC, les traces que l'étudiant y a reliées, des plus récentes aux plus anciennes.
+        Seules celles que le lecteur peut voir (périmètre des traces)."""
+        request = self.context.get("request")
+        if request is None:
+            return {}
+        qs = (
+            Trace.objects.alive()
+            .filter(owner_id=obj.student_id, outcomes__in=outcome_ids)
+            .select_related("situation")
+            .prefetch_related("outcomes")
+            .distinct()
+            .order_by("-captured_at")
+        )
+        used = {p.trace_id for p in self._proofs(obj)}
+        wanted = set(outcome_ids)
+        rows: dict[Any, list[dict[str, Any]]] = {}
+        for trace in scope_queryset(request.user, qs):
+            row = {
+                "uuid": trace.pk,
+                "title": trace.title,
+                "captured_at": trace.captured_at,
+                "situation": trace.situation.title,
+                "situation_uuid": trace.situation_id,
+                "context_status": trace.context_status,
+                "in_proof": trace.pk in used,
+            }
+            for outcome in trace.outcomes.all():
+                if outcome.pk in wanted:
+                    rows.setdefault(outcome.pk, []).append(OutcomeTraceSerializer(row).data)
         return rows
 
     def get_can_edit(self, obj: Portfolio) -> bool:

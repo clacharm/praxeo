@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router";
 import { OutcomeProgress } from "../components/assessment/OutcomeProgress";
 import { AddProof } from "../components/pae/AddProof";
 import { PdfExport } from "../components/pae/PdfExport";
+import { PortfolioTimeline } from "../components/pae/PortfolioTimeline";
 import { ProofList } from "../components/pae/ProofList";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { useMe } from "../hooks/useMe";
@@ -62,6 +63,13 @@ export default function PortfolioPage() {
             <OutcomeProgress key={o.uuid} outcome={o} editable={p.can_edit} />
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="titre-frise" className="space-y-2">
+        <h2 id="titre-frise" className="text-lg font-semibold">
+          Frise
+        </h2>
+        <PortfolioTimeline outcomes={p.outcomes} />
       </section>
 
       <section aria-labelledby="titre-preuves" className="space-y-3">

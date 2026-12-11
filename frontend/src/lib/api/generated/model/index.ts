@@ -50,6 +50,7 @@ export * from './outcomeLineRegressionDecision';
 export * from './outcomeLineWrite';
 export * from './outcomeRef';
 export * from './outcomeSummary';
+export * from './outcomeTrace';
 export * from './owner';
 export * from './paginatedAssessmentList';
 export * from './paginatedEnrollmentList';

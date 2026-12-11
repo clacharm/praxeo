@@ -1,10 +1,36 @@
+import { Link } from "react-router";
+
 import type { PortfolioOutcome } from "../../lib/api/generated/model";
 import { gap, LEVEL_LABELS, POSITIONING_LABELS, regressionStatus } from "../../lib/assessment";
 import { formatDate } from "../../lib/traces";
 import { LevelGauge } from "../ui/LevelGauge";
 import { PositioningPicker } from "./PositioningPicker";
 
-/** Un AC dans le PAÉ : preuves, évaluation courante, validations (lieux et dates), positionnement, écart, axes. */
+/** PAÉ vivant : les traces reliées à l'AC, des plus récentes aux plus anciennes. */
+function OutcomeTraces({ outcome: o }: { outcome: PortfolioOutcome }) {
+  if (o.traces.length === 0) return <p className="text-sm text-slate-600">Aucune trace reliée à cet AC pour l'instant.</p>;
+  const label = `${o.traces.length} trace${o.traces.length > 1 ? "s" : ""} reliée${o.traces.length > 1 ? "s" : ""}`;
+  return (
+    <details className="text-sm" open={o.traces.length <= 3}>
+      <summary className="cursor-pointer font-medium text-encre">{label}</summary>
+      <ul className="mt-1 space-y-0.5 border-l-2 border-vernis-soft pl-3">
+        {o.traces.map((t) => (
+          <li key={t.uuid} className="flex flex-wrap items-baseline gap-x-2">
+            <span className="tabular-nums text-slate-600">{formatDate(t.captured_at)}</span>
+            <Link to={`/traces/${t.uuid}`} className="text-vernis underline decoration-trait underline-offset-2 hover:decoration-vernis">
+              {t.title}
+            </Link>
+            <span className="text-slate-600">{t.situation}</span>
+            {t.in_proof && <span className="rounded bg-vernis-soft px-1.5 text-vernis">dans une preuve</span>}
+            {t.context_status !== "done" && <span className="rounded bg-amber-50 px-1.5 text-niveau-encours ring-1 ring-amber-200">à contextualiser</span>}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+/** Un AC dans le PAÉ : traces reliées, preuves, évaluation courante, validations (lieux et dates), positionnement, écart, axes. */
 export function OutcomeProgress({ outcome: o, editable }: { outcome: PortfolioOutcome; editable: boolean }) {
   const difference = gap(o.positioning?.value, o.current?.level);
   return (
@@ -53,6 +79,7 @@ export function OutcomeProgress({ outcome: o, editable }: { outcome: PortfolioOu
         )}
         {difference && <span className="rounded bg-amber-50 px-1.5 py-0.5 text-niveau-encours ring-1 ring-amber-200">écart : {difference}</span>}
       </p>
+      <OutcomeTraces outcome={o} />
       {o.axes.length > 0 && (
         <ul className="list-inside list-disc text-sm text-slate-700">
           {o.axes.map((axis) => (

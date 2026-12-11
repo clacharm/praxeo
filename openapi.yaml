@@ -3246,6 +3246,36 @@ components:
       - code
       - text
       - uuid
+    OutcomeTrace:
+      type: object
+      description: Une trace reliée à un AC, dans le PAÉ vivant.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        title:
+          type: string
+        captured_at:
+          type: string
+          format: date-time
+        situation:
+          type: string
+        situation_uuid:
+          type: string
+          format: uuid
+        context_status:
+          $ref: '#/components/schemas/ContextStatusEnum'
+        in_proof:
+          type: boolean
+          description: Déjà utilisée dans une preuve de ce PAÉ.
+      required:
+      - captured_at
+      - context_status
+      - in_proof
+      - situation
+      - situation_uuid
+      - title
+      - uuid
     Owner:
       type: object
       properties:
@@ -4068,6 +4098,11 @@ components:
         proof_count:
           type: integer
           readOnly: true
+        traces:
+          type: array
+          items:
+            $ref: '#/components/schemas/OutcomeTrace'
+          readOnly: true
         current:
           allOf:
           - $ref: '#/components/schemas/Assessed'
@@ -4096,6 +4131,7 @@ components:
       - positioning
       - proof_count
       - text
+      - traces
       - uuid
       - validations
     Positioned:
