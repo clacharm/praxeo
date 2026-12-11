@@ -15,6 +15,7 @@ const student: Me = {
   email: "franck@example.org",
   is_student: true,
   dev_login: false,
+  tracks: [],
   roles: [],
   departments: [],
 };

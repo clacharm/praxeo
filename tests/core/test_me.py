@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from django.test import Client
 
-from tests.factories import StudentFactory, UserFactory
+from tests.factories import EnrollmentFactory, StudentFactory, TrackFactory, UserFactory
 
 pytestmark = [pytest.mark.django_db, pytest.mark.api]
 
@@ -25,6 +25,18 @@ def test_me_personnel(client):
     assert data["departments"] == []
     assert data["roles"] == []
     assert data["dev_login"] is False
+    assert data["tracks"] == []
+
+
+def test_me_parcours_de_l_etudiant(client):
+    enrollment = EnrollmentFactory.create()
+    enrollment.track = TrackFactory.create(programme=enrollment.semester.programme, code="ESE")
+    enrollment.save()
+    old = EnrollmentFactory.create(student=enrollment.student, status="archived")  # archivée : ignorée
+    old.track = TrackFactory.create(programme=old.semester.programme, code="EGE")
+    old.save()
+    client.force_login(enrollment.student)
+    assert client.get("/api/v1/me").json()["tracks"] == ["ESE"]
 
 
 @pytest.mark.security

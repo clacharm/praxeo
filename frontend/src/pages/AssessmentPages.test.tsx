@@ -15,6 +15,7 @@ const lead: Me = {
   email: "",
   is_student: false,
   dev_login: false,
+  tracks: [],
   roles: [{ role: "situation_lead", department: "GEII", scope_type: "situation", scope_id: "x1" }],
   departments: [],
 };

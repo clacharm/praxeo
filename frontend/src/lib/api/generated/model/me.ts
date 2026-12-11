@@ -23,4 +23,6 @@ export interface Me {
   readonly departments: readonly DepartmentSummary[];
   /** Lien « changer de compte » (développement seulement : super-utilisateur ou session ouverte par lui). */
   readonly dev_login: boolean;
+  /** Codes des parcours de l'étudiant (inscriptions actives) : le référentiel s'ouvre sur le sien. */
+  readonly tracks: readonly string[];
 }

@@ -15,6 +15,7 @@ const teacher: Me = {
   email: "",
   is_student: false,
   dev_login: false,
+  tracks: [],
   roles: [{ role: "competence_lead", department: "GEII", scope_type: "competence", scope_id: "c2" }],
   departments: [],
 };

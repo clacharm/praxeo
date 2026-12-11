@@ -14,6 +14,7 @@ const director: Me = {
   email: "",
   is_student: false,
   dev_login: false,
+  tracks: [],
   roles: [{ role: "director", department: "GEII", scope_type: "", scope_id: null }],
   departments: [{ uuid: "d1", code: "GEII", name: "GEII" }],
 };
