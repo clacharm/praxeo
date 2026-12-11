@@ -156,6 +156,50 @@ describe("PAÉ", () => {
     expect(body).toEqual({ portfolio: "p1", trace: "t1" });
   });
 
+  it("test_piocher_parmi_les_traces_d_un_ac", async () => {
+    const user = userEvent.setup();
+    let body: unknown;
+    const linked = { ...trace, uuid: "t3", title: "Analyse du besoin", outcomes: [{ uuid: "o2", code: "AC11.02", text: "Réaliser un prototype" }, { uuid: "zz", code: "AC12.01", text: "Hors PAÉ" }] };
+    mockApi(student, {
+      "GET /api/v1/traces/": () => page([trace, linked]).data,
+      "POST /api/v1/proofs/": (config) => {
+        body = config.data;
+        return proof({ uuid: "pr1" });
+      },
+    });
+    renderAt("/pae/p1");
+    const ac = await screen.findByLabelText("AC à prouver (facultatif)");
+    await vi.waitFor(() => expect(within(ac).getByRole("option", { name: /AC11\.02 .*\(1 trace\)/ })).toBeInTheDocument());
+    expect(within(ac).getByRole("option", { name: /AC11\.01 .*\(aucune trace\)/ })).toBeInTheDocument();
+
+    await user.selectOptions(ac, "o1");
+    expect(screen.getByText(/Aucune trace n'est encore reliée à cet AC/)).toBeInTheDocument();
+    await user.selectOptions(ac, "o2");
+    const select = screen.getByLabelText("Trace de ma bibliothèque");
+    const groups = within(select).getAllByRole("group");
+    expect(groups.map((g) => g.getAttribute("label"))).toEqual(["Traces reliées à cet AC", "Autres traces"]);
+    expect(within(groups[0]!).getAllByRole("option").map((o) => o.textContent)).toEqual(["Analyse du besoin (SAÉ 1.01)"]);
+    await user.selectOptions(select, "t3");
+    await user.click(screen.getByRole("button", { name: "Ajouter comme preuve" }));
+    await vi.waitFor(() => expect(body).toEqual({ portfolio: "p1", trace: "t3", outcomes: ["o2"] }));
+  });
+
+  it("test_ac_vise_ajoute_a_une_trace_non_reliee", async () => {
+    const user = userEvent.setup();
+    let body: unknown;
+    mockApi(student, {
+      "POST /api/v1/proofs/": (config) => {
+        body = config.data;
+        return proof({ uuid: "pr1" });
+      },
+    });
+    renderAt("/pae/p1");
+    await user.selectOptions(await screen.findByLabelText("AC à prouver (facultatif)"), "o1");
+    await user.selectOptions(screen.getByLabelText("Trace de ma bibliothèque"), "t1");
+    await user.click(screen.getByRole("button", { name: "Ajouter comme preuve" }));
+    await vi.waitFor(() => expect(body).toEqual({ portfolio: "p1", trace: "t1", outcomes: ["o1"] }));
+  });
+
   it("test_rediger_la_preuve", async () => {
     const user = userEvent.setup();
     let body: unknown;

@@ -57,7 +57,7 @@ export default function PortfolioPage() {
         <h2 id="titre-preuves" className="text-lg font-semibold">
           Preuves
         </h2>
-        {p.can_edit && <AddProof portfolio={p.uuid} student={p.student.uuid} />}
+        {p.can_edit && <AddProof portfolio={p.uuid} student={p.student.uuid} outcomes={p.outcomes} />}
         {proofs.isError && <p>Impossible de charger les preuves.</p>}
         {proofs.data && <ProofList proofs={proofs.data.results} empty="Aucune preuve pour l'instant." />}
       </section>
