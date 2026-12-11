@@ -18,6 +18,7 @@ export interface Portfolio {
   readonly level: number;
   readonly proof_count: number;
   readonly complete_count: number;
+  readonly validated_count: number;
   readonly outcome_count: number;
   readonly proven_outcome_count: number;
 }

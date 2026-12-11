@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Link, NavLink, Outlet } from "react-router";
 
 import { useMe } from "../../hooks/useMe";
+import { ProofsLink } from "./ProofsLink";
 import { RegressionsLink } from "./RegressionsLink";
 
 const NAV_LINK = ({ isActive }: { isActive: boolean }) =>
@@ -66,6 +67,11 @@ export function AppShell() {
                   <NavLink to="/etudiants" className={NAV_LINK}>
                     Étudiants
                   </NavLink>
+                </li>
+              )}
+              {hasRole && (
+                <li>
+                  <ProofsLink className={NAV_LINK} />
                 </li>
               )}
               {followsRegressions && (

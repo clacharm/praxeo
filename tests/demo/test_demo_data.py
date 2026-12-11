@@ -8,6 +8,7 @@ from datetime import date
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import CommandError, call_command
+from django.db.models import Count
 from django.utils import timezone
 from rest_framework.test import APIClient
 
@@ -74,6 +75,13 @@ def test_base_complete_et_rejouable(debug):
         "tâches": 7,
     }
     assert counts() == expected
+    # Le circuit des preuves : soumises, une validée par l'enseignante de TP, une à retravailler.
+    states = dict(Proof.objects.values_list("state").annotate(n=Count("pk")))
+    assert states == {"draft": 9, "submitted": 2, "validated": 1, "rework": 1}
+    api = APIClient()
+    api.force_authenticate(User.objects.get(username="demo.tp301"))
+    queue = api.get("/api/v1/proofs/", {"state": "submitted", "followed": "true"}).json()["results"]
+    assert [(p["title"], p["can_review"]) for p in queue] == [("Comparatif des microcontrôleurs", True)]
     franck = User.objects.get(student_number="99000101")
     assert not User.objects.get(username="demo.sae102").has_usable_password()
     # Une régression attend la décision du responsable de « Vérifier ».

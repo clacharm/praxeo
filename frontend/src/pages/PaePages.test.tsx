@@ -36,6 +36,7 @@ const summary: Portfolio = {
   level: 1,
   proof_count: 1,
   complete_count: 0,
+  validated_count: 0,
   outcome_count: 2,
   proven_outcome_count: 1,
 };
@@ -101,6 +102,13 @@ function proof(overrides: Partial<Proof> = {}): Proof {
     created_at: "2026-12-10T09:00:00Z",
     updated_at: "2026-12-10T09:00:00Z",
     can_edit: true,
+    state: "draft",
+    state_changed_at: null,
+    events: [],
+    can_submit: true,
+    can_withdraw: false,
+    can_review: false,
+    can_delete: true,
     ...overrides,
   };
 }
@@ -314,7 +322,7 @@ describe("PAÉ", () => {
 
   it("test_preuve_en_lecture_seule_pour_l_equipe", async () => {
     mockApi(director, {}, {
-      proof: proof({ can_edit: false, analysis: { why: "mesures", how: "", mine: "" }, traces: [{ ...trace, can_edit: false }] }),
+      proof: proof({ can_edit: false, can_submit: false, can_delete: false, analysis: { why: "mesures", how: "", mine: "" }, traces: [{ ...trace, can_edit: false }] }),
       portfolio: detail({ can_edit: false }),
     });
     renderAt("/preuves/pr1");
@@ -364,5 +372,130 @@ describe("PAÉ", () => {
     await user.selectOptions(screen.getByLabelText("Utilisation"), "false");
     const last = () => calls.filter((c) => c.url === "/api/v1/traces/").at(-1);
     await vi.waitFor(() => expect(last()?.params).toEqual({ student: "me", used: false }));
+  });
+});
+
+describe("Circuit d'une preuve", () => {
+  beforeEach(() => vi.restoreAllMocks());
+
+  const tp = { uuid: "tp", first_name: "Inès", last_name: "Bertrand" };
+  const submittedEvent = { uuid: "e1", kind: "submitted" as const, actor: owner, comment: "", created_at: "2026-12-10T10:00:00Z" };
+  const snapshot = {
+    title: "Prototype de l'alimentation",
+    analysis: { why: "ondulation < 50 mV", how: "calcul", mine: "seul" },
+    outcomes: [{ code: "AC11.01", text: "Produire une analyse fonctionnelle" }],
+    components: [],
+    traces: [{ uuid: "t1", title: "Prototype de l'alimentation", situation: "SAÉ 1.01", captured_at: "2026-10-09T09:00:00Z", body: "", url: "", contextualization: {}, files: [] }],
+  };
+
+  it("test_soumettre_puis_retirer", async () => {
+    const user = userEvent.setup();
+    const submitted = proof({
+      status: "complete",
+      state: "submitted",
+      state_changed_at: "2026-12-10T10:00:00Z",
+      events: [submittedEvent],
+      can_edit: false,
+      can_submit: false,
+      can_withdraw: true,
+      can_delete: false,
+    });
+    const withdrawn = proof({ status: "complete", events: [submittedEvent, { ...submittedEvent, uuid: "e2", kind: "withdrawn" }], can_delete: false });
+    const current: { proof: Proof } = { proof: proof({ status: "complete" }) };
+    const calls = mockApi(
+      student,
+      {
+        "POST /api/v1/proofs/pr1/submit/": () => (current.proof = submitted),
+        "POST /api/v1/proofs/pr1/withdraw/": () => (current.proof = withdrawn),
+        "GET /api/v1/proofs/pr1/history/": () => [{ ...submittedEvent, snapshot }],
+      },
+      current,
+    );
+    renderAt("/preuves/pr1");
+    expect(await screen.findByText(/Quand la preuve est complète, soumettez-la/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Soumettre la preuve" }));
+    expect(await screen.findByText(/En cours d'examen : elle n'est plus modifiable/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Retirer du PAÉ" })).not.toBeInTheDocument();
+    const history = await screen.findByText("Voir la version soumise");
+    await user.click(history);
+    expect(screen.getByText("ondulation < 50 mV", { selector: "dd" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Retirer la soumission" }));
+    await vi.waitFor(() => expect(calls.some((c) => c.url === "/api/v1/proofs/pr1/withdraw/")).toBe(true));
+    expect(await screen.findByRole("button", { name: "Soumettre la preuve" })).toBeInTheDocument();
+  });
+
+  it("test_soumission_impossible_si_incomplete", async () => {
+    mockApi(student, {}, { proof: proof({ status: "incomplete" }) });
+    renderAt("/preuves/pr1");
+    const button = await screen.findByRole("button", { name: "Soumettre la preuve" });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAccessibleDescription(/des traces toutes contextualisées, au moins un AC et les trois réponses/);
+  });
+
+  it("test_examiner_et_renvoyer", async () => {
+    const user = userEvent.setup();
+    let body: unknown;
+    const current: { proof: Proof } = {
+      proof: proof({ state: "submitted", events: [submittedEvent], can_edit: false, can_submit: false, can_review: true, can_delete: false }),
+    };
+    mockApi(
+      director,
+      {
+        "POST /api/v1/proofs/pr1/review/": (config) => {
+          body = config.data;
+          return (current.proof = proof({ state: "rework", events: [submittedEvent, { ...submittedEvent, uuid: "e2", kind: "rework", actor: tp, comment: "Ajoute la courbe." }], can_edit: false, can_submit: false, can_delete: false }));
+        },
+        "GET /api/v1/proofs/pr1/history/": () => [{ ...submittedEvent, snapshot }],
+      },
+      current,
+    );
+    renderAt("/preuves/pr1");
+    const form = await screen.findByRole("form", { name: "Examiner la preuve" });
+    expect(screen.getByText(/Soumise le 10\/12\/2026, en attente d'examen/)).toBeInTheDocument();
+    const save = within(form).getByRole("button", { name: "Enregistrer la décision" });
+    expect(save).toBeDisabled();
+    await user.click(within(form).getByRole("radio", { name: "À retravailler" }));
+    expect(save).toBeDisabled(); // le motif est obligatoire
+    await user.type(within(form).getByRole("textbox", { name: "Ce qu'il faut retravailler (obligatoire)" }), "Ajoute la courbe.");
+    await user.click(save);
+    expect(await screen.findByText(/Renvoyée à retravailler par Inès Bertrand le/)).toBeInTheDocument();
+    expect(screen.getByText("Ajoute la courbe.", { selector: "blockquote" })).toBeInTheDocument();
+    expect(body).toEqual({ decision: "rework", comment: "Ajoute la courbe." });
+    expect(screen.queryByRole("form", { name: "Examiner la preuve" })).not.toBeInTheDocument();
+  });
+
+  it("test_valider_et_etats_vus_de_l_equipe", async () => {
+    const user = userEvent.setup();
+    const current: { proof: Proof } = {
+      proof: proof({ state: "submitted", events: [submittedEvent], can_edit: false, can_submit: false, can_review: true, can_delete: false }),
+    };
+    const validated = proof({ state: "validated", events: [submittedEvent, { ...submittedEvent, uuid: "e2", kind: "validated", actor: tp, comment: "" }], can_edit: false, can_submit: false, can_delete: false });
+    mockApi(
+      director,
+      {
+        "POST /api/v1/proofs/pr1/review/": () => (current.proof = validated),
+        "GET /api/v1/proofs/pr1/history/": () => [],
+      },
+      current,
+    );
+    renderAt("/preuves/pr1");
+    const form = await screen.findByRole("form", { name: "Examiner la preuve" });
+    await user.click(within(form).getByRole("radio", { name: "Valider" }));
+    await user.click(within(form).getByRole("button", { name: "Enregistrer la décision" }));
+    expect(await screen.findByText(/Validée par Inès Bertrand le/)).toBeInTheDocument();
+  });
+
+  it("test_brouillon_vu_de_l_equipe_et_message_a_retravailler", async () => {
+    mockApi(director, {}, { proof: proof({ can_edit: false, can_submit: false, can_delete: false }) });
+    const { unmount } = renderAt("/preuves/pr1");
+    expect(await screen.findByText("L'étudiant n'a pas encore soumis cette preuve.")).toBeInTheDocument();
+    unmount();
+    vi.restoreAllMocks();
+    const rework = { ...submittedEvent, uuid: "e2", kind: "rework" as const, actor: tp, comment: "Précise ta part." };
+    mockApi(student, { "GET /api/v1/proofs/pr1/history/": () => [] }, { proof: proof({ state: "rework", events: [submittedEvent, rework], can_delete: false }) });
+    renderAt("/preuves/pr1");
+    expect(await screen.findByText(/modifiez-la, puis soumettez-la à nouveau/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Soumettre à nouveau" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Examen/ })).toHaveTextContent("à retravailler");
   });
 });

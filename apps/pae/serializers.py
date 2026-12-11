@@ -12,7 +12,17 @@ from apps.situations.models import Situation
 from apps.traces.models import Trace
 from apps.traces.serializers import SituationRefSerializer, TraceOwnerSerializer, TraceSerializer
 
-from .models import PROVE_QUESTIONS, Level, Portfolio, Positioning, Proof, ProofTrace, RegressionDecision
+from .models import (
+    PROOF_REVIEW_DECISIONS,
+    PROVE_QUESTIONS,
+    Level,
+    Portfolio,
+    Positioning,
+    Proof,
+    ProofEvent,
+    ProofTrace,
+    RegressionDecision,
+)
 from .services import open_outcomes, outcome_progress, student_level
 
 
@@ -55,6 +65,7 @@ class PortfolioSerializer(serializers.ModelSerializer[Portfolio]):
     level = serializers.SerializerMethodField()
     proof_count = serializers.SerializerMethodField()
     complete_count = serializers.SerializerMethodField()
+    validated_count = serializers.SerializerMethodField()
     outcome_count = serializers.SerializerMethodField()
     proven_outcome_count = serializers.SerializerMethodField()
 
@@ -67,6 +78,7 @@ class PortfolioSerializer(serializers.ModelSerializer[Portfolio]):
             "level",
             "proof_count",
             "complete_count",
+            "validated_count",
             "outcome_count",
             "proven_outcome_count",
         ]
@@ -87,6 +99,9 @@ class PortfolioSerializer(serializers.ModelSerializer[Portfolio]):
 
     def get_complete_count(self, obj: Portfolio) -> int:
         return sum(p.status == Proof.Status.COMPLETE for p in self._proofs(obj))
+
+    def get_validated_count(self, obj: Portfolio) -> int:
+        return sum(p.state == Proof.State.VALIDATED for p in self._proofs(obj))
 
     def _open_outcome_ids(self, obj: Portfolio) -> set[Any]:
         cache: dict[Any, set[Any]] = self.root.__dict__.setdefault("_pae_outcomes", {})
@@ -226,6 +241,62 @@ class PortfolioDetailSerializer(PortfolioSerializer):
         return bool(request and obj.student_id == request.user.pk)
 
 
+class ProofEventSerializer(serializers.ModelSerializer[ProofEvent]):
+    """Une étape du circuit : soumission, retrait, validation ou renvoi, avec son auteur et son commentaire."""
+
+    actor = TraceOwnerSerializer(read_only=True)
+
+    class Meta:
+        model = ProofEvent
+        fields = ["uuid", "kind", "actor", "comment", "created_at"]
+        read_only_fields = fields
+
+
+class SnapshotTraceSerializer(serializers.Serializer[dict[str, Any]]):
+    uuid = serializers.UUIDField()
+    title = serializers.CharField()
+    situation = serializers.CharField()
+    captured_at = serializers.DateTimeField()
+    body = serializers.CharField(allow_blank=True)
+    url = serializers.CharField(allow_blank=True)
+    contextualization = serializers.DictField(child=serializers.CharField(allow_blank=True))
+    files = serializers.ListField(child=serializers.CharField())
+
+
+class SnapshotRefSerializer(serializers.Serializer[dict[str, Any]]):
+    code = serializers.CharField()
+    text = serializers.CharField()
+
+
+class ProofSnapshotSerializer(serializers.Serializer[dict[str, Any]]):
+    """La preuve telle qu'elle a été soumise."""
+
+    title = serializers.CharField()
+    analysis = ProofAnalysisSerializer()
+    outcomes = SnapshotRefSerializer(many=True)
+    components = SnapshotRefSerializer(many=True)
+    traces = SnapshotTraceSerializer(many=True)
+
+
+class ProofHistoryEntrySerializer(ProofEventSerializer):
+    """Étape du circuit, avec l'instantané figé à la soumission (vide pour les autres étapes)."""
+
+    snapshot = serializers.SerializerMethodField()
+
+    class Meta(ProofEventSerializer.Meta):
+        fields = [*ProofEventSerializer.Meta.fields, "snapshot"]
+        read_only_fields = fields
+
+    @extend_schema_field(ProofSnapshotSerializer(allow_null=True))
+    def get_snapshot(self, obj: ProofEvent) -> dict[str, Any] | None:
+        return obj.snapshot or None
+
+
+class ReviewSerializer(serializers.Serializer[dict[str, Any]]):
+    decision = serializers.ChoiceField(choices=PROOF_REVIEW_DECISIONS)
+    comment = serializers.CharField(max_length=5000, allow_blank=True, required=False, default="")
+
+
 class ProofSerializer(serializers.ModelSerializer[Proof]):
     """Preuve telle qu'on la lit, avec ses traces et les SAÉ dont elle est issue."""
 
@@ -238,7 +309,12 @@ class ProofSerializer(serializers.ModelSerializer[Proof]):
     components = ComponentRefSerializer(many=True, read_only=True)
     analysis = ProofAnalysisSerializer(read_only=True)
     status = serializers.ChoiceField(choices=Proof.Status.choices, read_only=True)
+    events = ProofEventSerializer(many=True, read_only=True)
     can_edit = serializers.SerializerMethodField()
+    can_submit = serializers.SerializerMethodField()
+    can_withdraw = serializers.SerializerMethodField()
+    can_review = serializers.SerializerMethodField()
+    can_delete = serializers.SerializerMethodField()
 
     class Meta:
         model = Proof
@@ -248,6 +324,9 @@ class ProofSerializer(serializers.ModelSerializer[Proof]):
             "competence",
             "student",
             "title",
+            "state",
+            "state_changed_at",
+            "events",
             "traces",
             "situations",
             "outcomes",
@@ -258,8 +337,31 @@ class ProofSerializer(serializers.ModelSerializer[Proof]):
             "created_at",
             "updated_at",
             "can_edit",
+            "can_submit",
+            "can_withdraw",
+            "can_review",
+            "can_delete",
         ]
         read_only_fields = fields
+
+    def _own(self, obj: Proof) -> bool:
+        request = self.context.get("request")
+        return bool(request and obj.portfolio.student_id == request.user.pk)
+
+    def get_can_submit(self, obj: Proof) -> bool:
+        return self._own(obj) and obj.is_editable
+
+    def get_can_withdraw(self, obj: Proof) -> bool:
+        return self._own(obj) and obj.state == Proof.State.SUBMITTED
+
+    def get_can_review(self, obj: Proof) -> bool:
+        request = self.context.get("request")
+        if request is None or obj.state != Proof.State.SUBMITTED or self._own(obj):
+            return False
+        return bool(getattr(obj, "in_review_team", False))  # annoté par la vue
+
+    def get_can_delete(self, obj: Proof) -> bool:
+        return self._own(obj) and not obj.events.all()
 
     @extend_schema_field(TraceSerializer(many=True))
     def get_traces(self, obj: Proof) -> Any:
@@ -335,7 +437,11 @@ class _ProofWriteMixin(serializers.ModelSerializer[Proof]):
         return proof
 
     def to_representation(self, instance: Proof) -> dict[str, Any]:
-        fresh = Proof.objects.prefetch_related("links__trace__situation").get(pk=instance.pk)
+        fresh = (
+            Proof.objects.select_related("portfolio__student", "portfolio__competence")
+            .prefetch_related("links__trace__situation", "events__actor")
+            .get(pk=instance.pk)
+        )
         return ProofSerializer(fresh, context=self.context).data
 
 

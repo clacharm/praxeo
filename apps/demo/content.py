@@ -42,6 +42,9 @@ STAFF = [
     Staff("demo.tp301", "Inès", "Bertrand", Role.SITUATION_TEACHER, ("situation", "sae301")),
     Staff("demo.admin", "Marc", "Lefèvre", Role.ADMIN, ("department", "")),
 ]
+# Groupes cochés dans « Mes groupes » : filtre par défaut des preuves à examiner. (compte, semestre, groupe)
+FOLLOWED_GROUPS = [("demo.tp301", 3, "TP3A"), ("demo.sae301", 3, "TD3")]
+
 DIRECTOR = "demo.direction"
 ADMIN = "demo.admin"
 
@@ -487,6 +490,8 @@ class ProofData:
     analysis: dict[str, str] = field(default_factory=dict)
     more_traces: tuple[str, ...] = ()  # clés des autres traces, éventuellement d'autres SAÉ
     title: str = ""  # sinon le titre de la première trace
+    submitted: bool = False  # soumise par l'étudiant
+    review: tuple[str, str, str] | None = None  # examen : (compte, validated / rework, commentaire)
 
 
 PROOFS = [
@@ -504,6 +509,7 @@ PROOFS = [
             "mine": "J'ai câblé seul la plaque et choisi les condensateurs : je saurais refaire le "
             "dimensionnement du filtrage.",
         },
+        submitted=True,
     ),
     ProofData(
         FRANCK,
@@ -600,6 +606,7 @@ PROOFS = [
             "how": "Trois candidats, quatre critères, une note par critère, puis la décision en revue.",
             "mine": "J'ai construit seul le tableau et défendu le choix devant l'enseignante.",
         },
+        submitted=True,
     ),
     ProofData(
         NATHAN,
@@ -614,6 +621,12 @@ PROOFS = [
         },
         more_traces=("mise-en-service",),
         title="Vérifier la station, du plan de tests à la mise en service",
+        submitted=True,
+        review=(
+            "demo.tp301",
+            "validated",
+            "La matrice couvre tout le cahier des charges, et la mise en service le confirme.",
+        ),
     ),
     ProofData(
         NATHAN,
@@ -637,6 +650,12 @@ PROOFS = [
             "how": "J'ai suivi la procédure pas à pas et coché chaque étape sur la fiche de mise en service.",
             "mine": "J'ai repéré seul une erreur de version du logiciel et refait le flashage.",
         },
+        submitted=True,
+        review=(
+            "demo.sae302",
+            "rework",
+            "Joins la fiche de mise en service cochée : elle montre ta démarche pas à pas.",
+        ),
     ),
     ProofData(
         EDOUARD,

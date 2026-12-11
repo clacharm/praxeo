@@ -795,9 +795,15 @@ paths:
   /api/v1/proofs/:
     get:
       operationId: v1_proofs_list
-      description: 'Preuves : usage d''une trace dans un PAÉ, avec ses AC et son analyse
-        « prouver ».'
+      description: |-
+        Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+        L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
       parameters:
+      - in: query
+        name: followed
+        schema:
+          type: boolean
+        description: Étudiants des groupes cochés dans « Mes groupes »
       - name: page
         required: false
         in: query
@@ -811,11 +817,26 @@ paths:
           format: uuid
         description: PAÉ
       - in: query
+        name: reviewable
+        schema:
+          type: boolean
+        description: Preuves que je peux valider
+      - in: query
         name: situation
         schema:
           type: string
           format: uuid
-        description: Situation de la trace
+        description: Situation de l'une des traces
+      - in: query
+        name: state
+        schema:
+          type: string
+          enum:
+          - draft
+          - rework
+          - submitted
+          - validated
+        description: État dans le circuit
       - in: query
         name: trace
         schema:
@@ -835,8 +856,9 @@ paths:
           description: ''
     post:
       operationId: v1_proofs_create
-      description: 'Preuves : usage d''une trace dans un PAÉ, avec ses AC et son analyse
-        « prouver ».'
+      description: |-
+        Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+        L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
       tags:
       - v1
       requestBody:
@@ -863,8 +885,9 @@ paths:
   /api/v1/proofs/{uuid}/:
     get:
       operationId: v1_proofs_retrieve
-      description: 'Preuves : usage d''une trace dans un PAÉ, avec ses AC et son analyse
-        « prouver ».'
+      description: |-
+        Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+        L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
       parameters:
       - in: path
         name: uuid
@@ -886,8 +909,9 @@ paths:
           description: ''
     patch:
       operationId: v1_proofs_partial_update
-      description: 'Preuves : usage d''une trace dans un PAÉ, avec ses AC et son analyse
-        « prouver ».'
+      description: |-
+        Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+        L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
       parameters:
       - in: path
         name: uuid
@@ -920,8 +944,9 @@ paths:
           description: ''
     delete:
       operationId: v1_proofs_destroy
-      description: 'Preuves : usage d''une trace dans un PAÉ, avec ses AC et son analyse
-        « prouver ».'
+      description: |-
+        Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+        L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
       parameters:
       - in: path
         name: uuid
@@ -937,6 +962,116 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/proofs/{uuid}/history/:
+    get:
+      operationId: v1_proofs_history_list
+      description: Toutes les étapes du circuit, avec la version soumise à chaque
+        soumission.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) preuve.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProofHistoryEntry'
+          description: ''
+  /api/v1/proofs/{uuid}/review/:
+    post:
+      operationId: v1_proofs_review_create
+      description: Un enseignant d'une SAÉ des traces valide la preuve, ou la renvoie
+        avec un motif.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) preuve.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Review'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Review'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Review'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proof'
+          description: ''
+  /api/v1/proofs/{uuid}/submit/:
+    post:
+      operationId: v1_proofs_submit_create
+      description: L'étudiant soumet sa preuve complète ; elle est figée jusqu'à la
+        décision.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) preuve.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proof'
+          description: ''
+  /api/v1/proofs/{uuid}/withdraw/:
+    post:
+      operationId: v1_proofs_withdraw_create
+      description: 'L''étudiant retire sa soumission avant examen : la preuve redevient
+        un brouillon.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) preuve.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proof'
+          description: ''
   /api/v1/referential/competences/:
     post:
       operationId: v1_referential_competences_create
@@ -4013,6 +4148,9 @@ components:
         complete_count:
           type: integer
           readOnly: true
+        validated_count:
+          type: integer
+          readOnly: true
         outcome_count:
           type: integer
           readOnly: true
@@ -4028,6 +4166,7 @@ components:
       - proven_outcome_count
       - student
       - uuid
+      - validated_count
     PortfolioDetail:
       type: object
       description: 'PAÉ : AC ouverts (avec le nombre de preuves) et CE de la compétence.'
@@ -4051,6 +4190,9 @@ components:
           type: integer
           readOnly: true
         complete_count:
+          type: integer
+          readOnly: true
+        validated_count:
           type: integer
           readOnly: true
         outcome_count:
@@ -4084,6 +4226,7 @@ components:
       - proven_outcome_count
       - student
       - uuid
+      - validated_count
     PortfolioOutcome:
       type: object
       description: Schéma d'un AC dans le détail d'un PAÉ (la réponse est construite
@@ -4372,6 +4515,22 @@ components:
           type: string
           readOnly: true
           title: Titre
+        state:
+          allOf:
+          - $ref: '#/components/schemas/ProofStateEnum'
+          readOnly: true
+          title: État
+        state_changed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: État changé le
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProofEvent'
+          readOnly: true
         traces:
           type: array
           items:
@@ -4415,16 +4574,35 @@ components:
         can_edit:
           type: boolean
           readOnly: true
+        can_submit:
+          type: boolean
+          readOnly: true
+        can_withdraw:
+          type: boolean
+          readOnly: true
+        can_review:
+          type: boolean
+          readOnly: true
+        can_delete:
+          type: boolean
+          readOnly: true
       required:
       - analysis
+      - can_delete
       - can_edit
+      - can_review
+      - can_submit
+      - can_withdraw
       - competence
       - components
       - created_at
+      - events
       - order
       - outcomes
       - portfolio
       - situations
+      - state
+      - state_changed_at
       - status
       - student
       - title
@@ -4478,6 +4656,134 @@ components:
       required:
       - portfolio
       - traces
+    ProofEvent:
+      type: object
+      description: 'Une étape du circuit : soumission, retrait, validation ou renvoi,
+        avec son auteur et son commentaire.'
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/ProofEventKindEnum'
+          readOnly: true
+          title: Événement
+        actor:
+          allOf:
+          - $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+        comment:
+          type: string
+          readOnly: true
+          title: Commentaire
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - actor
+      - comment
+      - created_at
+      - kind
+      - uuid
+    ProofEventKindEnum:
+      enum:
+      - submitted
+      - withdrawn
+      - validated
+      - rework
+      type: string
+      description: |-
+        * `submitted` - Soumise
+        * `withdrawn` - Soumission retirée
+        * `validated` - Validée
+        * `rework` - À retravailler
+    ProofHistoryEntry:
+      type: object
+      description: Étape du circuit, avec l'instantané figé à la soumission (vide
+        pour les autres étapes).
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/ProofEventKindEnum'
+          readOnly: true
+          title: Événement
+        actor:
+          allOf:
+          - $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+        comment:
+          type: string
+          readOnly: true
+          title: Commentaire
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        snapshot:
+          allOf:
+          - $ref: '#/components/schemas/ProofSnapshot'
+          nullable: true
+          readOnly: true
+      required:
+      - actor
+      - comment
+      - created_at
+      - kind
+      - snapshot
+      - uuid
+    ProofReviewDecisionEnum:
+      enum:
+      - validated
+      - rework
+      type: string
+      description: |-
+        * `validated` - Validée
+        * `rework` - À retravailler
+    ProofSnapshot:
+      type: object
+      description: La preuve telle qu'elle a été soumise.
+      properties:
+        title:
+          type: string
+        analysis:
+          $ref: '#/components/schemas/ProofAnalysis'
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/SnapshotRef'
+        components:
+          type: array
+          items:
+            $ref: '#/components/schemas/SnapshotRef'
+        traces:
+          type: array
+          items:
+            $ref: '#/components/schemas/SnapshotTrace'
+      required:
+      - analysis
+      - components
+      - outcomes
+      - title
+      - traces
+    ProofStateEnum:
+      enum:
+      - draft
+      - submitted
+      - validated
+      - rework
+      type: string
+      description: |-
+        * `draft` - Brouillon
+        * `submitted` - Soumise
+        * `validated` - Validée
+        * `rework` - À retravailler
     ProofStatusEnum:
       enum:
       - incomplete
@@ -4619,6 +4925,17 @@ components:
       required:
       - line
       - reasons
+    Review:
+      type: object
+      properties:
+        decision:
+          $ref: '#/components/schemas/ProofReviewDecisionEnum'
+        comment:
+          type: string
+          default: ''
+          maxLength: 5000
+      required:
+      - decision
     Role:
       type: object
       properties:
@@ -4908,6 +5225,50 @@ components:
       required:
       - reasons
       - student
+    SnapshotRef:
+      type: object
+      properties:
+        code:
+          type: string
+        text:
+          type: string
+      required:
+      - code
+      - text
+    SnapshotTrace:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        title:
+          type: string
+        situation:
+          type: string
+        captured_at:
+          type: string
+          format: date-time
+        body:
+          type: string
+        url:
+          type: string
+        contextualization:
+          type: object
+          additionalProperties:
+            type: string
+        files:
+          type: array
+          items:
+            type: string
+      required:
+      - body
+      - captured_at
+      - contextualization
+      - files
+      - situation
+      - title
+      - url
+      - uuid
     SourceEnum:
       enum:
       - pn2027

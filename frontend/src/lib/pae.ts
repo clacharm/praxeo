@@ -1,4 +1,4 @@
-import type { ProofAnalysis, ProofStatusEnum } from "./api/generated/model";
+import type { ProofAnalysis, ProofEventKindEnum, ProofStateEnum, ProofStatusEnum } from "./api/generated/model";
 
 /** Analyse « prouver » (questions guides par défaut de la spécification). */
 export const PROVE_QUESTIONS: readonly { key: keyof ProofAnalysis; label: string; hint: string }[] = [
@@ -40,3 +40,27 @@ export function move<T>(list: readonly T[], index: number, delta: -1 | 1): T[] {
   next.splice(target, 0, item as T);
   return next;
 }
+
+/** États du circuit d'une preuve. */
+export const PROOF_STATE_LABELS: Record<ProofStateEnum, string> = {
+  draft: "brouillon",
+  submitted: "soumise",
+  validated: "validée",
+  rework: "à retravailler",
+};
+
+/** Pastille de l'état : couleurs des niveaux (en cours, acquis), neutre pour le brouillon. */
+export const PROOF_STATE_STYLES: Record<ProofStateEnum, string> = {
+  draft: "bg-papier text-slate-700 ring-1 ring-trait",
+  submitted: "bg-vernis-soft text-vernis",
+  validated: "bg-green-100 text-green-900",
+  rework: "bg-amber-50 text-niveau-encours ring-1 ring-amber-200",
+};
+
+/** Étapes de l'historique d'une preuve. */
+export const PROOF_EVENT_LABELS: Record<ProofEventKindEnum, string> = {
+  submitted: "Soumise",
+  withdrawn: "Soumission retirée",
+  validated: "Validée",
+  rework: "Renvoyée à retravailler",
+};

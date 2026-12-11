@@ -3,6 +3,8 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
 import { ProofForm } from "../components/pae/ProofForm";
+import { ProofStateBadge } from "../components/pae/ProofStateBadge";
+import { ProofWorkflow } from "../components/pae/ProofWorkflow";
 import { ContextForm } from "../components/traces/ContextForm";
 import { usePageTitle } from "../hooks/usePageTitle";
 import {
@@ -112,7 +114,7 @@ export default function ProofPage() {
         Preuve : {p.title}
       </h1>
       <p className="text-slate-700">
-        {p.competence.short_name} · preuve {PROOF_STATUS_LABELS[p.status]}
+        <ProofStateBadge state={p.state} /> {p.competence.short_name} · preuve {PROOF_STATUS_LABELS[p.status]}
         {p.status === "incomplete" && " (il faut des traces toutes contextualisées, au moins un AC et les trois réponses)"}
       </p>
       <p className="text-sm text-slate-700">
@@ -140,7 +142,10 @@ export default function ProofPage() {
         <p role="status">Chargement des AC…</p>
       )}
 
-      {p.can_edit && (
+      {/* Après la preuve : l'enseignant décide une fois qu'il l'a lue. */}
+      <ProofWorkflow proof={p} />
+
+      {p.can_delete && (
         <div className="flex flex-wrap gap-3">
           {confirmRemove ? (
             <>

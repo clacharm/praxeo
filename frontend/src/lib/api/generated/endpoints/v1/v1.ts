@@ -62,9 +62,11 @@ import type {
   Programme,
   Proof,
   ProofCreate,
+  ProofHistoryEntry,
   Publish,
   Regression,
   RegressionDecision,
+  Review,
   RosterEntry,
   Semester,
   Situation,
@@ -2911,7 +2913,8 @@ export function useV1ProgrammesRetrieve<TData = Awaited<ReturnType<typeof v1Prog
 
 
 /**
- * Preuves : usage d'une trace dans un PAÉ, avec ses AC et son analyse « prouver ».
+ * Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+ * L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
  */
 export const v1ProofsList = (
     params?: V1ProofsListParams,
@@ -2958,7 +2961,10 @@ export type V1ProofsListQueryResult = NonNullable<Awaited<ReturnType<typeof v1Pr
 export type V1ProofsListQueryError = ErrorType<unknown>
 
 
-/** Preuves : usage d'une trace dans un PAÉ, avec ses AC et son analyse « prouver ». */
+/**
+ * Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+ * L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
+ */
 export function useV1ProofsList<TData = Awaited<ReturnType<typeof v1ProofsList>>, TError = ErrorType<unknown>>(
  params: undefined |  V1ProofsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -2969,7 +2975,10 @@ export function useV1ProofsList<TData = Awaited<ReturnType<typeof v1ProofsList>>
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Preuves : usage d'une trace dans un PAÉ, avec ses AC et son analyse « prouver ». */
+/**
+ * Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+ * L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
+ */
 export function useV1ProofsList<TData = Awaited<ReturnType<typeof v1ProofsList>>, TError = ErrorType<unknown>>(
  params?: V1ProofsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -2980,12 +2989,18 @@ export function useV1ProofsList<TData = Awaited<ReturnType<typeof v1ProofsList>>
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Preuves : usage d'une trace dans un PAÉ, avec ses AC et son analyse « prouver ». */
+/**
+ * Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+ * L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
+ */
 export function useV1ProofsList<TData = Awaited<ReturnType<typeof v1ProofsList>>, TError = ErrorType<unknown>>(
  params?: V1ProofsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Preuves : usage d'une trace dans un PAÉ, avec ses AC et son analyse « prouver ». */
+/**
+ * Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+ * L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
+ */
 export function useV1ProofsList<TData = Awaited<ReturnType<typeof v1ProofsList>>, TError = ErrorType<unknown>>(
  params?: V1ProofsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
@@ -3004,7 +3019,8 @@ export function useV1ProofsList<TData = Awaited<ReturnType<typeof v1ProofsList>>
 
 
 /**
- * Preuves : usage d'une trace dans un PAÉ, avec ses AC et son analyse « prouver ».
+ * Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+ * L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
  */
 export const v1ProofsCreate = (
     proofCreate: ProofCreate,
@@ -3052,7 +3068,10 @@ export type V1ProofsCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1
 export type V1ProofsCreateQueryError = ErrorType<unknown>
 
 
-/** Preuves : usage d'une trace dans un PAÉ, avec ses AC et son analyse « prouver ». */
+/**
+ * Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+ * L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
+ */
 export function useV1ProofsCreate<TData = Awaited<ReturnType<typeof v1ProofsCreate>>, TError = ErrorType<unknown>>(
  proofCreate: ProofCreate, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsCreate>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -3063,7 +3082,10 @@ export function useV1ProofsCreate<TData = Awaited<ReturnType<typeof v1ProofsCrea
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Preuves : usage d'une trace dans un PAÉ, avec ses AC et son analyse « prouver ». */
+/**
+ * Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+ * L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
+ */
 export function useV1ProofsCreate<TData = Awaited<ReturnType<typeof v1ProofsCreate>>, TError = ErrorType<unknown>>(
  proofCreate: ProofCreate, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsCreate>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -3074,12 +3096,18 @@ export function useV1ProofsCreate<TData = Awaited<ReturnType<typeof v1ProofsCrea
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Preuves : usage d'une trace dans un PAÉ, avec ses AC et son analyse « prouver ». */
+/**
+ * Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+ * L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
+ */
 export function useV1ProofsCreate<TData = Awaited<ReturnType<typeof v1ProofsCreate>>, TError = ErrorType<unknown>>(
  proofCreate: ProofCreate, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Preuves : usage d'une trace dans un PAÉ, avec ses AC et son analyse « prouver ». */
+/**
+ * Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+ * L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
+ */
 export function useV1ProofsCreate<TData = Awaited<ReturnType<typeof v1ProofsCreate>>, TError = ErrorType<unknown>>(
  proofCreate: ProofCreate, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
@@ -3098,7 +3126,8 @@ export function useV1ProofsCreate<TData = Awaited<ReturnType<typeof v1ProofsCrea
 
 
 /**
- * Preuves : usage d'une trace dans un PAÉ, avec ses AC et son analyse « prouver ».
+ * Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+ * L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
  */
 export const v1ProofsRetrieve = (
     uuid: string,
@@ -3144,7 +3173,10 @@ export type V1ProofsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type V1ProofsRetrieveQueryError = ErrorType<unknown>
 
 
-/** Preuves : usage d'une trace dans un PAÉ, avec ses AC et son analyse « prouver ». */
+/**
+ * Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+ * L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
+ */
 export function useV1ProofsRetrieve<TData = Awaited<ReturnType<typeof v1ProofsRetrieve>>, TError = ErrorType<unknown>>(
  uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsRetrieve>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -3155,7 +3187,10 @@ export function useV1ProofsRetrieve<TData = Awaited<ReturnType<typeof v1ProofsRe
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Preuves : usage d'une trace dans un PAÉ, avec ses AC et son analyse « prouver ». */
+/**
+ * Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+ * L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
+ */
 export function useV1ProofsRetrieve<TData = Awaited<ReturnType<typeof v1ProofsRetrieve>>, TError = ErrorType<unknown>>(
  uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsRetrieve>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -3166,12 +3201,18 @@ export function useV1ProofsRetrieve<TData = Awaited<ReturnType<typeof v1ProofsRe
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Preuves : usage d'une trace dans un PAÉ, avec ses AC et son analyse « prouver ». */
+/**
+ * Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+ * L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
+ */
 export function useV1ProofsRetrieve<TData = Awaited<ReturnType<typeof v1ProofsRetrieve>>, TError = ErrorType<unknown>>(
  uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Preuves : usage d'une trace dans un PAÉ, avec ses AC et son analyse « prouver ». */
+/**
+ * Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+ * L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
+ */
 export function useV1ProofsRetrieve<TData = Awaited<ReturnType<typeof v1ProofsRetrieve>>, TError = ErrorType<unknown>>(
  uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
@@ -3190,7 +3231,8 @@ export function useV1ProofsRetrieve<TData = Awaited<ReturnType<typeof v1ProofsRe
 
 
 /**
- * Preuves : usage d'une trace dans un PAÉ, avec ses AC et son analyse « prouver ».
+ * Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+ * L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
  */
 export const v1ProofsPartialUpdate = (
     uuid: string,
@@ -3241,7 +3283,10 @@ export type V1ProofsPartialUpdateQueryResult = NonNullable<Awaited<ReturnType<ty
 export type V1ProofsPartialUpdateQueryError = ErrorType<unknown>
 
 
-/** Preuves : usage d'une trace dans un PAÉ, avec ses AC et son analyse « prouver ». */
+/**
+ * Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+ * L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
+ */
 export function useV1ProofsPartialUpdate<TData = Awaited<ReturnType<typeof v1ProofsPartialUpdate>>, TError = ErrorType<unknown>>(
  uuid: string,
     patchedProofUpdate: undefined |  PatchedProofUpdate, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsPartialUpdate>>, TError, TData>> & Pick<
@@ -3253,7 +3298,10 @@ export function useV1ProofsPartialUpdate<TData = Awaited<ReturnType<typeof v1Pro
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Preuves : usage d'une trace dans un PAÉ, avec ses AC et son analyse « prouver ». */
+/**
+ * Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+ * L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
+ */
 export function useV1ProofsPartialUpdate<TData = Awaited<ReturnType<typeof v1ProofsPartialUpdate>>, TError = ErrorType<unknown>>(
  uuid: string,
     patchedProofUpdate?: PatchedProofUpdate, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsPartialUpdate>>, TError, TData>> & Pick<
@@ -3265,13 +3313,19 @@ export function useV1ProofsPartialUpdate<TData = Awaited<ReturnType<typeof v1Pro
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Preuves : usage d'une trace dans un PAÉ, avec ses AC et son analyse « prouver ». */
+/**
+ * Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+ * L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
+ */
 export function useV1ProofsPartialUpdate<TData = Awaited<ReturnType<typeof v1ProofsPartialUpdate>>, TError = ErrorType<unknown>>(
  uuid: string,
     patchedProofUpdate?: PatchedProofUpdate, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Preuves : usage d'une trace dans un PAÉ, avec ses AC et son analyse « prouver ». */
+/**
+ * Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+ * L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
+ */
 export function useV1ProofsPartialUpdate<TData = Awaited<ReturnType<typeof v1ProofsPartialUpdate>>, TError = ErrorType<unknown>>(
  uuid: string,
     patchedProofUpdate?: PatchedProofUpdate, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
@@ -3291,7 +3345,8 @@ export function useV1ProofsPartialUpdate<TData = Awaited<ReturnType<typeof v1Pro
 
 
 /**
- * Preuves : usage d'une trace dans un PAÉ, avec ses AC et son analyse « prouver ».
+ * Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+ * L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
  */
 export const v1ProofsDestroy = (
     uuid: string,
@@ -3337,7 +3392,10 @@ export type V1ProofsDestroyQueryResult = NonNullable<Awaited<ReturnType<typeof v
 export type V1ProofsDestroyQueryError = ErrorType<unknown>
 
 
-/** Preuves : usage d'une trace dans un PAÉ, avec ses AC et son analyse « prouver ». */
+/**
+ * Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+ * L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
+ */
 export function useV1ProofsDestroy<TData = Awaited<ReturnType<typeof v1ProofsDestroy>>, TError = ErrorType<unknown>>(
  uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsDestroy>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -3348,7 +3406,10 @@ export function useV1ProofsDestroy<TData = Awaited<ReturnType<typeof v1ProofsDes
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Preuves : usage d'une trace dans un PAÉ, avec ses AC et son analyse « prouver ». */
+/**
+ * Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+ * L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
+ */
 export function useV1ProofsDestroy<TData = Awaited<ReturnType<typeof v1ProofsDestroy>>, TError = ErrorType<unknown>>(
  uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsDestroy>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -3359,18 +3420,401 @@ export function useV1ProofsDestroy<TData = Awaited<ReturnType<typeof v1ProofsDes
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Preuves : usage d'une trace dans un PAÉ, avec ses AC et son analyse « prouver ». */
+/**
+ * Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+ * L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
+ */
 export function useV1ProofsDestroy<TData = Awaited<ReturnType<typeof v1ProofsDestroy>>, TError = ErrorType<unknown>>(
  uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Preuves : usage d'une trace dans un PAÉ, avec ses AC et son analyse « prouver ». */
+/**
+ * Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+ * L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie.
+ */
 export function useV1ProofsDestroy<TData = Awaited<ReturnType<typeof v1ProofsDestroy>>, TError = ErrorType<unknown>>(
  uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1ProofsDestroyQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Toutes les étapes du circuit, avec la version soumise à chaque soumission.
+ */
+export const v1ProofsHistoryList = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<ProofHistoryEntry[]>(
+      {url: `/api/v1/proofs/${uuid}/history/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ProofsHistoryListQueryKey = (uuid: string,) => {
+    return [
+    `/api/v1/proofs/${uuid}/history/`
+    ] as const;
+    }
+
+
+export const getV1ProofsHistoryListQueryOptions = <TData = Awaited<ReturnType<typeof v1ProofsHistoryList>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsHistoryList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ProofsHistoryListQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ProofsHistoryList>>> = ({ signal }) => v1ProofsHistoryList(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ProofsHistoryList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ProofsHistoryListQueryResult = NonNullable<Awaited<ReturnType<typeof v1ProofsHistoryList>>>
+export type V1ProofsHistoryListQueryError = ErrorType<unknown>
+
+
+/** Toutes les étapes du circuit, avec la version soumise à chaque soumission. */
+export function useV1ProofsHistoryList<TData = Awaited<ReturnType<typeof v1ProofsHistoryList>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsHistoryList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ProofsHistoryList>>,
+          TError,
+          Awaited<ReturnType<typeof v1ProofsHistoryList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Toutes les étapes du circuit, avec la version soumise à chaque soumission. */
+export function useV1ProofsHistoryList<TData = Awaited<ReturnType<typeof v1ProofsHistoryList>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsHistoryList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ProofsHistoryList>>,
+          TError,
+          Awaited<ReturnType<typeof v1ProofsHistoryList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Toutes les étapes du circuit, avec la version soumise à chaque soumission. */
+export function useV1ProofsHistoryList<TData = Awaited<ReturnType<typeof v1ProofsHistoryList>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsHistoryList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Toutes les étapes du circuit, avec la version soumise à chaque soumission. */
+export function useV1ProofsHistoryList<TData = Awaited<ReturnType<typeof v1ProofsHistoryList>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsHistoryList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ProofsHistoryListQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Un enseignant d'une SAÉ des traces valide la preuve, ou la renvoie avec un motif.
+ */
+export const v1ProofsReviewCreate = (
+    uuid: string,
+    review: Review,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Proof>(
+      {url: `/api/v1/proofs/${uuid}/review/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: review, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ProofsReviewCreateQueryKey = (uuid: string,
+    review?: Review,) => {
+    return [
+    'POST', `/api/v1/proofs/${uuid}/review/`, review
+    ] as const;
+    }
+
+
+export const getV1ProofsReviewCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1ProofsReviewCreate>>, TError = ErrorType<unknown>>(uuid: string,
+    review: Review, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsReviewCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ProofsReviewCreateQueryKey(uuid,review);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ProofsReviewCreate>>> = ({ signal }) => v1ProofsReviewCreate(uuid,review, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ProofsReviewCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ProofsReviewCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1ProofsReviewCreate>>>
+export type V1ProofsReviewCreateQueryError = ErrorType<unknown>
+
+
+/** Un enseignant d'une SAÉ des traces valide la preuve, ou la renvoie avec un motif. */
+export function useV1ProofsReviewCreate<TData = Awaited<ReturnType<typeof v1ProofsReviewCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    review: Review, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsReviewCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ProofsReviewCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ProofsReviewCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Un enseignant d'une SAÉ des traces valide la preuve, ou la renvoie avec un motif. */
+export function useV1ProofsReviewCreate<TData = Awaited<ReturnType<typeof v1ProofsReviewCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    review: Review, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsReviewCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ProofsReviewCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ProofsReviewCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Un enseignant d'une SAÉ des traces valide la preuve, ou la renvoie avec un motif. */
+export function useV1ProofsReviewCreate<TData = Awaited<ReturnType<typeof v1ProofsReviewCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    review: Review, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsReviewCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Un enseignant d'une SAÉ des traces valide la preuve, ou la renvoie avec un motif. */
+export function useV1ProofsReviewCreate<TData = Awaited<ReturnType<typeof v1ProofsReviewCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    review: Review, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsReviewCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ProofsReviewCreateQueryOptions(uuid,review,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * L'étudiant soumet sa preuve complète ; elle est figée jusqu'à la décision.
+ */
+export const v1ProofsSubmitCreate = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Proof>(
+      {url: `/api/v1/proofs/${uuid}/submit/`, method: 'POST', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ProofsSubmitCreateQueryKey = (uuid: string,) => {
+    return [
+    'POST', `/api/v1/proofs/${uuid}/submit/`
+    ] as const;
+    }
+
+
+export const getV1ProofsSubmitCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1ProofsSubmitCreate>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsSubmitCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ProofsSubmitCreateQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ProofsSubmitCreate>>> = ({ signal }) => v1ProofsSubmitCreate(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ProofsSubmitCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ProofsSubmitCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1ProofsSubmitCreate>>>
+export type V1ProofsSubmitCreateQueryError = ErrorType<unknown>
+
+
+/** L'étudiant soumet sa preuve complète ; elle est figée jusqu'à la décision. */
+export function useV1ProofsSubmitCreate<TData = Awaited<ReturnType<typeof v1ProofsSubmitCreate>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsSubmitCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ProofsSubmitCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ProofsSubmitCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** L'étudiant soumet sa preuve complète ; elle est figée jusqu'à la décision. */
+export function useV1ProofsSubmitCreate<TData = Awaited<ReturnType<typeof v1ProofsSubmitCreate>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsSubmitCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ProofsSubmitCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ProofsSubmitCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** L'étudiant soumet sa preuve complète ; elle est figée jusqu'à la décision. */
+export function useV1ProofsSubmitCreate<TData = Awaited<ReturnType<typeof v1ProofsSubmitCreate>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsSubmitCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** L'étudiant soumet sa preuve complète ; elle est figée jusqu'à la décision. */
+export function useV1ProofsSubmitCreate<TData = Awaited<ReturnType<typeof v1ProofsSubmitCreate>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsSubmitCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ProofsSubmitCreateQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * L'étudiant retire sa soumission avant examen : la preuve redevient un brouillon.
+ */
+export const v1ProofsWithdrawCreate = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Proof>(
+      {url: `/api/v1/proofs/${uuid}/withdraw/`, method: 'POST', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ProofsWithdrawCreateQueryKey = (uuid: string,) => {
+    return [
+    'POST', `/api/v1/proofs/${uuid}/withdraw/`
+    ] as const;
+    }
+
+
+export const getV1ProofsWithdrawCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1ProofsWithdrawCreate>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsWithdrawCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ProofsWithdrawCreateQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ProofsWithdrawCreate>>> = ({ signal }) => v1ProofsWithdrawCreate(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ProofsWithdrawCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ProofsWithdrawCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1ProofsWithdrawCreate>>>
+export type V1ProofsWithdrawCreateQueryError = ErrorType<unknown>
+
+
+/** L'étudiant retire sa soumission avant examen : la preuve redevient un brouillon. */
+export function useV1ProofsWithdrawCreate<TData = Awaited<ReturnType<typeof v1ProofsWithdrawCreate>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsWithdrawCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ProofsWithdrawCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ProofsWithdrawCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** L'étudiant retire sa soumission avant examen : la preuve redevient un brouillon. */
+export function useV1ProofsWithdrawCreate<TData = Awaited<ReturnType<typeof v1ProofsWithdrawCreate>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsWithdrawCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ProofsWithdrawCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ProofsWithdrawCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** L'étudiant retire sa soumission avant examen : la preuve redevient un brouillon. */
+export function useV1ProofsWithdrawCreate<TData = Awaited<ReturnType<typeof v1ProofsWithdrawCreate>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsWithdrawCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** L'étudiant retire sa soumission avant examen : la preuve redevient un brouillon. */
+export function useV1ProofsWithdrawCreate<TData = Awaited<ReturnType<typeof v1ProofsWithdrawCreate>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsWithdrawCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ProofsWithdrawCreateQueryOptions(uuid,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

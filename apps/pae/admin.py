@@ -1,3 +1,5 @@
+from typing import Any
+
 from django.contrib import admin
 
 from .models import (
@@ -8,6 +10,7 @@ from .models import (
     Portfolio,
     Positioning,
     Proof,
+    ProofEvent,
     ProofTrace,
 )
 
@@ -17,6 +20,19 @@ class ProofInline(admin.TabularInline):
     extra = 0
     fields = ["title", "order"]
     show_change_link = True
+
+
+class ProofEventInline(admin.TabularInline):
+    """Historique du circuit : lecture seule, il ne se réécrit pas."""
+
+    model = ProofEvent
+    extra = 0
+    fields = ["kind", "actor", "comment", "created_at"]
+    readonly_fields = ["kind", "actor", "comment", "created_at"]
+    can_delete = False
+
+    def has_add_permission(self, request: Any, obj: Any = None) -> bool:
+        return False
 
 
 class ProofTraceInline(admin.TabularInline):
@@ -37,11 +53,12 @@ class PortfolioAdmin(admin.ModelAdmin):
 
 @admin.register(Proof)
 class ProofAdmin(admin.ModelAdmin):
-    list_display = ["title", "portfolio", "order", "updated_at"]
+    list_display = ["title", "portfolio", "state", "updated_at"]
+    list_filter = ["state"]
     list_select_related = ["portfolio__student", "portfolio__competence"]
     raw_id_fields = ["portfolio"]
     filter_horizontal = ["outcomes", "components"]
-    inlines = [ProofTraceInline]
+    inlines = [ProofTraceInline, ProofEventInline]
 
 
 class OutcomeAssessmentInline(admin.TabularInline):

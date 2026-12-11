@@ -41,9 +41,21 @@ def judges_regression(user: User, line: Any) -> bool:
     )
 
 
+@rules.predicate
+def is_editable_proof(user: User, proof: Any) -> bool:
+    """Brouillon ou à retravailler : ni pendant l'examen, ni après validation."""
+    return proof is not None and proof.is_editable
+
+
+@rules.predicate
+def never_submitted(user: User, proof: Any) -> bool:
+    """Une preuve soumise une fois garde son historique : elle ne se supprime plus."""
+    return proof is not None and not proof.events.exists()
+
+
 rules.add_perm("pae.add_proof", is_owner & is_student)
-rules.add_perm("pae.change_proof", is_owner)
-rules.add_perm("pae.delete_proof", is_owner)
+rules.add_perm("pae.change_proof", is_owner & is_editable_proof)
+rules.add_perm("pae.delete_proof", is_owner & never_submitted)
 
 rules.add_perm("pae.add_assessment", is_assessor & may_assess)
 rules.add_perm("pae.change_assessment", is_assessor & is_draft)

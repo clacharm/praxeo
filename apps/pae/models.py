@@ -42,9 +42,19 @@ class Proof(models.Model):
         INCOMPLETE = "incomplete", "Incomplète"
         COMPLETE = "complete", "Complète"
 
+    class State(models.TextChoices):
+        """Circuit : l'étudiant soumet, un enseignant d'une SAÉ de ses traces valide ou renvoie."""
+
+        DRAFT = "draft", "Brouillon"
+        SUBMITTED = "submitted", "Soumise"
+        VALIDATED = "validated", "Validée"
+        REWORK = "rework", "À retravailler"
+
     uuid = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     portfolio = models.ForeignKey(Portfolio, on_delete=models.CASCADE, related_name="proofs", verbose_name="PAÉ")
     title = models.CharField("titre", max_length=200)
+    state = models.CharField("état", max_length=10, choices=State.choices, default=State.DRAFT)
+    state_changed_at = models.DateTimeField("état changé le", null=True, blank=True)
     traces = models.ManyToManyField(Trace, through="ProofTrace", related_name="proofs")
     outcomes = models.ManyToManyField(LearningOutcome, blank=True, related_name="proofs", verbose_name="AC")
     components = models.ManyToManyField(EssentialComponent, blank=True, related_name="proofs", verbose_name="CE cités")
@@ -56,10 +66,15 @@ class Proof(models.Model):
     class Meta:
         verbose_name = "preuve"
         ordering = ["order", "created_at"]
-        indexes = [models.Index(fields=["portfolio", "order"])]
+        indexes = [models.Index(fields=["portfolio", "order"]), models.Index(fields=["state", "state_changed_at"])]
 
     def __str__(self) -> str:
         return f"{self.title} → {self.portfolio}"
+
+    @property
+    def is_editable(self) -> bool:
+        """L'étudiant modifie un brouillon ou une preuve à retravailler ; pas pendant l'examen, ni après validation."""
+        return self.state in (self.State.DRAFT, self.State.REWORK)
 
     @property
     def owner_id(self) -> int:
@@ -94,6 +109,37 @@ class ProofTrace(models.Model):
 
     def __str__(self) -> str:
         return f"{self.trace} ∈ {self.proof}"
+
+
+class ProofEvent(models.Model):
+    """Événement du circuit d'une preuve. Ajout seul : l'historique n'est jamais réécrit.
+    Une soumission fige un instantané de la preuve et de ses traces."""
+
+    class Kind(models.TextChoices):
+        SUBMITTED = "submitted", "Soumise"
+        WITHDRAWN = "withdrawn", "Soumission retirée"
+        VALIDATED = "validated", "Validée"
+        REWORK = "rework", "À retravailler"
+
+    uuid = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    proof = models.ForeignKey(Proof, on_delete=models.CASCADE, related_name="events", verbose_name="preuve")
+    kind = models.CharField("événement", max_length=10, choices=Kind.choices)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", verbose_name="par")
+    comment = models.TextField("commentaire", blank=True)
+    snapshot = models.JSONField("instantané", default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "événement d'une preuve"
+        verbose_name_plural = "événements des preuves"
+        ordering = ["created_at", "pk"]
+
+    def __str__(self) -> str:
+        return f"{self.proof} : {self.get_kind_display()}"
+
+
+# Ce qu'un enseignant peut décider sur une preuve soumise.
+PROOF_REVIEW_DECISIONS = [(k.value, k.label) for k in (ProofEvent.Kind.VALIDATED, ProofEvent.Kind.REWORK)]
 
 
 class Level(models.TextChoices):

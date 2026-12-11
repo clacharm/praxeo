@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import type { Proof } from "../../lib/api/generated/model";
 import { PROOF_STATUS_LABELS } from "../../lib/pae";
 import { thumbUrl } from "../../lib/traces";
+import { ProofStateBadge } from "./ProofStateBadge";
 
 export function ProofList({ proofs, empty }: { proofs: readonly Proof[]; empty: string }) {
   if (proofs.length === 0) return <p className="text-slate-600">{empty}</p>;
@@ -27,15 +28,19 @@ export function ProofList({ proofs, empty }: { proofs: readonly Proof[]; empty: 
                     {o.code}
                   </span>
                 ))}
-                <span
-                  className={
-                    p.status === "complete"
-                      ? "rounded bg-green-100 px-1.5 py-0.5 text-green-900"
-                      : "rounded bg-amber-100 px-1.5 py-0.5 text-amber-900"
-                  }
-                >
-                  {PROOF_STATUS_LABELS[p.status]}
-                </span>
+                <ProofStateBadge state={p.state} />
+                {/* Complète ou non : utile tant que l'étudiant y travaille. */}
+                {(p.state === "draft" || p.state === "rework") && (
+                  <span
+                    className={
+                      p.status === "complete"
+                        ? "rounded bg-green-100 px-1.5 py-0.5 text-green-900"
+                        : "rounded bg-amber-100 px-1.5 py-0.5 text-amber-900"
+                    }
+                  >
+                    {PROOF_STATUS_LABELS[p.status]}
+                  </span>
+                )}
               </p>
             </div>
           </li>
