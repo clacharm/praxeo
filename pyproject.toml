@@ -6,12 +6,14 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
+    "defusedxml>=0.7.1",
     "django>=6.0,<6.2",
     "django-cas-ng>=5.1",
     "django-tasks-db>=0.13",
     "djangorestframework>=3.16",
     "drf-spectacular>=0.28",
     "httpx>=0.29.0",
+    "openpyxl>=3.1.5",
     "pillow>=12",
     "pillow-heif>=1",
     "psycopg[binary]>=3.2",
@@ -33,6 +35,8 @@ dev = [
     "pytest-xdist>=3.6",
     "factory-boy>=3.3",
     "respx>=0.23.1",
+    "types-openpyxl>=3.1.5.20261204",
+    "types-defusedxml>=0.7.0.20260504",
 ]
 
 [tool.uv]

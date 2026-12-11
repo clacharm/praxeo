@@ -10,7 +10,7 @@ from apps.organization.importer import ImportFileError, import_students
 
 
 class Command(BaseCommand):
-    help = "Importe les étudiants, groupes et inscriptions d'un fichier CSV (tout ou rien, idempotent)."
+    help = "Importe les étudiants, groupes et inscriptions d'un fichier CSV ou Excel .xlsx (tout ou rien, idempotent)."
 
     def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument("path", type=Path)

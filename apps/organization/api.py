@@ -4,6 +4,7 @@ import uuid
 from typing import Any, cast
 
 from django.db.models import Prefetch, QuerySet
+from django.http import HttpResponse
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import mixins, status
@@ -18,8 +19,9 @@ from apps.authz.api import ScopedViewSet
 from apps.authz.models import RoleAssignment
 from apps.authz.roles import Role
 from apps.core.models import Department, User
+from apps.referentials.models import Programme
 
-from .importer import MAX_BYTES, ImportFileError, import_students
+from .importer import MAX_BYTES, ImportFileError, import_students, resolve_programme
 from .models import Enrollment, Group, Semester
 from .serializers import (
     EnrollmentSerializer,
@@ -27,6 +29,7 @@ from .serializers import (
     SemesterSerializer,
     StudentImportRequestSerializer,
 )
+from .spreadsheet import template
 
 
 class SemesterViewSet(ScopedViewSet, mixins.ListModelMixin, mixins.RetrieveModelMixin):
@@ -77,21 +80,27 @@ class EnrollmentViewSet(ScopedViewSet, mixins.ListModelMixin, mixins.RetrieveMod
         return qs
 
 
+def _directed_department(request: Request, code: str) -> Department:
+    """Département dont l'utilisateur est directeur des études ; 404 hors du département, 403 sinon."""
+    user = cast(User, request.user)
+    department = Department.objects.filter(code=code).first()
+    roles = RoleAssignment.objects.active().filter(user=user, department=department)
+    # Hors du département : on ne révèle rien (404), comme pour un objet hors périmètre.
+    if department is None or not roles.exists():
+        raise NotFound()
+    if not roles.filter(role=Role.DIRECTOR).exists():
+        raise PermissionDenied("L'import des étudiants est réservé au directeur des études.")
+    return department
+
+
 class StudentImportView(APIView):
-    """Import CSV des étudiants d'un département, réservé à son directeur des études."""
+    """Import des étudiants d'un département (CSV ou Excel), réservé à son directeur des études."""
 
     parser_classes = [MultiPartParser]
 
     @extend_schema(request=StudentImportRequestSerializer, responses=ImportReportSerializer)
     def post(self, request: Request, code: str) -> Response:
-        user = cast(User, request.user)
-        department = Department.objects.filter(code=code).first()
-        roles = RoleAssignment.objects.active().filter(user=user, department=department)
-        # Hors du département : on ne révèle rien (404), comme pour un objet hors périmètre.
-        if department is None or not roles.exists():
-            raise NotFound()
-        if not roles.filter(role=Role.DIRECTOR).exists():
-            raise PermissionDenied("L'import des étudiants est réservé au directeur des études.")
+        department = _directed_department(request, code)
 
         params = StudentImportRequestSerializer(data=request.data)
         params.is_valid(raise_exception=True)
@@ -110,3 +119,21 @@ class StudentImportView(APIView):
         except ImportFileError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
         return Response(ImportReportSerializer(report).data)
+
+
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+
+class StudentImportTemplateView(APIView):
+    """Modèle Excel à remplir pour l'import des étudiants, avec les parcours du département."""
+
+    @extend_schema(responses={(200, XLSX): OpenApiTypes.BINARY})
+    def get(self, request: Request, code: str) -> HttpResponse:
+        department = _directed_department(request, code)
+        try:
+            programme: Programme | None = resolve_programme(department)
+        except ImportFileError:  # aucun ou plusieurs référentiels : modèle sans liste de parcours
+            programme = None
+        response = HttpResponse(template(programme), content_type=XLSX)
+        response["Content-Disposition"] = f'attachment; filename="modele-import-etudiants-{department.code}.xlsx"'
+        return response

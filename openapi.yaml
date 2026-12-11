@@ -315,8 +315,8 @@ paths:
   /api/v1/departments/{code}/student-imports:
     post:
       operationId: v1_departments_student_imports_create
-      description: Import CSV des étudiants d'un département, réservé à son directeur
-        des études.
+      description: Import des étudiants d'un département (CSV ou Excel), réservé à
+        son directeur des études.
       parameters:
       - in: path
         name: code
@@ -339,6 +339,29 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ImportReport'
+          description: ''
+  /api/v1/departments/{code}/student-imports/template:
+    get:
+      operationId: v1_departments_student_imports_template_retrieve
+      description: Modèle Excel à remplir pour l'import des étudiants, avec les parcours
+        du département.
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/v1/enrollments/:
     get:
