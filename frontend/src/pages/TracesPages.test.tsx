@@ -156,8 +156,8 @@ describe("dépôt depuis une situation", () => {
 
   it("test_equipe_voit_les_traces_sans_formulaire", async () => {
     mockApi(lead, [trace()]);
-    renderAt("/situations/x1");
-    expect(await screen.findByRole("heading", { name: "Traces déposées" })).toBeInTheDocument();
+    renderAt("/situations/x1?onglet=traces");
+    expect(await screen.findByRole("tab", { name: "Traces déposées", selected: true })).toBeInTheDocument();
     expect(await screen.findByText(/Photo · Alice Martin/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Déposer une trace" })).not.toBeInTheDocument();
   });

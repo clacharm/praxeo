@@ -393,6 +393,41 @@ def test_liste_des_etudiants_a_evaluer(client, world, sae, lead):
 
 
 @pytest.mark.api
+def test_liste_suit_le_public_et_compte_le_remplissage(client, world, sae, lead):
+    promo = world.promo
+    proof(world, outcomes=[world.a1])
+    Positioning.objects.create(student=world.alice, outcome=world.a1, situation=sae, value="acquired")
+    Positioning.objects.create(student=world.alice, outcome=world.a1, situation=sae, value="in_progress")
+    Positioning.objects.create(student=world.alice, outcome=world.a2, situation=sae, value="in_progress")
+    Positioning.objects.create(student=world.alice, outcome=world.a2, value="acquired")  # global : non compté
+    client.force_login(lead)
+    rows = {r["student"]["uuid"]: r for r in client.get(f"{URL}roster/", {"situation": str(sae.pk)}).json()}
+    alice, bruno = rows[str(world.alice.uuid)], rows[str(promo.bruno.student.uuid)]
+    assert alice["groups"] == ["TD1"] and bruno["groups"] == ["TD2"]
+    assert (alice["trace_count"], alice["contextualized_count"], alice["proof_count"], alice["positioned_count"]) == (
+        1,
+        1,
+        1,
+        2,
+    )
+    assert alice["last_deposit"] is not None
+    assert (bruno["trace_count"], bruno["proof_count"], bruno["positioned_count"], bruno["last_deposit"]) == (
+        0,
+        0,
+        0,
+        None,
+    )
+
+    # Un public restreint au TD2 : la liste ne montre plus qu'eux.
+    sae.audience_groups.set([promo.td2])
+    rows = client.get(f"{URL}roster/", {"situation": str(sae.pk)}).json()
+    assert [r["student"]["uuid"] for r in rows] == [str(promo.bruno.student.uuid)]
+    # Un étudiant ajouté un par un compte aussi.
+    sae.audience_students.set([world.alice])
+    assert len(client.get(f"{URL}roster/", {"situation": str(sae.pk)}).json()) == 2
+
+
+@pytest.mark.api
 def test_liste_d_une_situation_personnelle(client, world):
     promo = world.promo
     club = Situation.objects.create(

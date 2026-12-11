@@ -272,6 +272,14 @@ class AssessmentStateSerializer(serializers.ModelSerializer[Assessment]):
 class RosterEntrySerializer(serializers.Serializer[dict[str, Any]]):
     student = TraceOwnerSerializer(read_only=True)
     assessment = AssessmentStateSerializer(read_only=True, allow_null=True)
+    groups = serializers.ListField(child=serializers.CharField(), read_only=True)
+    trace_count = serializers.IntegerField(read_only=True)
+    contextualized_count = serializers.IntegerField(read_only=True)
+    proof_count = serializers.IntegerField(read_only=True)
+    positioned_count = serializers.IntegerField(
+        read_only=True, help_text="AC sur lesquels l'étudiant s'est positionné ici"
+    )
+    last_deposit = serializers.DateTimeField(read_only=True, allow_null=True)
 
 
 class PublishSerializer(serializers.Serializer[dict[str, Any]]):
