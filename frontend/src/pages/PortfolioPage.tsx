@@ -41,6 +41,15 @@ export default function PortfolioPage() {
       <p className="text-slate-700">
         {p.competence.name} · niveau {p.level}
       </p>
+      <p className="flex flex-wrap items-center gap-3 text-sm">
+        <span className="font-semibold">Exporter ce PAÉ :</span>
+        <a href={`/api/v1/portfolios/${p.uuid}/export/?as=html`} download className="text-praxeo-700 underline">
+          page web (HTML)
+        </a>
+        <a href={`/api/v1/portfolios/${p.uuid}/export/?as=markdown`} download className="text-praxeo-700 underline">
+          texte (Markdown)
+        </a>
+      </p>
 
       <section aria-labelledby="titre-ac" className="space-y-2">
         <h2 id="titre-ac" className="text-lg font-semibold">

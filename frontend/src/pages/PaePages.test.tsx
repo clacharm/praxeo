@@ -147,6 +147,8 @@ describe("PAÉ", () => {
     renderAt("/pae/p1");
     expect(await screen.findByRole("heading", { level: 1, name: "PAÉ Concevoir" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Apprentissages critiques (1 / 2 prouvés)" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "page web (HTML)" })).toHaveAttribute("href", "/api/v1/portfolios/p1/export/?as=html");
+    expect(screen.getByRole("link", { name: "texte (Markdown)" })).toHaveAttribute("href", "/api/v1/portfolios/p1/export/?as=markdown");
     expect(await screen.findByRole("link", { name: "Prototype de l'alimentation" })).toHaveAttribute("href", "/preuves/pr1");
     const select = screen.getByLabelText("Trace de ma bibliothèque");
     expect(within(select).getByRole("option", { name: /Mesure \(SAÉ 1\.01, déjà utilisée : Vérifier\)/ })).toBeInTheDocument();

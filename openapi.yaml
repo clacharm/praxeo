@@ -540,6 +540,42 @@ paths:
               schema:
                 $ref: '#/components/schemas/PortfolioDetail'
           description: ''
+  /api/v1/portfolios/{uuid}/export/:
+    get:
+      operationId: v1_portfolios_export_retrieve
+      description: Le PAÉ tel qu'il est, en document autonome à télécharger (HTML
+        ou Markdown).
+      parameters:
+      - in: query
+        name: as
+        schema:
+          type: string
+          enum:
+          - html
+          - markdown
+          default: html
+        description: 'Format : html ou markdown'
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) PAÉ.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            text/html:
+              schema:
+                type: string
+            text/markdown:
+              schema:
+                type: string
+          description: ''
   /api/v1/positionings/:
     get:
       operationId: v1_positionings_list
