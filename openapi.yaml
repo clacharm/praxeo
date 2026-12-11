@@ -1910,6 +1910,141 @@ paths:
               schema:
                 $ref: '#/components/schemas/SyncRun'
           description: ''
+  /api/v1/tasks/:
+    get:
+      operationId: v1_tasks_list
+      description: 'Tâches du carnet de suivi : l''étudiant les crée et les déplace
+        ; l''équipe de la situation les lit.'
+      parameters:
+      - in: query
+        name: situation
+        schema:
+          type: string
+          format: uuid
+        description: Situation
+      - in: query
+        name: student
+        schema:
+          type: string
+          format: uuid
+        description: Étudiant (uuid)
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+          description: ''
+    post:
+      operationId: v1_tasks_create
+      description: 'Tâches du carnet de suivi : l''étudiant les crée et les déplace
+        ; l''équipe de la situation les lit.'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Task'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Task'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Task'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+          description: ''
+  /api/v1/tasks/{uuid}/:
+    get:
+      operationId: v1_tasks_retrieve
+      description: 'Tâches du carnet de suivi : l''étudiant les crée et les déplace
+        ; l''équipe de la situation les lit.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) tâche.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+          description: ''
+    patch:
+      operationId: v1_tasks_partial_update
+      description: 'Tâches du carnet de suivi : l''étudiant les crée et les déplace
+        ; l''équipe de la situation les lit.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) tâche.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTask'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTask'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTask'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+          description: ''
+    delete:
+      operationId: v1_tasks_destroy
+      description: 'Tâches du carnet de suivi : l''étudiant les crée et les déplace
+        ; l''équipe de la situation les lit.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) tâche.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/traces/:
     get:
       operationId: v1_traces_list
@@ -3677,6 +3812,73 @@ components:
         can_edit:
           type: boolean
           readOnly: true
+    PatchedTask:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        situation:
+          type: string
+          format: uuid
+        owner:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          title: Titre
+          maxLength: 200
+        notes:
+          type: string
+          maxLength: 5000
+        status:
+          allOf:
+          - $ref: '#/components/schemas/TaskStatusEnum'
+          title: Statut
+        order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Ordre dans la colonne
+        planned_start:
+          type: string
+          format: date
+          nullable: true
+          title: Début prévu
+        planned_end:
+          type: string
+          format: date
+          nullable: true
+          title: Fin prévue
+        done_on:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+          title: Faite le
+        traces:
+          type: array
+          items:
+            type: string
+            format: uuid
+        trace_details:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaskTrace'
+          readOnly: true
+        can_edit:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
     PatchedTraceUpdate:
       type: object
       description: 'Modification (JSON) : textes, situation, contextualisation, légendes.'
@@ -4844,6 +5046,109 @@ components:
       - title
       - track
       - year
+    Task:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        situation:
+          type: string
+          format: uuid
+        owner:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          title: Titre
+          maxLength: 200
+        notes:
+          type: string
+          maxLength: 5000
+        status:
+          allOf:
+          - $ref: '#/components/schemas/TaskStatusEnum'
+          title: Statut
+        order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Ordre dans la colonne
+        planned_start:
+          type: string
+          format: date
+          nullable: true
+          title: Début prévu
+        planned_end:
+          type: string
+          format: date
+          nullable: true
+          title: Fin prévue
+        done_on:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+          title: Faite le
+        traces:
+          type: array
+          items:
+            type: string
+            format: uuid
+        trace_details:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaskTrace'
+          readOnly: true
+        can_edit:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - can_edit
+      - created_at
+      - done_on
+      - owner
+      - situation
+      - title
+      - trace_details
+      - updated_at
+      - uuid
+    TaskStatusEnum:
+      enum:
+      - todo
+      - doing
+      - done
+      - abandoned
+      type: string
+      description: |-
+        * `todo` - À faire
+        * `doing` - En cours
+        * `done` - Fait
+        * `abandoned` - Piste abandonnée
+    TaskTrace:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+          title: Titre
+      required:
+      - title
+      - uuid
     Teachers:
       type: object
       description: Équipe enseignante d'une situation, et les collègues qu'on peut

@@ -13,6 +13,7 @@ urlpatterns = [
     path("auth/", include("apps.authz.urls")),
     path("api/v1/", include("apps.core.urls")),
     path("api/v1/", include("apps.traces.urls")),
+    path("api/v1/", include("apps.logbook.urls")),
     path("api/v1/", include("apps.referentials.urls")),
     path("api/v1/", include("apps.organization.urls")),
     path("api/v1/", include("apps.situations.urls")),

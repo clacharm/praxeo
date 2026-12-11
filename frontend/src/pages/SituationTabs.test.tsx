@@ -206,6 +206,7 @@ describe("onglets d'une situation", () => {
     renderAt("/situations/x1?onglet=suivi");
     const panel = await screen.findByRole("tabpanel", { name: "Suivi" });
     expect(within(panel).getByRole("link", { name: "Évaluer Théo Martin" })).toHaveAttribute("href", "/situations/x1/evaluations/theo");
+    expect(within(panel).getByRole("link", { name: "Carnet de Théo Martin" })).toHaveAttribute("href", "/situations/x1/carnets/theo");
     expect(within(panel).getByRole("link", { name: "Fiche et PAÉ de Théo Martin" })).toHaveAttribute("href", "/etudiants/theo");
     expect(screen.queryByRole("tab", { name: "Configuration" })).not.toBeInTheDocument();
   });
@@ -230,7 +231,7 @@ describe("onglets d'une situation", () => {
     mockApi(student, sae());
     renderAt("/situations/x1");
     const first = await screen.findByRole("tab", { name: "Présentation", selected: true });
-    expect(tabNames()).toEqual(["Présentation", "Mes traces", "Mon évaluation"]);
+    expect(tabNames()).toEqual(["Présentation", "Mes traces", "Mon carnet", "Mon évaluation"]);
     expect(screen.getAllByRole("link", { name: "Mon PAÉ" })[0]).toHaveAttribute("href", "/pae");
     first.focus();
     await user.keyboard("{ArrowRight}");

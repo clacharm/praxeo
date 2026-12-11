@@ -53,6 +53,7 @@ import type {
   PatchedProfessionalSituationEdit,
   PatchedProofUpdate,
   PatchedSituation,
+  PatchedTask,
   PatchedTraceUpdate,
   PatchedTrackEdit,
   PortfolioDetail,
@@ -70,6 +71,7 @@ import type {
   StudentImportRequest,
   SyncRequest,
   SyncRun,
+  Task,
   Teachers,
   TeachersWrite,
   Trace,
@@ -90,6 +92,7 @@ import type {
   V1SemestersListParams,
   V1SituationsListParams,
   V1SyncRunsListParams,
+  V1TasksListParams,
   V1TracesListParams
 } from '../../model';
 
@@ -6836,6 +6839,478 @@ export function useV1SyncRunsRetrieve<TData = Awaited<ReturnType<typeof v1SyncRu
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1SyncRunsRetrieveQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit.
+ */
+export const v1TasksList = (
+    params?: V1TasksListParams,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Task[]>(
+      {url: `/api/v1/tasks/`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1TasksListQueryKey = (params?: V1TasksListParams,) => {
+    return [
+    `/api/v1/tasks/`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getV1TasksListQueryOptions = <TData = Awaited<ReturnType<typeof v1TasksList>>, TError = ErrorType<unknown>>(params?: V1TasksListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1TasksListQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1TasksList>>> = ({ signal }) => v1TasksList(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1TasksList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1TasksListQueryResult = NonNullable<Awaited<ReturnType<typeof v1TasksList>>>
+export type V1TasksListQueryError = ErrorType<unknown>
+
+
+/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+export function useV1TasksList<TData = Awaited<ReturnType<typeof v1TasksList>>, TError = ErrorType<unknown>>(
+ params: undefined |  V1TasksListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TasksList>>,
+          TError,
+          Awaited<ReturnType<typeof v1TasksList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+export function useV1TasksList<TData = Awaited<ReturnType<typeof v1TasksList>>, TError = ErrorType<unknown>>(
+ params?: V1TasksListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TasksList>>,
+          TError,
+          Awaited<ReturnType<typeof v1TasksList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+export function useV1TasksList<TData = Awaited<ReturnType<typeof v1TasksList>>, TError = ErrorType<unknown>>(
+ params?: V1TasksListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+export function useV1TasksList<TData = Awaited<ReturnType<typeof v1TasksList>>, TError = ErrorType<unknown>>(
+ params?: V1TasksListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1TasksListQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit.
+ */
+export const v1TasksCreate = (
+    task: NonReadonly<Task>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Task>(
+      {url: `/api/v1/tasks/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: task, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1TasksCreateQueryKey = (task?: NonReadonly<Task>,) => {
+    return [
+    'POST', `/api/v1/tasks/`, task
+    ] as const;
+    }
+
+
+export const getV1TasksCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1TasksCreate>>, TError = ErrorType<unknown>>(task: NonReadonly<Task>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1TasksCreateQueryKey(task);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1TasksCreate>>> = ({ signal }) => v1TasksCreate(task, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1TasksCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1TasksCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1TasksCreate>>>
+export type V1TasksCreateQueryError = ErrorType<unknown>
+
+
+/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+export function useV1TasksCreate<TData = Awaited<ReturnType<typeof v1TasksCreate>>, TError = ErrorType<unknown>>(
+ task: NonReadonly<Task>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TasksCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1TasksCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+export function useV1TasksCreate<TData = Awaited<ReturnType<typeof v1TasksCreate>>, TError = ErrorType<unknown>>(
+ task: NonReadonly<Task>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TasksCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1TasksCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+export function useV1TasksCreate<TData = Awaited<ReturnType<typeof v1TasksCreate>>, TError = ErrorType<unknown>>(
+ task: NonReadonly<Task>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+export function useV1TasksCreate<TData = Awaited<ReturnType<typeof v1TasksCreate>>, TError = ErrorType<unknown>>(
+ task: NonReadonly<Task>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1TasksCreateQueryOptions(task,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit.
+ */
+export const v1TasksRetrieve = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Task>(
+      {url: `/api/v1/tasks/${uuid}/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1TasksRetrieveQueryKey = (uuid: string,) => {
+    return [
+    `/api/v1/tasks/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1TasksRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1TasksRetrieve>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1TasksRetrieveQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1TasksRetrieve>>> = ({ signal }) => v1TasksRetrieve(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1TasksRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1TasksRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1TasksRetrieve>>>
+export type V1TasksRetrieveQueryError = ErrorType<unknown>
+
+
+/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+export function useV1TasksRetrieve<TData = Awaited<ReturnType<typeof v1TasksRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TasksRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1TasksRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+export function useV1TasksRetrieve<TData = Awaited<ReturnType<typeof v1TasksRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TasksRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1TasksRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+export function useV1TasksRetrieve<TData = Awaited<ReturnType<typeof v1TasksRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+export function useV1TasksRetrieve<TData = Awaited<ReturnType<typeof v1TasksRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1TasksRetrieveQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit.
+ */
+export const v1TasksPartialUpdate = (
+    uuid: string,
+    patchedTask?: NonReadonly<PatchedTask>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Task>(
+      {url: `/api/v1/tasks/${uuid}/`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: patchedTask, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1TasksPartialUpdateQueryKey = (uuid: string,
+    patchedTask?: NonReadonly<PatchedTask>,) => {
+    return [
+    'PATCH', `/api/v1/tasks/${uuid}/`, patchedTask
+    ] as const;
+    }
+
+
+export const getV1TasksPartialUpdateQueryOptions = <TData = Awaited<ReturnType<typeof v1TasksPartialUpdate>>, TError = ErrorType<unknown>>(uuid: string,
+    patchedTask?: NonReadonly<PatchedTask>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1TasksPartialUpdateQueryKey(uuid,patchedTask);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1TasksPartialUpdate>>> = ({ signal }) => v1TasksPartialUpdate(uuid,patchedTask, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1TasksPartialUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1TasksPartialUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof v1TasksPartialUpdate>>>
+export type V1TasksPartialUpdateQueryError = ErrorType<unknown>
+
+
+/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+export function useV1TasksPartialUpdate<TData = Awaited<ReturnType<typeof v1TasksPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedTask: undefined |  NonReadonly<PatchedTask>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksPartialUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TasksPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1TasksPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+export function useV1TasksPartialUpdate<TData = Awaited<ReturnType<typeof v1TasksPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedTask?: NonReadonly<PatchedTask>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksPartialUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TasksPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1TasksPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+export function useV1TasksPartialUpdate<TData = Awaited<ReturnType<typeof v1TasksPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedTask?: NonReadonly<PatchedTask>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+export function useV1TasksPartialUpdate<TData = Awaited<ReturnType<typeof v1TasksPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedTask?: NonReadonly<PatchedTask>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1TasksPartialUpdateQueryOptions(uuid,patchedTask,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit.
+ */
+export const v1TasksDestroy = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<void>(
+      {url: `/api/v1/tasks/${uuid}/`, method: 'DELETE', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1TasksDestroyQueryKey = (uuid: string,) => {
+    return [
+    'DELETE', `/api/v1/tasks/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1TasksDestroyQueryOptions = <TData = Awaited<ReturnType<typeof v1TasksDestroy>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1TasksDestroyQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1TasksDestroy>>> = ({ signal }) => v1TasksDestroy(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1TasksDestroy>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1TasksDestroyQueryResult = NonNullable<Awaited<ReturnType<typeof v1TasksDestroy>>>
+export type V1TasksDestroyQueryError = ErrorType<unknown>
+
+
+/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+export function useV1TasksDestroy<TData = Awaited<ReturnType<typeof v1TasksDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksDestroy>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TasksDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1TasksDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+export function useV1TasksDestroy<TData = Awaited<ReturnType<typeof v1TasksDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksDestroy>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TasksDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1TasksDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+export function useV1TasksDestroy<TData = Awaited<ReturnType<typeof v1TasksDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+export function useV1TasksDestroy<TData = Awaited<ReturnType<typeof v1TasksDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1TasksDestroyQueryOptions(uuid,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

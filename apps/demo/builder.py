@@ -22,6 +22,7 @@ from rest_framework.test import APIClient
 from apps.authz.models import RoleAssignment
 from apps.authz.roles import Role
 from apps.core.models import Department, User
+from apps.logbook.models import Task
 from apps.organization.importer import import_students
 from apps.organization.models import Group, Semester
 from apps.pae.models import Assessment, OutcomeAssessment, Positioning
@@ -119,6 +120,8 @@ class _Builder:
             self._trace(trace)
         for proof in content.PROOFS:
             self._proof(proof)
+        for order, task in enumerate(content.TASKS):
+            self._task(task, order)
         for positioning in content.POSITIONINGS:
             self._positioning(*positioning)
         for assessment in content.ASSESSMENTS:
@@ -284,6 +287,25 @@ class _Builder:
         }
         api.call("post", "proofs/", payload, expected=(201,))
         self.report.created["preuves"] += 1
+
+    def _task(self, t: content.TaskData, order: int) -> None:
+        student, situation = self.students[t.student], self.saes[t.sae]
+        if Task.objects.filter(owner=student, situation=situation, title=t.title).exists():
+            return
+        payload: dict[str, Any] = {
+            "situation": str(situation.pk),
+            "title": t.title,
+            "notes": t.notes,
+            "status": t.status,
+            "order": order,
+            "planned_start": t.start.isoformat() if t.start else None,
+            "planned_end": t.end.isoformat() if t.end else None,
+            "traces": [str(self.traces[k].pk) for k in t.traces],
+        }
+        body = self.api.as_user(student).call("post", "tasks/", payload, expected=(201,)).json()
+        if t.done:  # la date réelle, pas celle du chargement de la démo
+            Task.objects.filter(pk=body["uuid"]).update(done_on=t.done)
+        self.report.created["tâches"] += 1
 
     def _positioning(self, student: str, code: str, value: str, sae: str | None) -> None:
         user = self.students[student]

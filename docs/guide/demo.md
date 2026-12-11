@@ -59,6 +59,8 @@ Cinq étudiants ont déjà du travail. Pour un aperçu complet, ouvrir d'abord
     24 h, mise en service), reliées aux AC de niveau 2, aux CE et aux
     situations professionnelles ;
   - 5 preuves dans 3 PAÉ (Concevoir, Vérifier, Implanter), dont une incomplète ;
+  - un carnet de suivi dans la SAÉ 3.01 (onglet « Mon carnet ») : 7 tâches
+    réparties en à faire, en cours, fait, et une piste abandonnée (liaison LoRa) ;
   - 3 évaluations publiées (23 octobre, 27 novembre, 4 décembre) : AC21.01
     passe de « en cours » à « acquis », AC24.02ESE est « dépassé » ;
   - AC22.01, acquis en octobre puis redescendu en décembre : **régression

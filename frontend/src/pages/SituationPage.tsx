@@ -6,6 +6,7 @@ import { MySituationAssessment } from "../components/assessment/MySituationAsses
 import { SituationForm } from "../components/situations/SituationForm";
 import { AssessmentList, EnrolledStudents, FillTracking, RecentDeposits, StudentFilterBar } from "../components/situations/TeamPanels";
 import { TeachingTeamEditor, TeachingTeamSummary } from "../components/situations/TeachingTeam";
+import { LogbookBoard } from "../components/logbook/LogbookBoard";
 import { TraceDepositButton } from "../components/traces/TraceDepositForm";
 import { TraceList } from "../components/traces/TraceList";
 import { Tabs, type Tab } from "../components/ui/Tabs";
@@ -78,6 +79,7 @@ export default function SituationPage() {
   if (me?.is_student) {
     tabs.push(
       { id: "traces", label: "Mes traces", content: () => <MyTraces situation={s.uuid} /> },
+      { id: "carnet", label: "Mon carnet", content: () => <LogbookBoard situation={s.uuid} editable /> },
       { id: "evaluation", label: "Mon évaluation", content: () => <MySituationAssessment situation={s} student={me.uuid} /> },
     );
   }

@@ -13,6 +13,7 @@ from rest_framework.test import APIClient
 from apps.authz.models import RoleAssignment
 from apps.core.models import Department, User
 from apps.demo.images import breadboard, jpeg
+from apps.logbook.models import Task
 from apps.pae.models import Assessment, Positioning, Proof
 from apps.referentials.models import ProfessionalSituation
 from apps.situations.models import Situation
@@ -38,6 +39,7 @@ def counts() -> dict[str, int]:
         "positionnements": Positioning.objects.count(),
         "évaluations": Assessment.objects.count(),
         "publiées": Assessment.objects.filter(published_at__isnull=False).count(),
+        "tâches": Task.objects.count(),
     }
 
 
@@ -68,6 +70,7 @@ def test_base_complete_et_rejouable(debug):
         "positionnements": 8,
         "évaluations": 8,
         "publiées": 7,
+        "tâches": 7,
     }
     assert counts() == expected
     franck = User.objects.get(student_number="99000101")
@@ -96,6 +99,13 @@ def test_base_complete_et_rejouable(debug):
     assert [g.name for g in sae302.audience_groups.all()] == ["TP3A"]
     assert [u.student_number for u in sae302.audience_students.all()] == ["99000205"]
     assert Trace.objects.get(owner=franck, title__startswith="Prototype").captured_at.date().isoformat() == "2026-10-09"
+    # Le carnet de Nathan : les quatre colonnes du Kanban, avec les dates réelles.
+    tasks = Task.objects.filter(owner=nathan_of())
+    assert sorted({t.status for t in tasks}) == ["abandoned", "doing", "done", "todo"]
+    assert tasks.get(title="Choisir le microcontrôleur").done_on.isoformat() == "2026-10-06"
+    assert [t.title for t in tasks.get(title="Valider la mesure sur 24 h").traces.all()] == [
+        "Validation sur 24 h : courbe de température"
+    ]
     dates = Assessment.objects.filter(student=nathan_of(), published_at__isnull=False).order_by("published_at")
     assert [timezone.localtime(a.published_at).date().isoformat() for a in dates] == [
         "2026-10-23",
