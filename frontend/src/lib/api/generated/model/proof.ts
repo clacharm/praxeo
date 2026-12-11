@@ -9,6 +9,8 @@ import type { CompetenceRef } from './competenceRef';
 import type { ComponentRef } from './componentRef';
 import type { OutcomeRef } from './outcomeRef';
 import type { ProofAnalysis } from './proofAnalysis';
+import type { ProofEvent } from './proofEvent';
+import type { ProofStateEnum } from './proofStateEnum';
 import type { ProofStatusEnum } from './proofStatusEnum';
 import type { SituationRef } from './situationRef';
 import type { Trace } from './trace';
@@ -23,6 +25,10 @@ export interface Proof {
   readonly competence: CompetenceRef;
   readonly student: TraceOwner;
   readonly title: string;
+  readonly state: ProofStateEnum;
+  /** @nullable */
+  readonly state_changed_at: string | null;
+  readonly events: readonly ProofEvent[];
   readonly traces: readonly Trace[];
   readonly situations: readonly SituationRef[];
   readonly outcomes: readonly OutcomeRef[];
@@ -33,4 +39,8 @@ export interface Proof {
   readonly created_at: string;
   readonly updated_at: string;
   readonly can_edit: boolean;
+  readonly can_submit: boolean;
+  readonly can_withdraw: boolean;
+  readonly can_review: boolean;
+  readonly can_delete: boolean;
 }

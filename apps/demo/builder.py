@@ -24,7 +24,7 @@ from apps.authz.roles import Role
 from apps.core.models import Department, User
 from apps.logbook.models import Task
 from apps.organization.importer import import_students
-from apps.organization.models import Group, Semester
+from apps.organization.models import FollowedGroup, Group, Semester
 from apps.pae.models import Assessment, OutcomeAssessment, Positioning
 from apps.referentials.loader import load_referential
 from apps.referentials.models import Competence, EssentialComponent, LearningOutcome, ProfessionalSituation, Programme
@@ -112,6 +112,9 @@ class _Builder:
         for s in content.STAFF:
             if s.role != Role.DIRECTOR:
                 self._role(self.staff[s.username], s.role, *self._scope(s.scope))
+        for username, number, name in content.FOLLOWED_GROUPS:
+            group = Group.objects.get(semester=self.semesters[number], name=name)
+            FollowedGroup.objects.get_or_create(teacher=self.staff[username], group=group)
         if self.operator:
             self._operator(self.operator)
         self._professional_situations()
@@ -287,8 +290,14 @@ class _Builder:
             "components": [c["id"] for c in detail["components"] if c["code"] in p.components],
             "analysis": p.analysis,
         }
-        api.call("post", "proofs/", payload, expected=(201,))
+        proof = api.call("post", "proofs/", payload, expected=(201,)).json()["uuid"]
         self.report.created["preuves"] += 1
+        if p.submitted:
+            api.call("post", f"proofs/{proof}/submit/", {}, expected=(200,))
+        if p.review:
+            account, decision, comment = p.review
+            payload = {"decision": decision, "comment": comment}
+            self.api.as_user(self.staff[account]).call("post", f"proofs/{proof}/review/", payload, expected=(200,))
 
     def _task(self, t: content.TaskData, order: int) -> None:
         student, situation = self.students[t.student], self.saes[t.sae]

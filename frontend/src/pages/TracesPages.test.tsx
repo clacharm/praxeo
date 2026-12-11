@@ -379,6 +379,7 @@ describe("ce qu'une trace montre", () => {
     level: 1,
     proof_count: 0,
     complete_count: 0,
+    validated_count: 0,
     outcome_count: 1,
     proven_outcome_count: 0,
   };

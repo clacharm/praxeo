@@ -60,7 +60,9 @@ Cinq étudiants ont déjà du travail. Pour un aperçu complet, ouvrir d'abord
     situations professionnelles ;
   - 5 preuves dans 3 PAÉ (Concevoir, Vérifier, Implanter), dont une incomplète.
     La preuve « Vérifier la station » réunit deux traces de deux SAÉ : le plan
-    de tests (SAÉ 3.01) et la mise en service (SAÉ 3.02) ;
+    de tests (SAÉ 3.01) et la mise en service (SAÉ 3.02) ; elle est **validée**
+    par Inès Bertrand. Le comparatif des microcontrôleurs est **soumis**, et la
+    mise en service est **à retravailler** (motif de Karim Haddad) ;
   - un carnet de suivi dans la SAÉ 3.01 (onglet « Mon carnet ») : 7 tâches
     réparties en à faire, en cours, fait, et une piste abandonnée (liaison LoRa) ;
   - 3 évaluations publiées (23 octobre, 27 novembre, 4 décembre) : AC21.01
@@ -164,6 +166,9 @@ l'évaluation publiée. Un étudiant du TD2 n'est pas visible par la référente
 - Une trace est un matériau : elle ne devient preuve qu'avec une analyse.
 - Une preuve peut réunir plusieurs traces, de plusieurs SAÉ : dans le PAÉ, on
   coche les traces sous les AC, puis on compose la preuve.
+- L'étudiant soumet sa preuve ; un enseignant d'une SAÉ de ses traces la valide
+  ou la renvoie avec un motif. Compte `demo.tp301` : lien **Preuves**, filtré
+  sur son groupe TP3A ; chaque étape reste dans l'historique de la preuve.
 - Pas de note : quatre niveaux par AC, des axes obligatoires selon le niveau
   (2-3 / 2 / 1 / 0), réglables par département.
 - Une évaluation publiée est définitive ; une régression d'un AC déjà validé

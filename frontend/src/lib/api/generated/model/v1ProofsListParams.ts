@@ -5,14 +5,21 @@
  * API de Praxeo : démarche PAÉ et approche par compétences.
  * OpenAPI spec version: 0.1.0
  */
+import type { V1ProofsListState } from './v1ProofsListState';
 
 export type V1ProofsListParams = {
+  /** Étudiants des groupes cochés dans « Mes groupes » */
+  followed?: boolean;
   /** Un numéro de page de l'ensemble des résultats. */
   page?: number;
   /** PAÉ */
   portfolio?: string;
-  /** Situation de la trace */
+  /** Preuves que je peux valider */
+  reviewable?: boolean;
+  /** Situation de l'une des traces */
   situation?: string;
+  /** État dans le circuit */
+  state?: V1ProofsListState;
   /** Trace */
   trace?: string;
 };

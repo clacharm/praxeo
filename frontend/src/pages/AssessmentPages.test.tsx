@@ -270,6 +270,7 @@ describe("côté étudiant", () => {
       level: 1,
       proof_count: 1,
       complete_count: 1,
+      validated_count: 0,
       outcome_count: 2,
       proven_outcome_count: 1,
       outcomes: [

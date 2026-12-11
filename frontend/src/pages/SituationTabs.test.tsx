@@ -92,6 +92,13 @@ const proof: Proof = {
   created_at: "2026-11-02T10:00:00Z",
   updated_at: "2026-11-02T10:00:00Z",
   can_edit: false,
+  state: "draft",
+  state_changed_at: null,
+  events: [],
+  can_submit: false,
+  can_withdraw: false,
+  can_review: false,
+  can_delete: false,
 };
 
 const colleagues = [

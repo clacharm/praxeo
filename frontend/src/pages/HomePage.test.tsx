@@ -35,6 +35,7 @@ const portfolio: Portfolio = {
   level: 2,
   proof_count: 2,
   complete_count: 1,
+  validated_count: 0,
   outcome_count: 4,
   proven_outcome_count: 2,
 };

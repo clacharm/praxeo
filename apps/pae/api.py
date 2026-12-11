@@ -13,6 +13,7 @@ from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema
 from rest_framework import mixins
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.serializers import BaseSerializer
@@ -52,12 +53,15 @@ from .models import (
     RegressionDecision,
 )
 from .pdf import PdfUnavailable
+from .proofs import in_review_team, my_group_students, review, reviewable, submit, withdraw
 from .serializers import (
     PortfolioDetailSerializer,
     PortfolioSerializer,
     ProofCreateSerializer,
+    ProofHistoryEntrySerializer,
     ProofSerializer,
     ProofUpdateSerializer,
+    ReviewSerializer,
 )
 from .services import ensure_portfolios
 
@@ -156,14 +160,20 @@ class PortfolioViewSet(ScopedViewSet, mixins.ListModelMixin, mixins.RetrieveMode
         parameters=[
             OpenApiParameter("portfolio", OpenApiTypes.UUID, description="PAÉ"),
             OpenApiParameter("trace", OpenApiTypes.UUID, description="Trace"),
-            OpenApiParameter("situation", OpenApiTypes.UUID, description="Situation de la trace"),
+            OpenApiParameter("situation", OpenApiTypes.UUID, description="Situation de l'une des traces"),
+            OpenApiParameter("state", OpenApiTypes.STR, enum=Proof.State.values, description="État dans le circuit"),
+            OpenApiParameter(
+                "followed", OpenApiTypes.BOOL, description="Étudiants des groupes cochés dans « Mes groupes »"
+            ),
+            OpenApiParameter("reviewable", OpenApiTypes.BOOL, description="Preuves que je peux valider"),
         ]
     ),
     create=extend_schema(request=ProofCreateSerializer, responses={201: ProofSerializer}),
     partial_update=extend_schema(request=ProofUpdateSerializer, responses=ProofSerializer),
 )
 class ProofViewSet(ScopedModelViewSet):
-    """Preuves : usage d'une trace dans un PAÉ, avec ses AC et son analyse « prouver »."""
+    """Preuves : une ou plusieurs traces dans un PAÉ, avec leurs AC et l'analyse « prouver ».
+    L'étudiant les soumet ; un enseignant d'une SAÉ de leurs traces les valide ou les renvoie."""
 
     lookup_field = "uuid"
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
@@ -183,8 +193,11 @@ class ProofViewSet(ScopedModelViewSet):
             "trace__professional_situations",
             "trace__proofs__portfolio__competence",
         )
-        qs = Proof.objects.select_related("portfolio__competence", "portfolio__student").prefetch_related(
-            "outcomes__level", "components", Prefetch("links", queryset=links)
+        user = cast(User, self.request.user)
+        qs = (
+            Proof.objects.select_related("portfolio__competence", "portfolio__student")
+            .prefetch_related("outcomes__level", "components", Prefetch("links", queryset=links), "events__actor")
+            .annotate(in_review_team=in_review_team(user))
         )
         params = self.request.query_params
         filters = {"portfolio": "portfolio", "trace": "links__trace", "situation": "links__trace__situation"}
@@ -198,7 +211,47 @@ class ProofViewSet(ScopedModelViewSet):
                     qs = qs.filter(portfolio=wanted)
                 else:  # une des traces de la preuve
                     qs = qs.filter(Exists(Proof.objects.filter(pk=OuterRef("pk"), **{field: wanted})))
+        if (state := params.get("state")) in Proof.State.values:
+            qs = qs.filter(state=state)
+        if params.get("followed") == "true":
+            qs = qs.filter(portfolio__student__in=my_group_students(user))
+        if params.get("reviewable") == "true":
+            qs = qs.filter(reviewable(user))
+        if any(params.get(name) for name in ("state", "followed", "reviewable")):  # file d'examen : récentes d'abord
+            qs = qs.order_by(F("state_changed_at").desc(nulls_last=True), "-updated_at")
         return qs
+
+    def _answer(self, proof: Proof) -> Response:
+        fresh = self.get_queryset().get(pk=proof.pk)
+        return Response(ProofSerializer(fresh, context=self.get_serializer_context()).data)
+
+    @extend_schema(request=None, responses=ProofSerializer)
+    @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated])  # droits vérifiés par le circuit
+    def submit(self, request: Request, uuid: str) -> Response:
+        """L'étudiant soumet sa preuve complète ; elle est figée jusqu'à la décision."""
+        return self._answer(submit(self.get_object(), cast(User, request.user)))
+
+    @extend_schema(request=None, responses=ProofSerializer)
+    @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated])  # droits vérifiés par le circuit
+    def withdraw(self, request: Request, uuid: str) -> Response:
+        """L'étudiant retire sa soumission avant examen : la preuve redevient un brouillon."""
+        return self._answer(withdraw(self.get_object(), cast(User, request.user)))
+
+    @extend_schema(request=ReviewSerializer, responses=ProofSerializer)
+    @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated])  # droits vérifiés par le circuit
+    def review(self, request: Request, uuid: str) -> Response:
+        """Un enseignant d'une SAÉ des traces valide la preuve, ou la renvoie avec un motif."""
+        serializer = ReviewSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        return self._answer(review(self.get_object(), cast(User, request.user), data["decision"], data["comment"]))
+
+    @extend_schema(responses=ProofHistoryEntrySerializer(many=True))
+    @action(detail=True, methods=["get"], pagination_class=None)
+    def history(self, request: Request, uuid: str) -> Response:
+        """Toutes les étapes du circuit, avec la version soumise à chaque soumission."""
+        events = self.get_object().events.select_related("actor")
+        return Response(ProofHistoryEntrySerializer(events, many=True).data)
 
 
 @extend_schema_view(
