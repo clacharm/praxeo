@@ -60,8 +60,8 @@ def test_base_complete_et_rejouable(debug):
     assert "demo.admin." in out
     expected = {
         "étudiants": 36,
-        "équipe": 8,
-        "rôles": 8,
+        "équipe": 9,
+        "rôles": 9,
         "situations": 5,
         "traces": 18,
         "preuves": 13,

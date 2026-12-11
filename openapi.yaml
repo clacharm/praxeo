@@ -1605,6 +1605,12 @@ paths:
         mon département, personnelles.'
       parameters:
       - in: query
+        name: audience_of
+        schema:
+          type: string
+          format: uuid
+        description: Situations suivies par cet étudiant (uuid)
+      - in: query
         name: kind
         schema:
           type: string
@@ -1794,6 +1800,65 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/situations/{uuid}/teachers/:
+    get:
+      operationId: v1_situations_teachers_retrieve
+      description: Enseignants de la situation (rôle « enseignant de la situation
+        »). Réservé au personnel.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) situation.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Teachers'
+          description: ''
+    put:
+      operationId: v1_situations_teachers_update
+      description: L'architecte (qui peut modifier la situation) fixe la liste de
+        ses enseignants, parmi ses collègues.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) situation.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeachersWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TeachersWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TeachersWrite'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Teachers'
+          description: ''
   /api/v1/sync-runs/:
     get:
       operationId: v1_sync_runs_list
@@ -4312,6 +4377,7 @@ components:
       - admin
       - director
       - situation_lead
+      - situation_teacher
       - competence_lead
       - pae_referent
       - ppp_teacher
@@ -4323,6 +4389,7 @@ components:
         * `admin` - Administrateur de l'instance
         * `director` - Directeur des études
         * `situation_lead` - Responsable de situation
+        * `situation_teacher` - Enseignant de la situation
         * `competence_lead` - Responsable de compétence
         * `pae_referent` - Référent PAÉ
         * `ppp_teacher` - Enseignant de PPP
@@ -4777,6 +4844,35 @@ components:
       - title
       - track
       - year
+    Teachers:
+      type: object
+      description: Équipe enseignante d'une situation, et les collègues qu'on peut
+        y ajouter (pour qui la modifie).
+      properties:
+        teachers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Owner'
+          readOnly: true
+        candidates:
+          type: array
+          items:
+            $ref: '#/components/schemas/Owner'
+          readOnly: true
+      required:
+      - candidates
+      - teachers
+    TeachersWrite:
+      type: object
+      properties:
+        teachers:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 50
+      required:
+      - teachers
     Trace:
       type: object
       description: Trace telle qu'on la lit.

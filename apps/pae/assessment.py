@@ -17,7 +17,7 @@ from apps.organization.models import Enrollment
 from apps.organization.scopes import current_enrollment
 from apps.referentials.models import LearningOutcome
 from apps.situations.models import Situation
-from apps.situations.rules import is_situation_lead
+from apps.situations.rules import teaches_situation
 
 from .models import DEFAULT_AXES_BY_LEVEL, VALIDATED_LEVELS, Assessment, OutcomeAssessment, RegressionDecision
 from .services import open_competences, open_level
@@ -50,11 +50,12 @@ def led_competences(user: User, student: User) -> QuerySet[Any]:
 
 
 def leads(user: User, situation: Situation | None) -> bool:
-    return situation is not None and bool(is_situation_lead(user, situation))
+    """Architecte ou enseignant de la situation."""
+    return situation is not None and bool(teaches_situation(user, situation))
 
 
 def can_assess(user: User, student: User, situation: Situation | None) -> bool:
-    """Responsable de la situation, ou responsable d'une compétence dans le département de l'étudiant."""
+    """Équipe de la situation (architecte, enseignants), ou responsable d'une compétence dans le département de l'étudiant."""
     return leads(user, situation) or led_competences(user, student).exists()
 
 

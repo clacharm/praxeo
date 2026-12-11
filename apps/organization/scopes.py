@@ -59,8 +59,13 @@ def followed_enrollments(user: User, roles: tuple[str, ...] = FOLLOWING_ROLES) -
 
 
 def scope_enrollments(user: User, qs: QuerySet[Any]) -> QuerySet[Any]:
-    """Directeur : son département. Référent PAÉ et enseignant de PPP : leur périmètre. Étudiant : lui-même."""
-    return qs.filter(Q(student=user) | Q(pk__in=followed_enrollments(user).values("pk")))
+    """Directeur : son département. Référent PAÉ et enseignant de PPP : leur périmètre. Équipe d'une situation :
+    les étudiants de son public (leur fiche). Étudiant : lui-même."""
+    from apps.situations.audience import taught_students  # les situations dépendent de l'organisation
+
+    return qs.filter(
+        Q(student=user) | Q(pk__in=followed_enrollments(user).values("pk")) | Q(student__in=taught_students(user))
+    )
 
 
 def current_enrollment(student: User) -> Enrollment | None:

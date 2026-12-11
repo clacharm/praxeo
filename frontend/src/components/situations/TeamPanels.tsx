@@ -57,6 +57,21 @@ export function StudentFilterBar({
   );
 }
 
+/** Vers l'évaluation dans la situation, et vers la fiche de l'étudiant (ses SAÉ, ses PAÉ). */
+function StudentLinks({ situation, entry: r }: { situation: string; entry: RosterEntry }) {
+  const who = `${r.student.first_name} ${r.student.last_name}`;
+  return (
+    <span className="flex gap-3">
+      <Link to={`/situations/${situation}/evaluations/${r.student.uuid}`} className="text-vernis underline underline-offset-2" aria-label={`Évaluer ${who}`}>
+        Évaluer
+      </Link>
+      <Link to={`/etudiants/${r.student.uuid}`} className="text-vernis underline underline-offset-2" aria-label={`Fiche et PAÉ de ${who}`}>
+        Fiche et PAÉ
+      </Link>
+    </span>
+  );
+}
+
 function name(r: RosterEntry): string {
   return `${r.student.last_name} ${r.student.first_name}`;
 }
@@ -115,8 +130,11 @@ export function AssessmentList({ situation, roster }: { situation: string; roste
           >
             {name(r)}
           </Link>
-          <span className="text-sm text-slate-600">
+          <span className="flex items-baseline gap-3 text-sm text-slate-600">
             {r.assessment === null ? "à évaluer" : r.assessment.published_at ? "publiée" : "brouillon"}
+            <Link to={`/etudiants/${r.student.uuid}`} className="text-vernis underline underline-offset-2" aria-label={`Fiche et PAÉ de ${r.student.first_name} ${r.student.last_name}`}>
+              Fiche et PAÉ
+            </Link>
           </span>
         </li>
       ))}
@@ -179,7 +197,7 @@ export function RecentDeposits({ situation, students }: { situation: string; stu
 }
 
 /** Suivi de remplissage : ce que chaque étudiant a déposé dans la situation. */
-export function FillTracking({ roster, outcomeCount }: { roster: readonly RosterEntry[]; outcomeCount: number }) {
+export function FillTracking({ situation, roster, outcomeCount }: { situation: string; roster: readonly RosterEntry[]; outcomeCount: number }) {
   if (roster.length === 0) return <p className="text-slate-600">Aucun étudiant ne correspond.</p>;
   const idle = roster.filter((r) => r.trace_count === 0).length;
   return (
@@ -215,6 +233,9 @@ export function FillTracking({ roster, outcomeCount }: { roster: readonly Roster
               <th scope="col" className="px-3 py-2">
                 Dernier dépôt
               </th>
+              <th scope="col" className="px-3 py-2">
+                <span className="sr-only">Actions</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -235,6 +256,9 @@ export function FillTracking({ roster, outcomeCount }: { roster: readonly Roster
                   {r.positioned_count} / {outcomeCount}
                 </td>
                 <td className="px-3 py-1.5">{r.last_deposit ? formatDate(r.last_deposit) : "—"}</td>
+                <td className="whitespace-nowrap px-3 py-1.5">
+                  <StudentLinks situation={situation} entry={r} />
+                </td>
               </tr>
             ))}
           </tbody>

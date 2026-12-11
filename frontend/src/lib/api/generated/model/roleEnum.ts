@@ -10,6 +10,7 @@
  * * `admin` - Administrateur de l'instance
  * * `director` - Directeur des études
  * * `situation_lead` - Responsable de situation
+ * * `situation_teacher` - Enseignant de la situation
  * * `competence_lead` - Responsable de compétence
  * * `pae_referent` - Référent PAÉ
  * * `ppp_teacher` - Enseignant de PPP
@@ -24,6 +25,7 @@ export const RoleEnum = {
   admin: 'admin',
   director: 'director',
   situation_lead: 'situation_lead',
+  situation_teacher: 'situation_teacher',
   competence_lead: 'competence_lead',
   pae_referent: 'pae_referent',
   ppp_teacher: 'ppp_teacher',

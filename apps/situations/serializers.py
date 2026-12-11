@@ -208,3 +208,14 @@ class SituationSerializer(serializers.ModelSerializer[Situation]):
     def create(self, validated_data: dict[str, Any]) -> Situation:
         validated_data["created_by"] = self.context["request"].user
         return super().create(validated_data)
+
+
+class TeachersSerializer(serializers.Serializer[Any]):
+    """Équipe enseignante d'une situation, et les collègues qu'on peut y ajouter (pour qui la modifie)."""
+
+    teachers = OwnerSerializer(many=True, read_only=True)
+    candidates = OwnerSerializer(many=True, read_only=True)
+
+
+class TeachersWriteSerializer(serializers.Serializer[Any]):
+    teachers = serializers.ListField(child=serializers.UUIDField(), allow_empty=True, max_length=50)

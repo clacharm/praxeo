@@ -70,6 +70,8 @@ import type {
   StudentImportRequest,
   SyncRequest,
   SyncRun,
+  Teachers,
+  TeachersWrite,
   Trace,
   TraceCreate,
   TraceOwner,
@@ -6456,6 +6458,199 @@ export function useV1SituationsDestroy<TData = Awaited<ReturnType<typeof v1Situa
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1SituationsDestroyQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Enseignants de la situation (rôle « enseignant de la situation »). Réservé au personnel.
+ */
+export const v1SituationsTeachersRetrieve = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Teachers>(
+      {url: `/api/v1/situations/${uuid}/teachers/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1SituationsTeachersRetrieveQueryKey = (uuid: string,) => {
+    return [
+    `/api/v1/situations/${uuid}/teachers/`
+    ] as const;
+    }
+
+
+export const getV1SituationsTeachersRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1SituationsTeachersRetrieve>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsTeachersRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1SituationsTeachersRetrieveQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1SituationsTeachersRetrieve>>> = ({ signal }) => v1SituationsTeachersRetrieve(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1SituationsTeachersRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1SituationsTeachersRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1SituationsTeachersRetrieve>>>
+export type V1SituationsTeachersRetrieveQueryError = ErrorType<unknown>
+
+
+/** Enseignants de la situation (rôle « enseignant de la situation »). Réservé au personnel. */
+export function useV1SituationsTeachersRetrieve<TData = Awaited<ReturnType<typeof v1SituationsTeachersRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsTeachersRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SituationsTeachersRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1SituationsTeachersRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Enseignants de la situation (rôle « enseignant de la situation »). Réservé au personnel. */
+export function useV1SituationsTeachersRetrieve<TData = Awaited<ReturnType<typeof v1SituationsTeachersRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsTeachersRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SituationsTeachersRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1SituationsTeachersRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Enseignants de la situation (rôle « enseignant de la situation »). Réservé au personnel. */
+export function useV1SituationsTeachersRetrieve<TData = Awaited<ReturnType<typeof v1SituationsTeachersRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsTeachersRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Enseignants de la situation (rôle « enseignant de la situation »). Réservé au personnel. */
+export function useV1SituationsTeachersRetrieve<TData = Awaited<ReturnType<typeof v1SituationsTeachersRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsTeachersRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1SituationsTeachersRetrieveQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * L'architecte (qui peut modifier la situation) fixe la liste de ses enseignants, parmi ses collègues.
+ */
+export const v1SituationsTeachersUpdate = (
+    uuid: string,
+    teachersWrite: TeachersWrite,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Teachers>(
+      {url: `/api/v1/situations/${uuid}/teachers/`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: teachersWrite, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1SituationsTeachersUpdateQueryKey = (uuid: string,
+    teachersWrite?: TeachersWrite,) => {
+    return [
+    'PUT', `/api/v1/situations/${uuid}/teachers/`, teachersWrite
+    ] as const;
+    }
+
+
+export const getV1SituationsTeachersUpdateQueryOptions = <TData = Awaited<ReturnType<typeof v1SituationsTeachersUpdate>>, TError = ErrorType<unknown>>(uuid: string,
+    teachersWrite: TeachersWrite, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsTeachersUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1SituationsTeachersUpdateQueryKey(uuid,teachersWrite);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1SituationsTeachersUpdate>>> = ({ signal }) => v1SituationsTeachersUpdate(uuid,teachersWrite, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1SituationsTeachersUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1SituationsTeachersUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof v1SituationsTeachersUpdate>>>
+export type V1SituationsTeachersUpdateQueryError = ErrorType<unknown>
+
+
+/** L'architecte (qui peut modifier la situation) fixe la liste de ses enseignants, parmi ses collègues. */
+export function useV1SituationsTeachersUpdate<TData = Awaited<ReturnType<typeof v1SituationsTeachersUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    teachersWrite: TeachersWrite, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsTeachersUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SituationsTeachersUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1SituationsTeachersUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** L'architecte (qui peut modifier la situation) fixe la liste de ses enseignants, parmi ses collègues. */
+export function useV1SituationsTeachersUpdate<TData = Awaited<ReturnType<typeof v1SituationsTeachersUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    teachersWrite: TeachersWrite, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsTeachersUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SituationsTeachersUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1SituationsTeachersUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** L'architecte (qui peut modifier la situation) fixe la liste de ses enseignants, parmi ses collègues. */
+export function useV1SituationsTeachersUpdate<TData = Awaited<ReturnType<typeof v1SituationsTeachersUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    teachersWrite: TeachersWrite, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsTeachersUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** L'architecte (qui peut modifier la situation) fixe la liste de ses enseignants, parmi ses collègues. */
+export function useV1SituationsTeachersUpdate<TData = Awaited<ReturnType<typeof v1SituationsTeachersUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    teachersWrite: TeachersWrite, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SituationsTeachersUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1SituationsTeachersUpdateQueryOptions(uuid,teachersWrite,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

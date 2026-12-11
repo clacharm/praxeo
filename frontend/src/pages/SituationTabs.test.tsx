@@ -91,11 +91,22 @@ const proof: Proof = {
   can_edit: false,
 };
 
+const colleagues = [
+  { uuid: "u-ines", first_name: "Inès", last_name: "Bertrand" },
+  { uuid: "u-paul", first_name: "Paul", last_name: "Roche" },
+];
+
 const page = (results: unknown[]) => ({ data: { count: results.length, next: null, previous: null, results } });
 
 function mockApi(me: Me, situation: Situation, followed: string[] = []) {
   vi.spyOn(http, "request").mockImplementation(async (config: RequestConfig) => {
     switch (config.url) {
+      case "/api/v1/situations/x1/teachers/":
+        if (config.method?.toUpperCase() === "PUT") {
+          const ids = (config.data as { teachers: string[] }).teachers;
+          return { data: { teachers: colleagues.filter((c) => ids.includes(c.uuid)), candidates: colleagues.filter((c) => !ids.includes(c.uuid)) } };
+        }
+        return { data: { teachers: [colleagues[0]], candidates: situation.can_edit ? [colleagues[1]] : [] } };
       case "/api/v1/me/groups":
         return { data: followed.map((name) => ({ uuid: name, kind: "tp", name, semester: "sem3", semester_label: "S3" })) };
       case "/api/v1/me":
@@ -174,6 +185,29 @@ describe("onglets d'une situation", () => {
     await user.selectOptions(within(panel).getByLabelText("Groupe"), "");
     expect(within(panel).getByLabelText("Groupe")).toHaveValue("");
     expect(within(panel).getByRole("status")).toHaveTextContent("2 étudiants");
+  });
+
+  it("test_equipe_enseignante_composee_par_l_architecte", async () => {
+    const user = userEvent.setup();
+    mockApi(teacher, sae({ can_edit: true }));
+    renderAt("/situations/x1");
+    expect(await screen.findByRole("region", { name: "Équipe enseignante" })).toHaveTextContent("Inès Bertrand");
+    await user.click(screen.getByRole("tab", { name: "Configuration" }));
+    const team = await screen.findByRole("region", { name: "Équipe enseignante" });
+    await user.selectOptions(within(team).getByLabelText("Ajouter un collègue"), "u-paul");
+    await user.click(within(team).getByRole("button", { name: "Ajouter à l'équipe" }));
+    expect(await within(team).findByRole("button", { name: "Retirer Paul Roche" })).toBeInTheDocument();
+    await user.click(within(team).getByRole("button", { name: "Retirer Inès Bertrand" }));
+    await vi.waitFor(() => expect(within(team).queryByText("Inès Bertrand")).not.toBeInTheDocument());
+  });
+
+  it("test_liens_vers_l_evaluation_et_la_fiche", async () => {
+    mockApi(teacher, sae());
+    renderAt("/situations/x1?onglet=suivi");
+    const panel = await screen.findByRole("tabpanel", { name: "Suivi" });
+    expect(within(panel).getByRole("link", { name: "Évaluer Théo Martin" })).toHaveAttribute("href", "/situations/x1/evaluations/theo");
+    expect(within(panel).getByRole("link", { name: "Fiche et PAÉ de Théo Martin" })).toHaveAttribute("href", "/etudiants/theo");
+    expect(screen.queryByRole("tab", { name: "Configuration" })).not.toBeInTheDocument();
   });
 
   it("test_derniers_depots_avec_ou_sans_traces", async () => {

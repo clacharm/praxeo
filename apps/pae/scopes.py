@@ -7,10 +7,11 @@ from typing import Any
 from django.db.models import Exists, OuterRef, Q, QuerySet
 
 from apps.authz.models import RoleAssignment
-from apps.authz.roles import Role, ScopeType
+from apps.authz.roles import SITUATION_STAFF, Role, ScopeType
 from apps.core.models import User
 from apps.organization.models import Enrollment
 from apps.organization.scopes import followed_enrollments
+from apps.situations.audience import taught_students
 from apps.traces.models import StoredFile
 
 from .models import Assessment, Portfolio, Proof
@@ -18,7 +19,8 @@ from .models import Assessment, Portfolio, Proof
 
 def scope_portfolios(user: User, qs: QuerySet[Any]) -> QuerySet[Any]:
     """L'étudiant ; le directeur et le référent PAÉ qui le suivent ; le responsable de la compétence,
-    pour les étudiants inscrits dans le département de son affectation."""
+    pour les étudiants inscrits dans le département de son affectation ; l'architecte et les enseignants
+    d'une situation, pour les étudiants de son public."""
     lead_of = RoleAssignment.objects.active().filter(
         user=user,
         role=Role.COMPETENCE_LEAD,
@@ -27,14 +29,16 @@ def scope_portfolios(user: User, qs: QuerySet[Any]) -> QuerySet[Any]:
         department__semesters__enrollments__student=OuterRef("student_id"),
     )
     followed_students = followed_enrollments(user, (Role.PAE_REFERENT,)).values("student")
-    return qs.filter(Q(student=user) | Q(student__in=followed_students) | Q(Exists(lead_of)))
+    return qs.filter(
+        Q(student=user) | Q(student__in=followed_students) | Q(student__in=taught_students(user)) | Q(Exists(lead_of))
+    )
 
 
 def scope_proofs(user: User, qs: QuerySet[Any]) -> QuerySet[Any]:
-    """Les preuves des PAÉ visibles ; pour un responsable de situation, celles dont la trace vient de sa situation."""
+    """Les preuves des PAÉ visibles ; pour l'équipe d'une situation, celles dont la trace vient de sa situation."""
     situation_lead = RoleAssignment.objects.active().filter(
         user=user,
-        role=Role.SITUATION_LEAD,
+        role__in=SITUATION_STAFF,
         scope_type=ScopeType.SITUATION,
         scope_id=OuterRef("trace__situation_id"),
         department_id=OuterRef("trace__situation__department_id"),
@@ -50,7 +54,7 @@ def proof_file_referent(user: User, stored: StoredFile) -> bool:
 
 def followed_students(user: User) -> QuerySet[Any]:
     """Étudiants dont l'utilisateur suit le PAÉ : directeur et référent PAÉ selon leur périmètre,
-    responsable de compétence dans son département."""
+    responsable de compétence dans son département, équipe d'une situation pour son public."""
     lead_departments = (
         RoleAssignment.objects.active()
         .filter(user=user, role=Role.COMPETENCE_LEAD, scope_type=ScopeType.COMPETENCE)
@@ -58,14 +62,14 @@ def followed_students(user: User) -> QuerySet[Any]:
     )
     followed = followed_enrollments(user, (Role.PAE_REFERENT,)).values("student")
     led = Enrollment.objects.filter(semester__department__in=lead_departments).values("student")
-    return User.objects.filter(Q(pk__in=followed) | Q(pk__in=led)).values("pk")
+    return User.objects.filter(Q(pk__in=followed) | Q(pk__in=led) | Q(pk__in=taught_students(user))).values("pk")
 
 
 def scope_assessments(user: User, qs: QuerySet[Any]) -> QuerySet[Any]:
-    """Brouillon : ses co-évaluateurs. Publiée : l'étudiant, qui suit son PAÉ, et le responsable de la situation."""
+    """Brouillon : ses co-évaluateurs. Publiée : l'étudiant, qui suit son PAÉ, et l'équipe de la situation."""
     situation_lead = RoleAssignment.objects.active().filter(
         user=user,
-        role=Role.SITUATION_LEAD,
+        role__in=SITUATION_STAFF,
         scope_type=ScopeType.SITUATION,
         scope_id=OuterRef("situation_id"),
         department_id=OuterRef("situation__department_id"),

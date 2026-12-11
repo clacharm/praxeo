@@ -9,6 +9,7 @@ class Role(models.TextChoices):
     ADMIN = "admin", "Administrateur de l'instance"
     DIRECTOR = "director", "Directeur des études"
     SITUATION_LEAD = "situation_lead", "Responsable de situation"
+    SITUATION_TEACHER = "situation_teacher", "Enseignant de la situation"
     COMPETENCE_LEAD = "competence_lead", "Responsable de compétence"
     PAE_REFERENT = "pae_referent", "Référent PAÉ"
     PPP_TEACHER = "ppp_teacher", "Enseignant de PPP"
@@ -31,6 +32,7 @@ ROLE_SCOPES: dict[str, frozenset[str]] = {
     Role.ADMIN: frozenset({ScopeType.DEPARTMENT}),
     Role.DIRECTOR: frozenset({ScopeType.DEPARTMENT}),
     Role.SITUATION_LEAD: frozenset({ScopeType.SITUATION}),
+    Role.SITUATION_TEACHER: frozenset({ScopeType.SITUATION}),
     Role.COMPETENCE_LEAD: frozenset({ScopeType.COMPETENCE}),
     Role.PAE_REFERENT: frozenset({ScopeType.DEPARTMENT, ScopeType.SEMESTER, ScopeType.GROUP}),
     Role.PPP_TEACHER: frozenset({ScopeType.DEPARTMENT, ScopeType.SEMESTER, ScopeType.GROUP}),
@@ -38,3 +40,7 @@ ROLE_SCOPES: dict[str, frozenset[str]] = {
     Role.ANIMATOR: frozenset({ScopeType.SITUATION}),
     Role.JURY_MEMBER: frozenset({ScopeType.JURY}),
 }
+
+
+# Équipe d'une situation : son architecte (qui la modifie) et les enseignants qui la font vivre (évaluent, suivent).
+SITUATION_STAFF: tuple[str, ...] = (Role.SITUATION_LEAD, Role.SITUATION_TEACHER)
