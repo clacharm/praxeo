@@ -6,11 +6,12 @@ import uuid
 from typing import Any, cast
 
 from django.db.models import Prefetch, Q, QuerySet
+from django.http import HttpResponse
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import mixins
 from rest_framework.decorators import action
-from rest_framework.exceptions import NotFound, PermissionDenied
+from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.serializers import BaseSerializer
@@ -36,6 +37,7 @@ from .assessment_serializers import (
     RegressionSerializer,
     RosterEntrySerializer,
 )
+from .export import FORMATS, render_portfolio
 from .models import (
     Assessment,
     ImprovementAxis,
@@ -110,6 +112,24 @@ class PortfolioViewSet(ScopedViewSet, mixins.ListModelMixin, mixins.RetrieveMode
         )
         if student is not None:
             ensure_portfolios(student)
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("as", str, enum=[*FORMATS], default="html", description="Format : html ou markdown")
+        ],
+        responses={(200, "text/html"): OpenApiTypes.STR, (200, "text/markdown"): OpenApiTypes.STR},
+    )
+    @action(detail=True, methods=["get"])
+    def export(self, request: Request, uuid: str | None = None) -> HttpResponse:
+        """Le PAÉ tel qu'il est, en document autonome à télécharger (HTML ou Markdown)."""
+        kind = request.query_params.get("as", "html")
+        if kind not in FORMATS:
+            raise ValidationError({"as": f"Format inconnu : choisir parmi {', '.join(FORMATS)}."})
+        content, content_type, filename = render_portfolio(self.get_object(), kind)
+        response = HttpResponse(content, content_type=content_type)
+        response["Content-Disposition"] = f'attachment; filename="{filename}"'
+        response["X-Content-Type-Options"] = "nosniff"
+        return response
 
 
 @extend_schema_view(

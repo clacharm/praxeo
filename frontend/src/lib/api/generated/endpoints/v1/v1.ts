@@ -76,6 +76,7 @@ import type {
   V1AssessmentsListParams,
   V1AssessmentsRosterListParams,
   V1EnrollmentsListParams,
+  V1PortfoliosExportRetrieveParams,
   V1PortfoliosListParams,
   V1PositioningsListParams,
   V1ProgrammesListParams,
@@ -2046,6 +2047,106 @@ export function useV1PortfoliosRetrieve<TData = Awaited<ReturnType<typeof v1Port
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1PortfoliosRetrieveQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Le PAÉ tel qu'il est, en document autonome à télécharger (HTML ou Markdown).
+ */
+export const v1PortfoliosExportRetrieve = (
+    uuid: string,
+    params?: V1PortfoliosExportRetrieveParams,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<string>(
+      {url: `/api/v1/portfolios/${uuid}/export/`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1PortfoliosExportRetrieveQueryKey = (uuid: string,
+    params?: V1PortfoliosExportRetrieveParams,) => {
+    return [
+    `/api/v1/portfolios/${uuid}/export/`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getV1PortfoliosExportRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1PortfoliosExportRetrieve>>, TError = ErrorType<unknown>>(uuid: string,
+    params?: V1PortfoliosExportRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PortfoliosExportRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1PortfoliosExportRetrieveQueryKey(uuid,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1PortfoliosExportRetrieve>>> = ({ signal }) => v1PortfoliosExportRetrieve(uuid,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1PortfoliosExportRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1PortfoliosExportRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1PortfoliosExportRetrieve>>>
+export type V1PortfoliosExportRetrieveQueryError = ErrorType<unknown>
+
+
+/** Le PAÉ tel qu'il est, en document autonome à télécharger (HTML ou Markdown). */
+export function useV1PortfoliosExportRetrieve<TData = Awaited<ReturnType<typeof v1PortfoliosExportRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    params: undefined |  V1PortfoliosExportRetrieveParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PortfoliosExportRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PortfoliosExportRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1PortfoliosExportRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Le PAÉ tel qu'il est, en document autonome à télécharger (HTML ou Markdown). */
+export function useV1PortfoliosExportRetrieve<TData = Awaited<ReturnType<typeof v1PortfoliosExportRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    params?: V1PortfoliosExportRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PortfoliosExportRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1PortfoliosExportRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1PortfoliosExportRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Le PAÉ tel qu'il est, en document autonome à télécharger (HTML ou Markdown). */
+export function useV1PortfoliosExportRetrieve<TData = Awaited<ReturnType<typeof v1PortfoliosExportRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    params?: V1PortfoliosExportRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PortfoliosExportRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Le PAÉ tel qu'il est, en document autonome à télécharger (HTML ou Markdown). */
+export function useV1PortfoliosExportRetrieve<TData = Awaited<ReturnType<typeof v1PortfoliosExportRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    params?: V1PortfoliosExportRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1PortfoliosExportRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1PortfoliosExportRetrieveQueryOptions(uuid,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
