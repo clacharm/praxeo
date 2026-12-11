@@ -1200,7 +1200,7 @@ export function useV1ConnectorsSyncCreate<TData = Awaited<ReturnType<typeof v1Co
 
 
 /**
- * Import CSV des étudiants d'un département, réservé à son directeur des études.
+ * Import des étudiants d'un département (CSV ou Excel), réservé à son directeur des études.
  */
 export const v1DepartmentsStudentImportsCreate = (
     code: string,
@@ -1263,7 +1263,7 @@ export type V1DepartmentsStudentImportsCreateQueryResult = NonNullable<Awaited<R
 export type V1DepartmentsStudentImportsCreateQueryError = ErrorType<unknown>
 
 
-/** Import CSV des étudiants d'un département, réservé à son directeur des études. */
+/** Import des étudiants d'un département (CSV ou Excel), réservé à son directeur des études. */
 export function useV1DepartmentsStudentImportsCreate<TData = Awaited<ReturnType<typeof v1DepartmentsStudentImportsCreate>>, TError = ErrorType<unknown>>(
  code: string,
     studentImportRequest: StudentImportRequest, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsStudentImportsCreate>>, TError, TData>> & Pick<
@@ -1275,7 +1275,7 @@ export function useV1DepartmentsStudentImportsCreate<TData = Awaited<ReturnType<
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Import CSV des étudiants d'un département, réservé à son directeur des études. */
+/** Import des étudiants d'un département (CSV ou Excel), réservé à son directeur des études. */
 export function useV1DepartmentsStudentImportsCreate<TData = Awaited<ReturnType<typeof v1DepartmentsStudentImportsCreate>>, TError = ErrorType<unknown>>(
  code: string,
     studentImportRequest: StudentImportRequest, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsStudentImportsCreate>>, TError, TData>> & Pick<
@@ -1287,13 +1287,13 @@ export function useV1DepartmentsStudentImportsCreate<TData = Awaited<ReturnType<
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Import CSV des étudiants d'un département, réservé à son directeur des études. */
+/** Import des étudiants d'un département (CSV ou Excel), réservé à son directeur des études. */
 export function useV1DepartmentsStudentImportsCreate<TData = Awaited<ReturnType<typeof v1DepartmentsStudentImportsCreate>>, TError = ErrorType<unknown>>(
  code: string,
     studentImportRequest: StudentImportRequest, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsStudentImportsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Import CSV des étudiants d'un département, réservé à son directeur des études. */
+/** Import des étudiants d'un département (CSV ou Excel), réservé à son directeur des études. */
 export function useV1DepartmentsStudentImportsCreate<TData = Awaited<ReturnType<typeof v1DepartmentsStudentImportsCreate>>, TError = ErrorType<unknown>>(
  code: string,
     studentImportRequest: StudentImportRequest, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsStudentImportsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
@@ -1301,6 +1301,99 @@ export function useV1DepartmentsStudentImportsCreate<TData = Awaited<ReturnType<
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1DepartmentsStudentImportsCreateQueryOptions(code,studentImportRequest,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Modèle Excel à remplir pour l'import des étudiants, avec les parcours du département.
+ */
+export const v1DepartmentsStudentImportsTemplateRetrieve = (
+    code: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Blob>(
+      {url: `/api/v1/departments/${code}/student-imports/template`, method: 'GET',
+        responseType: 'blob', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1DepartmentsStudentImportsTemplateRetrieveQueryKey = (code: string,) => {
+    return [
+    `/api/v1/departments/${code}/student-imports/template`
+    ] as const;
+    }
+
+
+export const getV1DepartmentsStudentImportsTemplateRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1DepartmentsStudentImportsTemplateRetrieve>>, TError = ErrorType<unknown>>(code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsStudentImportsTemplateRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1DepartmentsStudentImportsTemplateRetrieveQueryKey(code);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1DepartmentsStudentImportsTemplateRetrieve>>> = ({ signal }) => v1DepartmentsStudentImportsTemplateRetrieve(code, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: code !== null && code !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsStudentImportsTemplateRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1DepartmentsStudentImportsTemplateRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1DepartmentsStudentImportsTemplateRetrieve>>>
+export type V1DepartmentsStudentImportsTemplateRetrieveQueryError = ErrorType<unknown>
+
+
+/** Modèle Excel à remplir pour l'import des étudiants, avec les parcours du département. */
+export function useV1DepartmentsStudentImportsTemplateRetrieve<TData = Awaited<ReturnType<typeof v1DepartmentsStudentImportsTemplateRetrieve>>, TError = ErrorType<unknown>>(
+ code: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsStudentImportsTemplateRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1DepartmentsStudentImportsTemplateRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1DepartmentsStudentImportsTemplateRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Modèle Excel à remplir pour l'import des étudiants, avec les parcours du département. */
+export function useV1DepartmentsStudentImportsTemplateRetrieve<TData = Awaited<ReturnType<typeof v1DepartmentsStudentImportsTemplateRetrieve>>, TError = ErrorType<unknown>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsStudentImportsTemplateRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1DepartmentsStudentImportsTemplateRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1DepartmentsStudentImportsTemplateRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Modèle Excel à remplir pour l'import des étudiants, avec les parcours du département. */
+export function useV1DepartmentsStudentImportsTemplateRetrieve<TData = Awaited<ReturnType<typeof v1DepartmentsStudentImportsTemplateRetrieve>>, TError = ErrorType<unknown>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsStudentImportsTemplateRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Modèle Excel à remplir pour l'import des étudiants, avec les parcours du département. */
+export function useV1DepartmentsStudentImportsTemplateRetrieve<TData = Awaited<ReturnType<typeof v1DepartmentsStudentImportsTemplateRetrieve>>, TError = ErrorType<unknown>>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1DepartmentsStudentImportsTemplateRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1DepartmentsStudentImportsTemplateRetrieveQueryOptions(code,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

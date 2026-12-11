@@ -94,8 +94,8 @@ function mockApi(me: Me, importReply?: (dryRun: boolean) => Promise<{ data: Impo
 }
 
 async function chooseFile(user: ReturnType<typeof userEvent.setup>) {
-  const file = new File(["nip;nom;prenom;semestre\n"], "etudiants.csv", { type: "text/csv" });
-  await user.upload(await screen.findByLabelText("Fichier CSV"), file);
+  const file = new File(["PK"], "etudiants.xlsx", { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  await user.upload(await screen.findByLabelText("Fichier Excel ou CSV"), file);
 }
 
 describe("page des étudiants", () => {
@@ -107,6 +107,10 @@ describe("page des étudiants", () => {
     renderAt("/etudiants");
     expect(await screen.findByRole("heading", { level: 2, name: "Importer les étudiants (GEII)" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Importer" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Télécharger le modèle Excel" })).toHaveAttribute(
+      "href",
+      "/api/v1/departments/GEII/student-imports/template",
+    );
 
     await chooseFile(user);
     await user.click(screen.getByRole("button", { name: "Vérifier le fichier" }));

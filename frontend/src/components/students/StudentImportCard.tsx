@@ -67,7 +67,7 @@ function ReportSummary({ report }: { report: ImportReport }) {
   );
 }
 
-/** Dépôt du CSV des étudiants : vérification (simulation), puis import. */
+/** Dépôt du fichier des étudiants (Excel ou CSV) : vérification (simulation), puis import. */
 export function StudentImportCard({ department }: { department: string }) {
   const ids = { file: useId(), year: useId(), archive: useId() };
   const queryClient = useQueryClient();
@@ -107,16 +107,22 @@ export function StudentImportCard({ department }: { department: string }) {
         Importer les étudiants ({department})
       </h2>
       <p className="text-sm text-slate-700">
-        Fichier CSV avec les colonnes <code>nip;nom;prenom;email;semestre;groupes;parcours</code>. Une seule ligne en erreur
-        et rien n'est importé. Un second import du même fichier ne change rien.
+        Classeur Excel (.xlsx) ou fichier CSV avec les colonnes <code>nip, nom, prenom, email, semestre, groupes, parcours</code>.
+        Une seule ligne en erreur et rien n'est importé. Un second import du même fichier ne change rien.
+      </p>
+      <p className="text-sm">
+        <a href={`/api/v1/departments/${department}/student-imports/template`} download className="text-praxeo-700 underline">
+          Télécharger le modèle Excel
+        </a>{" "}
+        <span className="text-slate-600">(colonnes, exemples et liste des parcours)</span>
       </p>
       <div className="flex flex-wrap items-end gap-4">
         <div className="flex flex-col">
-          <label htmlFor={ids.file}>Fichier CSV</label>
+          <label htmlFor={ids.file}>Fichier Excel ou CSV</label>
           <input
             id={ids.file}
             type="file"
-            accept=".csv,text/csv"
+            accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             onChange={(e) => {
               setFile(e.target.files?.[0] ?? null);
               reset();

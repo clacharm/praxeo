@@ -1,4 +1,4 @@
-"""Import des étudiants, groupes et inscriptions depuis un fichier CSV (en attendant ScoDoc).
+"""Import des étudiants, groupes et inscriptions depuis un fichier CSV ou Excel (.xlsx).
 
 Tout ou rien : une seule ligne rejetée et rien n'est écrit. L'import est
 idempotent : l'étudiant est retrouvé par son NIP, l'inscription par
@@ -13,6 +13,7 @@ import io
 import re
 import unicodedata
 from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 from django.core.exceptions import ValidationError
@@ -24,6 +25,7 @@ from apps.core.models import Department, User
 from apps.referentials.models import Programme, Track
 
 from .models import AcademicYear, Enrollment, Group, Semester
+from .spreadsheet import xlsx_rows
 
 MAX_BYTES = 2 * 1024 * 1024
 MAX_ROWS = 5000
@@ -143,8 +145,23 @@ def parse_csv(data: bytes) -> tuple[list[Row], list[RejectedLine]]:
     first_line = text.split("\n", 1)[0]
     delimiter = ";" if ";" in first_line else ","
     reader = csv.reader(io.StringIO(text), delimiter=delimiter)
+    return _parse_table((reader.line_num, values) for values in reader)
+
+
+def parse_file(data: bytes) -> tuple[list[Row], list[RejectedLine]]:
+    """CSV ou classeur Excel, reconnu à son contenu (un .xlsx est une archive ZIP)."""
+    if data.startswith(b"PK\x03\x04"):
+        if len(data) > MAX_BYTES:
+            raise ImportFileError("Fichier trop volumineux (2 Mo au plus).")
+        return _parse_table(xlsx_rows(data))
+    return parse_csv(data)
+
+
+def _parse_table(lines: Iterable[tuple[int, list[str]]]) -> tuple[list[Row], list[RejectedLine]]:
+    """Lignes (numéro, cellules) : la première est l'en-tête."""
+    iterator = iter(lines)
     try:
-        header = [_normalize(h) for h in next(reader)]
+        header = [_normalize(h) for h in next(iterator)[1]]
     except StopIteration:
         raise ImportFileError("Le fichier est vide.") from None
     missing = [c for c in REQUIRED_COLUMNS if c not in header]
@@ -154,8 +171,7 @@ def parse_csv(data: bytes) -> tuple[list[Row], list[RejectedLine]]:
 
     rows: list[Row] = []
     rejected: list[RejectedLine] = []
-    for values in reader:
-        line = reader.line_num
+    for line, values in iterator:
         if not any(v.strip() for v in values):
             continue
         if len(rows) + len(rejected) >= MAX_ROWS:
@@ -337,7 +353,7 @@ def import_students(
     programme = resolve_programme(department, programme_version)
     report = ImportReport(dry_run=dry_run)
 
-    rows, rejected = parse_csv(data)
+    rows, rejected = parse_file(data)
     report.rows = len(rows) + len(rejected)
     tracks = {t.code: t for t in programme.tracks.all()}
     rejected += check_rows(rows, tracks)
