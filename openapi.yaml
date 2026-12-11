@@ -543,8 +543,8 @@ paths:
   /api/v1/portfolios/{uuid}/export/:
     get:
       operationId: v1_portfolios_export_retrieve
-      description: Le PAÉ tel qu'il est, en document autonome à télécharger (HTML
-        ou Markdown).
+      description: Le PAÉ tel qu'il est, en document autonome à télécharger (HTML,
+        Markdown ou PDF).
       parameters:
       - in: query
         name: as
@@ -553,8 +553,9 @@ paths:
           enum:
           - html
           - markdown
+          - pdf
           default: html
-        description: 'Format : html ou markdown'
+        description: 'Format : html, markdown ou pdf'
       - in: path
         name: uuid
         schema:
@@ -575,6 +576,17 @@ paths:
             text/markdown:
               schema:
                 type: string
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
           description: ''
   /api/v1/positionings/:
     get:

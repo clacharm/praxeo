@@ -12,4 +12,5 @@ export type V1PortfoliosExportRetrieveAs = typeof V1PortfoliosExportRetrieveAs[k
 export const V1PortfoliosExportRetrieveAs = {
   html: 'html',
   markdown: 'markdown',
+  pdf: 'pdf',
 } as const;

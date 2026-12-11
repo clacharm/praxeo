@@ -126,6 +126,7 @@ export * from './v1AssessmentsListParams';
 export * from './v1AssessmentsRosterListParams';
 export * from './v1EnrollmentsListParams';
 export * from './v1EnrollmentsListStatus';
+export * from './v1PortfoliosExportRetrieve503';
 export * from './v1PortfoliosExportRetrieveAs';
 export * from './v1PortfoliosExportRetrieveParams';
 export * from './v1PortfoliosListParams';

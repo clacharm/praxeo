@@ -2,14 +2,19 @@
 
 from __future__ import annotations
 
+import httpx
 import pytest
+import respx
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
 
 from apps.authz.roles import Role
 from apps.pae.export import portfolio_document
 from apps.pae.models import Assessment, ImprovementAxis, OutcomeAssessment, Positioning
-from apps.traces.models import Trace
+from apps.traces.models import Trace, TraceFile
+from apps.traces.services.storage import store_upload
 from tests.factories import StudentFactory
+from tests.fixtures import make_images as img
 from tests.pae.world import ANALYSIS, World, portfolio, proof
 
 pytestmark = [pytest.mark.django_db, pytest.mark.api]
@@ -150,3 +155,85 @@ def test_echappement_markdown(text, expected):
     from apps.pae.templatetags.markdown_export import md
 
     assert md(text) == expected
+
+
+# --- PDF (Gotenberg simulé) ---------------------------------------------------------------------
+
+GOTENBERG = "http://gotenberg.test"
+CONVERT = f"{GOTENBERG}/forms/chromium/convert/html"
+
+
+@pytest.fixture
+def gotenberg(settings, tmp_path):
+    settings.GOTENBERG_URL = GOTENBERG
+    settings.STORAGES = {
+        **settings.STORAGES,
+        "protected": {"BACKEND": "django.core.files.storage.FileSystemStorage", "OPTIONS": {"location": str(tmp_path)}},
+    }
+    with respx.mock(assert_all_called=False) as router:
+        yield router
+
+
+def attach(world: World, data: bytes, caption: str, order: int) -> None:
+    stored = store_upload(SimpleUploadedFile("f.bin", data), user=world.alice)
+    TraceFile.objects.create(trace=world.trace, stored_file=stored, caption=caption, order=order)
+
+
+def test_export_pdf_avec_images(client, world: World, gotenberg):
+    route = gotenberg.post(CONVERT).mock(return_value=httpx.Response(200, content=b"%PDF-1.7 fictif"))
+    attach(world, img.png_rgba(), "Vue de dessus", 0)
+    attach(world, img.PDF, "Schéma", 1)
+    attach(world, img.png_rgba(), "Même vue", 2)  # même contenu : joint une seule fois
+    proof(world, outcomes=[world.a1])
+    client.force_login(world.alice)
+    response = client.get(url(world, "pdf"))
+    assert response.status_code == 200
+    assert response["Content-Type"] == "application/pdf"
+    assert response["Content-Disposition"].endswith('.pdf"')
+    assert response.content == b"%PDF-1.7 fictif"
+    sent = route.calls.last.request.content
+    assert b'name="paperWidth"' in sent and b"21cm" in sent
+    assert b'filename="index.html"' in sent and b'filename="footer.html"' in sent
+    stored = TraceFile.objects.get(caption="Vue de dessus").stored_file
+    image_name = f"{stored.sha256}.{stored.extension}".encode()
+    assert b'filename="' + image_name + b'"' in sent  # l'image est jointe…
+    assert b'<img src="' + image_name + b'" alt="Vue de dessus">' in sent  # … et citée par son nom
+    assert b"<strong>Fichiers :</strong> Sch\xc3\xa9ma" in sent  # le PDF joint n'est que cité
+    assert sent.count(b'filename="') == 3  # index, pied de page, une image ; pas le PDF de la trace
+    assert sent.count(b"<img ") == 2
+
+
+def test_export_html_sans_images(client, world: World, gotenberg):
+    attach(world, img.png_rgba(), "Vue de dessus", 0)
+    proof(world, outcomes=[world.a1])
+    client.force_login(world.alice)
+    html = client.get(url(world)).content.decode()
+    assert "<img" not in html
+    assert "<strong>Fichiers :</strong> Vue de dessus" in html
+
+
+@pytest.mark.parametrize(
+    ("answer", "message"),
+    [
+        (httpx.Response(500, text="erreur"), "n'a pas pu produire"),
+        (httpx.Response(200, content=b"<html>"), "n'a pas pu produire"),
+        (httpx.ConnectError("refusé"), "ne répond pas"),
+    ],
+)
+def test_service_pdf_en_echec(client, world: World, gotenberg, answer, message):
+    if isinstance(answer, Exception):
+        gotenberg.post(CONVERT).mock(side_effect=answer)
+    else:
+        gotenberg.post(CONVERT).mock(return_value=answer)
+    client.force_login(world.alice)
+    response = client.get(url(world, "pdf"))
+    assert response.status_code == 503
+    assert message in response.json()["detail"]
+
+
+def test_pdf_non_configure(client, world: World, settings):
+    settings.GOTENBERG_URL = ""
+    client.force_login(world.alice)
+    response = client.get(url(world, "pdf"))
+    assert response.status_code == 503
+    assert response.json()["detail"] == "L'export PDF n'est pas activé sur ce serveur."

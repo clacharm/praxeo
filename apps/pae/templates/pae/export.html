@@ -16,9 +16,13 @@
   table { border-collapse: collapse; width: 100%; font-size: .95rem; }
   th, td { border: 1px solid #cbd5e1; padding: .35rem .5rem; text-align: left; vertical-align: top; }
   th { background: #f1f5f9; }
-  article { border: 1px solid #e2e8f0; border-radius: .5rem; padding: .75rem 1rem; margin: 1rem 0; break-inside: avoid; }
+  article { border: 1px solid #e2e8f0; border-radius: .5rem; padding: .75rem 1rem; margin: 1rem 0; }
+  article h3, article .meta { break-after: avoid; }
   dt { font-weight: 600; } dd { margin: 0 0 .5rem 0; white-space: pre-line; }
   .empty { color: #64748b; font-style: italic; }
+  figure { margin: .75rem 0; break-inside: avoid; }
+  figure img { display: block; max-width: 100%; max-height: 12cm; margin: 0 auto; }
+  figcaption { text-align: center; font-size: .85rem; color: #475569; }
   @media print { body { margin: 0; max-width: none; } a { color: inherit; } }
 </style>
 </head>
@@ -69,7 +73,10 @@
     {% if p.components %}<p><strong>CE cités :</strong> {% for c in p.components %}<span class="code">{{ c.code }}</span>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
     {% if p.body %}<p style="white-space: pre-line">{{ p.body }}</p>{% endif %}
     {% if p.url %}<p><a href="{{ p.url }}" rel="noopener noreferrer">{{ p.url }}</a></p>{% endif %}
-    {% if p.files %}<p><strong>Fichiers :</strong> {{ p.files|join:", " }}</p>{% endif %}
+    {% if with_images %}
+      {% for image in p.images %}<figure><img src="{{ image.src }}" alt="{{ image.caption }}">{% if image.caption %}<figcaption>{{ image.caption }}</figcaption>{% endif %}</figure>{% endfor %}
+      {% if p.documents %}<p><strong>Fichiers :</strong> {{ p.documents|join:", " }}</p>{% endif %}
+    {% elif p.files %}<p><strong>Fichiers :</strong> {{ p.files|join:", " }}</p>{% endif %}
     <dl>
       {% for label, text in p.context %}{% if text %}<dt>{{ label }}</dt><dd>{{ text }}</dd>{% endif %}{% endfor %}
       {% for label, text in p.analysis %}<dt>{{ label }}</dt><dd>{% if text %}{{ text }}{% else %}<span class="empty">à rédiger</span>{% endif %}</dd>{% endfor %}

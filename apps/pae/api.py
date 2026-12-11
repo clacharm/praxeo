@@ -47,6 +47,7 @@ from .models import (
     Proof,
     RegressionDecision,
 )
+from .pdf import PdfUnavailable
 from .serializers import (
     PortfolioDetailSerializer,
     PortfolioSerializer,
@@ -115,17 +116,25 @@ class PortfolioViewSet(ScopedViewSet, mixins.ListModelMixin, mixins.RetrieveMode
 
     @extend_schema(
         parameters=[
-            OpenApiParameter("as", str, enum=[*FORMATS], default="html", description="Format : html ou markdown")
+            OpenApiParameter("as", str, enum=[*FORMATS], default="html", description="Format : html, markdown ou pdf")
         ],
-        responses={(200, "text/html"): OpenApiTypes.STR, (200, "text/markdown"): OpenApiTypes.STR},
+        responses={
+            (200, "text/html"): OpenApiTypes.STR,
+            (200, "text/markdown"): OpenApiTypes.STR,
+            (200, "application/pdf"): OpenApiTypes.BINARY,
+            (503, "application/json"): OpenApiTypes.OBJECT,
+        },
     )
     @action(detail=True, methods=["get"])
-    def export(self, request: Request, uuid: str | None = None) -> HttpResponse:
-        """Le PAÉ tel qu'il est, en document autonome à télécharger (HTML ou Markdown)."""
+    def export(self, request: Request, uuid: str | None = None) -> HttpResponse | Response:
+        """Le PAÉ tel qu'il est, en document autonome à télécharger (HTML, Markdown ou PDF)."""
         kind = request.query_params.get("as", "html")
         if kind not in FORMATS:
             raise ValidationError({"as": f"Format inconnu : choisir parmi {', '.join(FORMATS)}."})
-        content, content_type, filename = render_portfolio(self.get_object(), kind)
+        try:
+            content, content_type, filename = render_portfolio(self.get_object(), kind)
+        except PdfUnavailable as error:
+            return Response({"detail": str(error)}, status=503)
         response = HttpResponse(content, content_type=content_type)
         response["Content-Disposition"] = f'attachment; filename="{filename}"'
         response["X-Content-Type-Options"] = "nosniff"

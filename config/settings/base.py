@@ -189,5 +189,8 @@ PRAXEO_MAX_UPLOAD_MB = int(env("PRAXEO_MAX_UPLOAD_MB") or 25)
 PRAXEO_IMAGE_MAX_SIDE = 2560
 PRAXEO_IMAGE_MAX_PIXELS = 50_000_000  # au-delà : refus (protection contre les bombes de décompression)
 
+# --- Export PDF (Gotenberg, service interne ; vide = export PDF désactivé) ----
+GOTENBERG_URL: str = env("GOTENBERG_URL") or ""
+
 # --- Tâches de fond (django.tasks, stockage en base, worker : manage.py db_worker) ----
 TASKS = {"default": {"BACKEND": "django_tasks_db.DatabaseBackend"}}

@@ -14,9 +14,11 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils.text import slugify
 
-from apps.traces.models import Trace
+from apps.traces.models import Trace, TraceFile
+from apps.traces.services.storage import protected_storage
 
 from .models import Level, Portfolio, Positioning, Proof
+from .pdf import Asset, html_to_pdf
 from .services import open_outcomes, outcome_progress, student_level
 
 PROVE_LABELS = {
@@ -29,6 +31,7 @@ CONTEXT_LABELS = {"who": "Qui ?", "when": "Quand ?", "what": "Quoi ?", "where": 
 FORMATS = {
     "html": ("pae/export.html", "text/html; charset=utf-8", "html"),
     "markdown": ("pae/export.md", "text/markdown; charset=utf-8", "md"),
+    "pdf": ("pae/export.html", "application/pdf", "pdf"),
 }
 
 
@@ -51,7 +54,7 @@ def portfolio_document(portfolio: Portfolio) -> dict[str, Any]:
     proofs = list(
         Proof.objects.filter(portfolio=portfolio, trace__deleted_at__isnull=True)
         .select_related("trace__situation")
-        .prefetch_related("outcomes", "components", "trace__files")
+        .prefetch_related("outcomes", "components", "trace__files__stored_file")
         .order_by("order", "created_at")
     )
     proven: dict[Any, list[str]] = {}
@@ -86,7 +89,15 @@ def portfolio_document(portfolio: Portfolio) -> dict[str, Any]:
             "context": [(label, (trace.context or {}).get(key, "").strip()) for key, label in CONTEXT_LABELS.items()],
             "body": trace.body.strip(),
             "url": trace.url,
-            "files": [f.caption or f"fichier {i}" for i, f in enumerate(trace.files.all(), start=1)],
+            "files": [_file_name(f, i) for i, f in enumerate(trace.files.all(), start=1)],
+            "images": [
+                {"src": _image_src(f), "caption": f.caption, "stored": f.stored_file}
+                for f in trace.files.all()
+                if f.stored_file.is_image
+            ],
+            "documents": [
+                _file_name(f, i) for i, f in enumerate(trace.files.all(), start=1) if not f.stored_file.is_image
+            ],
         }
 
     competence = portfolio.competence
@@ -102,12 +113,41 @@ def portfolio_document(portfolio: Portfolio) -> dict[str, Any]:
     }
 
 
-def render_portfolio(portfolio: Portfolio, kind: str) -> tuple[str, str, str]:
-    """(contenu, type MIME, nom de fichier) du PAÉ dans le format demandé (``html`` ou ``markdown``)."""
+def _file_name(file: TraceFile, position: int) -> str:
+    return file.caption or f"fichier {position}"
+
+
+def _image_src(file: TraceFile) -> str:
+    """Nom de l'image jointe à la conversion PDF (le HTML la cite par ce nom, sans URL)."""
+    return f"{file.stored_file.sha256}.{file.stored_file.extension}"
+
+
+def _images(document: dict[str, Any]) -> list[Asset]:
+    """Contenu des images des preuves, une seule fois chacune."""
+    storage = protected_storage()
+    assets: dict[str, Asset] = {}
+    for proof in document["proofs"]:
+        for image in proof["images"]:
+            if image["src"] not in assets:
+                stored = image["stored"]
+                with storage.open(stored.storage_key) as handle:
+                    assets[image["src"]] = (image["src"], handle.read(), stored.mime)
+    return list(assets.values())
+
+
+def render_portfolio(portfolio: Portfolio, kind: str) -> tuple[str | bytes, str, str]:
+    """(contenu, type MIME, nom de fichier) du PAÉ dans le format demandé : ``html``, ``markdown`` ou ``pdf``.
+
+    Lève ``PdfUnavailable`` si le PDF ne peut pas être produit.
+    """
     template, content_type, extension = FORMATS[kind]
     document = portfolio_document(portfolio)
-    content: str = str(render_to_string(template, {"doc": document}))
+    pdf = kind == "pdf"
+    content: str = str(render_to_string(template, {"doc": document, "with_images": pdf}))
     if kind == "markdown":
         content = re.sub(r"\n{3,}", "\n\n", content).strip() + "\n"
     name = slugify(f"pae-{document['competence']['short_name']}-{document['student']}") or "pae"
-    return content, content_type, f"{name}.{extension}"
+    filename = f"{name}.{extension}"
+    if pdf:
+        return html_to_pdf(content, _images(document)), content_type, filename
+    return content, content_type, filename
