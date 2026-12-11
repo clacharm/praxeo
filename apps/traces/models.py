@@ -91,6 +91,19 @@ class Trace(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="traces", verbose_name="étudiant"
     )
     situation = models.ForeignKey("situations.Situation", on_delete=models.PROTECT, related_name="traces")
+    # Ce que la trace montre, indiqué par l'étudiant dès le dépôt (repris quand elle devient une preuve).
+    outcomes = models.ManyToManyField(
+        "referentials.LearningOutcome", blank=True, related_name="traces", verbose_name="AC"
+    )
+    components = models.ManyToManyField(
+        "referentials.EssentialComponent", blank=True, related_name="traces", verbose_name="CE"
+    )
+    professional_situations = models.ManyToManyField(
+        "referentials.ProfessionalSituation",
+        blank=True,
+        related_name="traces",
+        verbose_name="situations professionnelles",
+    )
     kind = models.CharField("type", max_length=10, choices=Kind.choices, default=Kind.TEXT)
     title = models.CharField("titre", max_length=200)
     body = models.TextField("texte", blank=True)

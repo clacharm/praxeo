@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from "react-router";
 
 import { UseAsProof } from "../components/pae/UseAsProof";
 import { ContextForm } from "../components/traces/ContextForm";
+import { TraceLinks } from "../components/traces/TraceLinks";
 import { usePageTitle } from "../hooks/usePageTitle";
 import {
   getV1TracesListQueryKey,
@@ -164,6 +165,8 @@ export default function TracePage() {
         </h2>
         <ContextForm key={t.uuid} trace={t} />
       </section>
+
+      <TraceLinks key={`liens-${t.uuid}`} trace={t} />
 
       {(t.can_edit || t.uses.length > 0) && <UseAsProof trace={t} />}
 

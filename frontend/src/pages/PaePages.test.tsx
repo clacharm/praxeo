@@ -67,6 +67,9 @@ const trace: Trace = {
   created_at: "2026-10-09T09:00:00Z",
   updated_at: "2026-10-09T09:00:00Z",
   can_edit: true,
+  outcomes: [],
+  components: [],
+  professional_situations: [],
   uses: [],
 };
 

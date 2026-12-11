@@ -19,4 +19,7 @@ export interface PatchedTraceUpdate {
   url?: string;
   contextualization?: TraceContext;
   captions?: Caption[];
+  outcomes?: string[];
+  components?: number[];
+  professional_situations?: string[];
 }

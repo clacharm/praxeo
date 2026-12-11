@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Me, Situation, Trace } from "../lib/api/generated/model";
+import type { Me, Portfolio, Programme, Semester, Situation, Trace } from "../lib/api/generated/model";
 import { http } from "../lib/http";
 import { formatSize } from "../lib/traces";
 import { httpError, type RequestConfig } from "../test/http";
@@ -58,6 +58,9 @@ function trace(overrides: Partial<Trace> = {}): Trace {
     created_at: "2026-12-10T09:00:00Z",
     updated_at: "2026-12-10T09:00:00Z",
     can_edit: true,
+    outcomes: [],
+    components: [],
+    professional_situations: [],
     uses: [],
     ...overrides,
   };
@@ -322,5 +325,145 @@ describe("page d'une trace", () => {
 describe("outils des traces", () => {
   it("test_taille_lisible", () => {
     expect([512, 2048, 3 * 1024 * 1024].map(formatSize)).toEqual(["512 o", "2 Ko", "3,0 Mo"]);
+  });
+});
+
+describe("ce qu'une trace montre", () => {
+  const s1: Semester = { uuid: "s1", department: "GEII", academic_year: "2026-2027", number: 1, programme: "p1", groups: [] };
+  const outcome = (uuid: string, code: string, text: string) => ({ uuid, code, text, source: "pn2027" as const });
+  const competence = (uuid: string, number: number, short_name: string) => ({
+    uuid,
+    number,
+    track: null,
+    short_name,
+    name: short_name,
+    source: "pn2027" as const,
+    components: [],
+    professional_situations: [],
+    levels: [],
+  });
+  const programme: Programme = {
+    uuid: "p1",
+    code: "GEII",
+    name: "GEII",
+    version: "PN 2027",
+    status: "draft",
+    notice: "",
+    can_edit: false,
+    tracks: [],
+    competences: [
+      {
+        ...competence("c1", 1, "Concevoir"),
+        components: [{ id: 7, code: "CE1.01", text: "En respectant les normes", source: "pn2022" }],
+        professional_situations: [{ uuid: "sp1", code: "SP1.1", text: "Étude", source: "local" }],
+        levels: [
+          { uuid: "l1", number: 1, name: "", source: "pn2027", outcomes: [outcome("a1", "AC11.01", "Analyser")] },
+          { uuid: "l2", number: 2, name: "", source: "pn2027", outcomes: [outcome("a2", "AC21.01", "Dimensionner")] },
+        ],
+      },
+      competence("c3", 3, "Maintenir"), // pas de PAÉ : compétence pas encore ouverte
+    ],
+  };
+  const portfolio: Portfolio = {
+    uuid: "pf1",
+    student: { uuid: "me", first_name: "Alice", last_name: "Martin" },
+    competence: { uuid: "c1", number: 1, short_name: "Concevoir", name: "Concevoir" },
+    level: 1,
+    proof_count: 0,
+    complete_count: 0,
+    outcome_count: 1,
+    proven_outcome_count: 0,
+  };
+  const referential = {
+    "GET /api/v1/semesters/": () => page([s1]).data,
+    "GET /api/v1/portfolios/": () => page([portfolio]).data,
+    "GET /api/v1/programmes/p1/": () => programme,
+  };
+
+  beforeEach(() => vi.restoreAllMocks());
+
+  it("test_depot_avec_ce_que_la_trace_montre", async () => {
+    const user = userEvent.setup();
+    let form: FormData | undefined;
+    mockApi(student, [trace()], {
+      ...referential,
+      "POST /api/v1/traces/": (config) => {
+        form = config.data as FormData;
+        return trace();
+      },
+    });
+    renderAt("/situations/x1");
+    const deposit = (await screen.findByRole("heading", { name: "Déposer une trace" })).closest("form")!;
+    await user.type(within(deposit).getByLabelText("Titre"), "Mesures");
+    await user.type(within(deposit).getByLabelText("Texte"), "Relevés");
+    await user.click(within(deposit).getByText("Ce que cette trace montre (facultatif)"));
+    await user.click(await within(deposit).findByText("1. Concevoir"));
+    expect(within(deposit).queryByText(/AC21.01/)).not.toBeInTheDocument(); // niveau 2 : pas encore ouvert
+    expect(within(deposit).queryByText(/Maintenir/)).not.toBeInTheDocument();
+    await user.click(within(deposit).getByRole("checkbox", { name: /AC11.01/ }));
+    await user.click(within(deposit).getByRole("checkbox", { name: /CE1.01/ }));
+    await user.click(within(deposit).getByRole("checkbox", { name: /SP1.1/ }));
+    expect(within(deposit).getByText("(3 choisis)")).toBeInTheDocument();
+    await user.click(within(deposit).getByRole("button", { name: "Déposer" }));
+    await vi.waitFor(() => expect(form).toBeDefined());
+    expect(form?.getAll("outcomes")).toEqual(["a1"]);
+    expect(form?.getAll("components")).toEqual(["7"]);
+    expect(form?.getAll("professional_situations")).toEqual(["sp1"]);
+  });
+
+  it("test_indiquer_ce_que_la_trace_montre", async () => {
+    const user = userEvent.setup();
+    let body: unknown;
+    const shown = trace({ outcomes: [{ uuid: "a1", code: "AC11.01", text: "Analyser" }] });
+    mockApi(student, [trace()], {
+      ...referential,
+      "PATCH /api/v1/traces/t1/": (config) => {
+        body = config.data;
+        return shown;
+      },
+    });
+    renderAt("/traces/t1");
+    const section = await screen.findByRole("region", { name: "Ce que cette trace montre" });
+    expect(within(section).getByText("Aucun AC, CE ni situation professionnelle indiqué.")).toBeInTheDocument();
+    await user.click(within(section).getByRole("button", { name: "Indiquer ce que la trace montre" }));
+    await user.click(await within(section).findByText("1. Concevoir"));
+    await user.click(within(section).getByRole("checkbox", { name: /AC11.01/ }));
+    await user.click(within(section).getByRole("button", { name: "Enregistrer" }));
+    expect(await within(section).findByText("AC11.01")).toBeInTheDocument();
+    expect(body).toEqual({ outcomes: ["a1"], components: [], professional_situations: [] });
+  });
+
+  it("test_refus_puis_annulation_et_lecture_seule", async () => {
+    const user = userEvent.setup();
+    mockApi(student, [trace()], {
+      ...referential,
+      "PATCH /api/v1/traces/t1/": () => {
+        throw httpError(400, { outcomes: ["Choisissez des AC de votre PAÉ (compétences et niveaux ouverts)."] });
+      },
+    });
+    renderAt("/traces/t1");
+    const section = await screen.findByRole("region", { name: "Ce que cette trace montre" });
+    await user.click(within(section).getByRole("button", { name: "Indiquer ce que la trace montre" }));
+    await user.click(await within(section).findByText("1. Concevoir"));
+    await user.click(within(section).getByRole("checkbox", { name: /AC11.01/ }));
+    await user.click(within(section).getByRole("button", { name: "Enregistrer" }));
+    expect(await within(section).findByRole("alert")).toHaveTextContent("Choisissez des AC de votre PAÉ");
+    await user.click(within(section).getByRole("button", { name: "Annuler" }));
+    expect(within(section).getByRole("button", { name: "Indiquer ce que la trace montre" })).toBeInTheDocument();
+  });
+
+  it("test_lecture_pour_l_equipe", async () => {
+    mockApi(lead, [
+      trace({
+        can_edit: false,
+        components: [{ id: 7, code: "CE1.01", text: "En respectant les normes" }],
+        professional_situations: [{ uuid: "sp1", code: "SP1.1", text: "Étude" }],
+      }),
+    ]);
+    renderAt("/traces/t1");
+    const section = await screen.findByRole("region", { name: "Ce que cette trace montre" });
+    expect(section).toHaveTextContent("CE1.01 En respectant les normes");
+    expect(section).toHaveTextContent("SP1.1 Étude");
+    expect(within(section).queryByRole("button")).not.toBeInTheDocument();
   });
 });

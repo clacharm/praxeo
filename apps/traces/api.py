@@ -83,6 +83,7 @@ class ThumbnailView(APIView):
         parameters=[
             OpenApiParameter("situation", OpenApiTypes.UUID, description="Situation"),
             OpenApiParameter("student", OpenApiTypes.UUID, description="Étudiant (uuid)"),
+            OpenApiParameter("outcome", OpenApiTypes.UUID, description="AC que la trace montre"),
             OpenApiParameter("kind", str, enum=Trace.Kind.values, description="Type"),
             OpenApiParameter("context_status", str, enum=Trace.ContextStatus.values, description="Contextualisation"),
             OpenApiParameter("q", str, description="Recherche dans le titre et le texte"),
@@ -112,10 +113,13 @@ class TraceViewSet(ScopedModelViewSet):
     def base_queryset(self) -> QuerySet[Any]:
         qs = Trace.objects.select_related("situation", "owner").prefetch_related(
             Prefetch("files", queryset=TraceFile.objects.select_related("stored_file")),
+            "outcomes",
+            "components",
+            "professional_situations",
             "proofs__portfolio__competence",
         )
         params = self.request.query_params
-        for name, field in (("situation", "situation"), ("student", "owner__uuid")):
+        for name, field in (("situation", "situation"), ("student", "owner__uuid"), ("outcome", "outcomes")):
             if value := params.get(name):
                 try:
                     qs = qs.filter(**{field: uuid.UUID(value)})

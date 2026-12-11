@@ -1750,6 +1750,12 @@ paths:
           - photo
           - text
         description: Type
+      - in: query
+        name: outcome
+        schema:
+          type: string
+          format: uuid
+        description: AC que la trace montre
       - name: page
         required: false
         in: query
@@ -3468,6 +3474,20 @@ components:
           items:
             $ref: '#/components/schemas/Caption'
           writeOnly: true
+        outcomes:
+          type: array
+          items:
+            type: string
+            format: uuid
+        components:
+          type: array
+          items:
+            type: integer
+        professional_situations:
+          type: array
+          items:
+            type: string
+            format: uuid
     PatchedTrackEdit:
       type: object
       description: |-
@@ -4600,6 +4620,21 @@ components:
           allOf:
           - $ref: '#/components/schemas/TraceOwner'
           readOnly: true
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/TraceOutcome'
+          readOnly: true
+        components:
+          type: array
+          items:
+            $ref: '#/components/schemas/TraceComponent'
+          readOnly: true
+        professional_situations:
+          type: array
+          items:
+            $ref: '#/components/schemas/TraceProfessionalSituation'
+          readOnly: true
         files:
           type: array
           items:
@@ -4634,18 +4669,38 @@ components:
       - body
       - can_edit
       - captured_at
+      - components
       - context_status
       - contextualization
       - created_at
       - files
       - kind
+      - outcomes
       - owner
+      - professional_situations
       - situation
       - title
       - updated_at
       - url
       - uses
       - uuid
+    TraceComponent:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+        text:
+          type: string
+          readOnly: true
+          title: Texte
+      required:
+      - code
+      - id
+      - text
     TraceContext:
       type: object
       description: 'Contextualisation : qui (seul ou en équipe, ma part), quand, quoi,
@@ -4699,6 +4754,20 @@ components:
             type: string
             format: binary
           maxItems: 10
+        outcomes:
+          type: array
+          items:
+            type: string
+            format: uuid
+        components:
+          type: array
+          items:
+            type: integer
+        professional_situations:
+          type: array
+          items:
+            type: string
+            format: uuid
       required:
       - situation
       - title
@@ -4748,6 +4817,24 @@ components:
         * `document` - Document
         * `link` - Lien
         * `text` - Texte
+    TraceOutcome:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+        text:
+          type: string
+          readOnly: true
+          title: Texte
+      required:
+      - code
+      - text
+      - uuid
     TraceOwner:
       type: object
       properties:
@@ -4766,6 +4853,24 @@ components:
       required:
       - first_name
       - last_name
+      - uuid
+    TraceProfessionalSituation:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+        text:
+          type: string
+          readOnly: true
+          title: Texte
+      required:
+      - code
+      - text
       - uuid
     TraceUse:
       type: object

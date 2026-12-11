@@ -6384,6 +6384,15 @@ if(traceCreate.client_uuid !== undefined && traceCreate.client_uuid !== null) {
 if(traceCreate.files !== undefined) {
  traceCreate.files.forEach(value => formData.append(`files`, value));
  }
+if(traceCreate.outcomes !== undefined) {
+ traceCreate.outcomes.forEach(value => formData.append(`outcomes`, value));
+ }
+if(traceCreate.components !== undefined) {
+ traceCreate.components.forEach(value => formData.append(`components`, value.toString()));
+ }
+if(traceCreate.professional_situations !== undefined) {
+ traceCreate.professional_situations.forEach(value => formData.append(`professional_situations`, value));
+ }
 
       return apiClient<Trace>(
       {url: `/api/v1/traces/`, method: 'POST',

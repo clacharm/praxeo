@@ -13,6 +13,8 @@ export type V1TracesListParams = {
   context_status?: V1TracesListContextStatus;
   /** Type */
   kind?: V1TracesListKind;
+  /** AC que la trace montre */
+  outcome?: string;
   /** Un numéro de page de l'ensemble des résultats. */
   page?: number;
   /** Recherche dans le titre et le texte */

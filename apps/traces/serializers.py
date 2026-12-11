@@ -10,6 +10,9 @@ from rest_framework.exceptions import PermissionDenied
 from apps.authz.scoping import scope_queryset
 from apps.core.models import User
 from apps.core.serializers import UploadField
+from apps.organization.scopes import current_enrollment
+from apps.pae.services import open_competences, open_level
+from apps.referentials.models import EssentialComponent, LearningOutcome, ProfessionalSituation
 from apps.situations.models import Situation
 
 from .models import CONTEXT_QUESTIONS, Trace, TraceFile
@@ -63,8 +66,33 @@ class TraceUseSerializer(serializers.Serializer[Any]):
     competence = serializers.CharField()
 
 
+class TraceOutcomeSerializer(serializers.ModelSerializer[LearningOutcome]):
+    class Meta:
+        model = LearningOutcome
+        fields = ["uuid", "code", "text"]
+        read_only_fields = fields
+
+
+class TraceComponentSerializer(serializers.ModelSerializer[EssentialComponent]):
+    class Meta:
+        model = EssentialComponent
+        fields = ["id", "code", "text"]
+        read_only_fields = fields
+
+
+class TraceProfessionalSituationSerializer(serializers.ModelSerializer[ProfessionalSituation]):
+    class Meta:
+        model = ProfessionalSituation
+        fields = ["uuid", "code", "text"]
+        read_only_fields = fields
+
+
 class TraceSerializer(serializers.ModelSerializer[Trace]):
     """Trace telle qu'on la lit."""
+
+    outcomes = TraceOutcomeSerializer(many=True, read_only=True)
+    components = TraceComponentSerializer(many=True, read_only=True)
+    professional_situations = TraceProfessionalSituationSerializer(many=True, read_only=True)
 
     situation = SituationRefSerializer(read_only=True)
     owner = TraceOwnerSerializer(read_only=True)
@@ -85,6 +113,9 @@ class TraceSerializer(serializers.ModelSerializer[Trace]):
             "captured_at",
             "situation",
             "owner",
+            "outcomes",
+            "components",
+            "professional_situations",
             "files",
             "contextualization",
             "context_status",
@@ -125,7 +156,38 @@ class _SituationChoice(serializers.PrimaryKeyRelatedField[Situation]):
         return situation
 
 
-class TraceCreateSerializer(serializers.ModelSerializer[Trace]):
+class _ReferentialLinks(serializers.ModelSerializer[Trace]):
+    """Ce que la trace montre : AC, CE et situations professionnelles ouverts pour l'étudiant (ceux de son PAÉ)."""
+
+    outcomes = serializers.PrimaryKeyRelatedField[LearningOutcome](
+        many=True, required=False, queryset=LearningOutcome.objects.select_related("level")
+    )
+    components = serializers.PrimaryKeyRelatedField[EssentialComponent](
+        many=True, required=False, queryset=EssentialComponent.objects.all()
+    )
+    professional_situations = serializers.PrimaryKeyRelatedField[ProfessionalSituation](
+        many=True, required=False, queryset=ProfessionalSituation.objects.all()
+    )
+
+    def validate_links(self, attrs: dict[str, Any], owner: User) -> None:
+        if not any(attrs.get(k) for k in ("outcomes", "components", "professional_situations")):
+            return
+        enrollment = current_enrollment(owner)
+        competences = set(open_competences(enrollment).values_list("pk", flat=True))
+        level = open_level(enrollment)
+        if any(o.level.competence_id not in competences or o.level.number > level for o in attrs.get("outcomes", [])):
+            raise serializers.ValidationError(
+                {"outcomes": "Choisissez des AC de votre PAÉ (compétences et niveaux ouverts)."}
+            )
+        if any(c.competence_id not in competences for c in attrs.get("components", [])):
+            raise serializers.ValidationError({"components": "Choisissez des CE des compétences de votre PAÉ."})
+        if any(p.competence_id not in competences for p in attrs.get("professional_situations", [])):
+            raise serializers.ValidationError(
+                {"professional_situations": "Choisissez des situations professionnelles des compétences de votre PAÉ."}
+            )
+
+
+class TraceCreateSerializer(_ReferentialLinks):
     """Dépôt d'une trace (multipart)."""
 
     situation = _SituationChoice()
@@ -133,18 +195,32 @@ class TraceCreateSerializer(serializers.ModelSerializer[Trace]):
 
     class Meta:
         model = Trace
-        fields = ["situation", "title", "body", "url", "client_uuid", "files"]
+        fields = [
+            "situation",
+            "title",
+            "body",
+            "url",
+            "client_uuid",
+            "files",
+            "outcomes",
+            "components",
+            "professional_situations",
+        ]
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         if not (attrs.get("body", "").strip() or attrs.get("url") or attrs.get("files")):
             raise serializers.ValidationError("Ajoutez un texte, un lien ou au moins un fichier.")
+        self.validate_links(attrs, cast(User, self.context["request"].user))
         return attrs
 
     def create(self, validated_data: dict[str, Any]) -> Trace:
         user = cast(User, self.context["request"].user)
         uploads = validated_data.pop("files", [])
+        links = {k: validated_data.pop(k, []) for k in ("outcomes", "components", "professional_situations")}
         with transaction.atomic():
             trace = Trace.objects.create(owner=user, **validated_data)
+            for name, values in links.items():
+                getattr(trace, name).set(values)
             for order, upload in enumerate(uploads):
                 try:
                     stored = store_upload(upload, user=user)
@@ -164,7 +240,7 @@ class CaptionSerializer(serializers.Serializer[dict[str, Any]]):
     caption = serializers.CharField(max_length=255, allow_blank=True)
 
 
-class TraceUpdateSerializer(serializers.ModelSerializer[Trace]):
+class TraceUpdateSerializer(_ReferentialLinks):
     """Modification (JSON) : textes, situation, contextualisation, légendes."""
 
     situation = _SituationChoice(required=False)
@@ -173,7 +249,17 @@ class TraceUpdateSerializer(serializers.ModelSerializer[Trace]):
 
     class Meta:
         model = Trace
-        fields = ["situation", "title", "body", "url", "contextualization", "captions"]
+        fields = [
+            "situation",
+            "title",
+            "body",
+            "url",
+            "contextualization",
+            "captions",
+            "outcomes",
+            "components",
+            "professional_situations",
+        ]
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         trace = cast(Trace, self.instance)
@@ -183,6 +269,7 @@ class TraceUpdateSerializer(serializers.ModelSerializer[Trace]):
             raise serializers.ValidationError("Ajoutez un texte, un lien ou au moins un fichier.")
         if "context" in attrs:
             attrs["context"] = {q: attrs["context"].get(q, "").strip() for q in CONTEXT_QUESTIONS}
+        self.validate_links(attrs, trace.owner)
         return attrs
 
     def update(self, instance: Trace, validated_data: dict[str, Any]) -> Trace:
