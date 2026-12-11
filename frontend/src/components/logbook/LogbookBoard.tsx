@@ -1,0 +1,390 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useId, useState, type DragEvent, type FormEvent } from "react";
+
+import { getV1TasksListQueryKey, useV1TasksList, useV1TracesList, v1TasksCreate, v1TasksDestroy, v1TasksPartialUpdate } from "../../lib/api/generated/endpoints/v1/v1";
+import type { PatchedTask, Task, TaskStatusEnum } from "../../lib/api/generated/model";
+import { COLUMNS, column, moves, nextOrder, statusOf } from "../../lib/logbook";
+import { apiErrorMessages } from "../../lib/situations";
+import { formatDate } from "../../lib/traces";
+import { BUTTON_PRIMARY, BUTTON_SECONDARY, INPUT } from "../../lib/ui";
+import { Modal } from "../ui/Modal";
+
+const COLUMN_STYLES: Record<TaskStatusEnum, string> = {
+  todo: "border-trait bg-white",
+  doing: "border-vernis/40 bg-vernis-soft",
+  done: "border-trait bg-papier",
+  abandoned: "border-dashed border-slate-300 bg-transparent",
+};
+
+/**
+ * Carnet de suivi d'un étudiant dans une situation : ses tâches en Kanban (à faire, en cours, fait, piste abandonnée)
+ * ou en liste. L'étudiant crée et déplace ses tâches ; l'équipe les lit.
+ */
+export function LogbookBoard({ situation, student, editable }: { situation: string; student?: string; editable: boolean }) {
+  const params = student ? { situation, student } : { situation };
+  const key = getV1TasksListQueryKey(params);
+  const queryClient = useQueryClient();
+  const tasks = useV1TasksList(params);
+  const [view, setView] = useState<"kanban" | "liste">("kanban");
+  const [editing, setEditing] = useState<Task | null>(null);
+  const [dragged, setDragged] = useState<string | null>(null);
+
+  const replace = (task: Task) => queryClient.setQueryData<Task[]>(key, (old) => old?.map((t) => (t.uuid === task.uuid ? task : t)));
+  const patch = useMutation({
+    mutationFn: ({ uuid, ...fields }: PatchedTask & { uuid: string }) => v1TasksPartialUpdate(uuid, fields),
+    onMutate: ({ uuid, ...fields }) => {
+      // Le déplacement s'affiche tout de suite ; le serveur confirme (date de fin réelle comprise).
+      const before = queryClient.getQueryData<Task[]>(key);
+      queryClient.setQueryData<Task[]>(key, (old) => old?.map((t) => (t.uuid === uuid ? { ...t, ...fields } : t)));
+      return { before };
+    },
+    onError: (_e, _v, context) => queryClient.setQueryData(key, context?.before),
+    onSuccess: replace,
+  });
+
+  if (tasks.isError) return <p role="alert">Impossible de charger le carnet.</p>;
+  if (!tasks.data) return <p role="status">Chargement du carnet…</p>;
+  const all = tasks.data;
+
+  const move = (task: Task, to: TaskStatusEnum) => patch.mutate({ uuid: task.uuid, status: to, order: nextOrder(all, to) });
+  const drop = (to: TaskStatusEnum) => (e: DragEvent) => {
+    e.preventDefault();
+    const task = all.find((t) => t.uuid === (e.dataTransfer.getData("text/plain") || dragged));
+    setDragged(null);
+    if (task && statusOf(task) !== to) move(task, to);
+  };
+
+  return (
+    <section aria-labelledby="titre-carnet" className="space-y-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 id="titre-carnet" className="text-xl font-semibold">
+          Carnet de suivi
+        </h2>
+        <div role="group" aria-label="Affichage du carnet" className="inline-flex overflow-hidden rounded-md border border-trait text-sm">
+          {(["kanban", "liste"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={view === v}
+              onClick={() => setView(v)}
+              className={`px-3 py-1 ${view === v ? "bg-encre text-white" : "bg-white text-encre hover:bg-papier"}`}
+            >
+              {v === "kanban" ? "Tableau" : "Liste"}
+            </button>
+          ))}
+        </div>
+      </div>
+      {editable && (
+        <p className="max-w-3xl text-sm text-slate-700">
+          Notez ce que vous avez à faire dans la SAÉ, puis faites avancer chaque tâche. Une piste abandonnée reste visible : elle raconte aussi votre
+          démarche.
+        </p>
+      )}
+      {patch.isError && (
+        <p role="alert" className="text-red-800">
+          {apiErrorMessages(patch.error).join(" ")}
+        </p>
+      )}
+
+      {view === "kanban" ? (
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          {COLUMNS.map((c) => {
+            const items = column(all, c.status);
+            return (
+              <section
+                key={c.status}
+                aria-label={`${c.label} (${items.length})`}
+                onDragOver={editable ? (e) => e.preventDefault() : undefined}
+                onDrop={editable ? drop(c.status) : undefined}
+                className={`flex min-h-40 flex-col gap-2 rounded-lg border p-2.5 ${COLUMN_STYLES[c.status]}`}
+              >
+                <h3 className="flex items-baseline justify-between px-1 font-semibold">
+                  {c.label}
+                  <span className="text-sm font-normal text-slate-600">{items.length}</span>
+                </h3>
+                {c.status === "todo" && editable && <NewTask situation={situation} order={nextOrder(all, "todo")} listKey={key} />}
+                <ul className="flex flex-col gap-2">
+                  {items.map((t) => (
+                    <TaskCard
+                      key={t.uuid}
+                      task={t}
+                      editable={editable}
+                      onOpen={() => setEditing(t)}
+                      onMove={(to) => move(t, to)}
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData("text/plain", t.uuid);
+                        e.dataTransfer.effectAllowed = "move";
+                        setDragged(t.uuid);
+                      }}
+                    />
+                  ))}
+                </ul>
+                {items.length === 0 && c.status !== "todo" && <p className="px-1 text-sm text-slate-500">Aucune tâche.</p>}
+              </section>
+            );
+          })}
+        </div>
+      ) : (
+        <TaskList tasks={all} editable={editable} situation={situation} listKey={key} onOpen={setEditing} />
+      )}
+
+      <Modal open={editing !== null} title={editable ? "Modifier la tâche" : "Tâche"} onClose={() => setEditing(null)}>
+        {editing && <TaskEditor task={editing} situation={situation} editable={editable} listKey={key} onDone={() => setEditing(null)} />}
+      </Modal>
+    </section>
+  );
+}
+
+function TaskCard({
+  task: t,
+  editable,
+  onOpen,
+  onMove,
+  onDragStart,
+}: {
+  task: Task;
+  editable: boolean;
+  onOpen: () => void;
+  onMove: (to: TaskStatusEnum) => void;
+  onDragStart: (e: DragEvent) => void;
+}) {
+  const status = statusOf(t);
+  return (
+    <li
+      draggable={editable}
+      onDragStart={editable ? onDragStart : undefined}
+      className={`rounded-md border border-trait bg-white p-2.5 shadow-sm ${editable ? "cursor-grab active:cursor-grabbing" : ""} ${status === "abandoned" ? "opacity-75" : ""}`}
+    >
+      <button type="button" onClick={onOpen} className={`text-left font-medium hover:text-vernis ${status === "abandoned" ? "line-through decoration-slate-400" : ""}`}>
+        {t.title}
+      </button>
+      <TaskMeta task={t} />
+      {editable && (
+        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+          {moves(status).map((m) => (
+            <button key={m.to} type="button" onClick={() => onMove(m.to)} className="text-vernis underline underline-offset-2" aria-label={`${m.label} : ${t.title}`}>
+              {m.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </li>
+  );
+}
+
+function TaskMeta({ task: t }: { task: Task }) {
+  const parts: string[] = [];
+  if (t.planned_start || t.planned_end) {
+    parts.push(`prévu ${t.planned_start ? `du ${formatDate(t.planned_start)} ` : ""}${t.planned_end ? `au ${formatDate(t.planned_end)}` : ""}`.trim());
+  }
+  if (t.done_on) parts.push(`fait le ${formatDate(t.done_on)}`);
+  if (t.trace_details.length) parts.push(`${t.trace_details.length} trace${t.trace_details.length > 1 ? "s" : ""}`);
+  if (parts.length === 0) return null;
+  return <p className="mt-1 text-sm text-slate-600">{parts.join(", ")}</p>;
+}
+
+function NewTask({ situation, order, listKey }: { situation: string; order: number; listKey: readonly unknown[] }) {
+  const id = useId();
+  const queryClient = useQueryClient();
+  const [title, setTitle] = useState("");
+  const create = useMutation({
+    mutationFn: () => v1TasksCreate({ situation, title: title.trim(), status: "todo", order }),
+    onSuccess: (task) => {
+      queryClient.setQueryData<Task[]>(listKey, (old) => [...(old ?? []), task]);
+      setTitle("");
+    },
+  });
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (title.trim()) create.mutate();
+  };
+  return (
+    <form onSubmit={submit} className="flex gap-2">
+      <label htmlFor={id} className="sr-only">
+        Nouvelle tâche
+      </label>
+      <input id={id} className={`${INPUT} min-w-0 flex-1`} placeholder="Nouvelle tâche…" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} />
+      <button type="submit" className={BUTTON_SECONDARY} disabled={!title.trim() || create.isPending}>
+        Ajouter
+      </button>
+      {create.isError && (
+        <p role="alert" className="text-red-800">
+          {apiErrorMessages(create.error).join(" ")}
+        </p>
+      )}
+    </form>
+  );
+}
+
+function TaskList({
+  tasks,
+  editable,
+  situation,
+  listKey,
+  onOpen,
+}: {
+  tasks: readonly Task[];
+  editable: boolean;
+  situation: string;
+  listKey: readonly unknown[];
+  onOpen: (t: Task) => void;
+}) {
+  return (
+    <div className="space-y-4">
+      {editable && <NewTask situation={situation} order={nextOrder(tasks, "todo")} listKey={listKey} />}
+      {COLUMNS.map((c) => {
+        const items = column(tasks, c.status);
+        if (items.length === 0) return null;
+        return (
+          <section key={c.status} aria-label={`${c.label} (${items.length})`}>
+            <h3 className="mb-1 font-semibold">
+              {c.label} <span className="font-normal text-slate-600">({items.length})</span>
+            </h3>
+            <ul className="divide-y divide-trait rounded-md border border-trait bg-white">
+              {items.map((t) => (
+                <li key={t.uuid} className="px-3 py-2">
+                  <button type="button" onClick={() => onOpen(t)} className="text-left font-medium hover:text-vernis">
+                    {t.title}
+                  </button>
+                  <TaskMeta task={t} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+      {tasks.length === 0 && <p className="text-slate-600">Aucune tâche pour l'instant.</p>}
+    </div>
+  );
+}
+
+function TaskEditor({
+  task,
+  situation,
+  editable,
+  listKey,
+  onDone,
+}: {
+  task: Task;
+  situation: string;
+  editable: boolean;
+  listKey: readonly unknown[];
+  onDone: () => void;
+}) {
+  const id = useId();
+  const queryClient = useQueryClient();
+  const traces = useV1TracesList({ situation }, { query: { enabled: editable } });
+  const [title, setTitle] = useState(task.title);
+  const [notes, setNotes] = useState(task.notes ?? "");
+  const [start, setStart] = useState(task.planned_start ?? "");
+  const [end, setEnd] = useState(task.planned_end ?? "");
+  const [linked, setLinked] = useState<string[]>(task.traces ?? task.trace_details.map((t) => t.uuid));
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const save = useMutation({
+    mutationFn: () =>
+      v1TasksPartialUpdate(task.uuid, { title: title.trim(), notes, planned_start: start || null, planned_end: end || null, traces: linked }),
+    onSuccess: (saved) => {
+      queryClient.setQueryData<Task[]>(listKey, (old) => old?.map((t) => (t.uuid === saved.uuid ? saved : t)));
+      onDone();
+    },
+  });
+  const remove = useMutation({
+    mutationFn: () => v1TasksDestroy(task.uuid),
+    onSuccess: () => {
+      queryClient.setQueryData<Task[]>(listKey, (old) => old?.filter((t) => t.uuid !== task.uuid));
+      onDone();
+    },
+  });
+
+  if (!editable) {
+    return (
+      <div className="space-y-2">
+        <p className="font-medium">{task.title}</p>
+        <TaskMeta task={task} />
+        {task.notes && <p className="whitespace-pre-line">{task.notes}</p>}
+        {task.trace_details.length > 0 && (
+          <ul className="list-disc pl-5">
+            {task.trace_details.map((t) => (
+              <li key={t.uuid}>{t.title}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
+  }
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    save.mutate();
+  };
+  return (
+    <form onSubmit={submit} className="space-y-3">
+      <div className="flex flex-col gap-1">
+        <label htmlFor={`${id}-titre`} className="font-medium">
+          Titre
+        </label>
+        <input id={`${id}-titre`} className={INPUT} required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} />
+      </div>
+      <div className="flex flex-col gap-1">
+        <label htmlFor={`${id}-notes`} className="font-medium">
+          Notes
+        </label>
+        <textarea id={`${id}-notes`} className={INPUT} rows={3} maxLength={5000} value={notes} onChange={(e) => setNotes(e.target.value)} />
+      </div>
+      <div className="flex flex-wrap gap-4">
+        <div className="flex flex-col gap-1">
+          <label htmlFor={`${id}-debut`} className="font-medium">
+            Début prévu
+          </label>
+          <input id={`${id}-debut`} type="date" className={INPUT} value={start} onChange={(e) => setStart(e.target.value)} />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor={`${id}-fin`} className="font-medium">
+            Fin prévue
+          </label>
+          <input id={`${id}-fin`} type="date" className={INPUT} min={start || undefined} value={end} onChange={(e) => setEnd(e.target.value)} />
+        </div>
+      </div>
+      <fieldset className="space-y-1">
+        <legend className="font-medium">Traces rattachées</legend>
+        {traces.data && traces.data.results.length === 0 && <p className="text-sm text-slate-600">Aucune trace déposée dans cette situation.</p>}
+        {traces.data?.results.map((tr) => (
+          <label key={tr.uuid} className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={linked.includes(tr.uuid)}
+              onChange={(e) => setLinked(e.target.checked ? [...linked, tr.uuid] : linked.filter((u) => u !== tr.uuid))}
+            />
+            {tr.title}
+          </label>
+        ))}
+      </fieldset>
+      {(save.isError || remove.isError) && (
+        <p role="alert" className="text-red-800">
+          {apiErrorMessages(save.error ?? remove.error).join(" ")}
+        </p>
+      )}
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="submit" className={BUTTON_PRIMARY} disabled={save.isPending}>
+          Enregistrer
+        </button>
+        {confirmDelete ? (
+          <>
+            <span className="text-sm">Supprimer définitivement cette tâche ?</span>
+            <button type="button" className="text-sm font-semibold text-red-800 underline" onClick={() => remove.mutate()} disabled={remove.isPending}>
+              Oui, supprimer
+            </button>
+            <button type="button" className="text-sm underline" onClick={() => setConfirmDelete(false)}>
+              Non
+            </button>
+          </>
+        ) : (
+          <button type="button" className="ml-auto text-sm text-red-800 underline" onClick={() => setConfirmDelete(true)}>
+            Supprimer la tâche
+          </button>
+        )}
+      </div>
+    </form>
+  );
+}

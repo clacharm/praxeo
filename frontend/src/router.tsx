@@ -13,6 +13,7 @@ const PaePage = lazy(() => import("./pages/PaePage"));
 const PortfolioPage = lazy(() => import("./pages/PortfolioPage"));
 const ProofPage = lazy(() => import("./pages/ProofPage"));
 const AssessmentPage = lazy(() => import("./pages/AssessmentPage"));
+const LogbookPage = lazy(() => import("./pages/LogbookPage"));
 const RegressionsPage = lazy(() => import("./pages/RegressionsPage"));
 const SituationsPage = lazy(() => import("./pages/SituationsPage"));
 const SituationPage = lazy(() => import("./pages/SituationPage"));
@@ -33,6 +34,7 @@ export const routes: RouteObject[] = [
       { path: "pae/:uuid", element: <PortfolioPage /> },
       { path: "preuves/:uuid", element: <ProofPage /> },
       { path: "situations/:uuid/evaluations/:student", element: <AssessmentPage /> },
+      { path: "situations/:uuid/carnets/:student", element: <LogbookPage /> },
       { path: "regressions", element: <RegressionsPage /> },
       { path: "situations", element: <SituationsPage /> },
       { path: "situations/:uuid", element: <SituationPage /> },

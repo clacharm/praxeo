@@ -107,6 +107,7 @@ describe("fiche étudiant", () => {
     // Ses SAÉ : vers son suivi dans la SAÉ, et vers son évaluation.
     const saes = screen.getByRole("region", { name: "SAÉ et situations suivies" });
     expect(within(saes).getByRole("link", { name: "SAÉ 1.01" })).toHaveAttribute("href", "/situations/x1?onglet=suivi&groupe=tous&nom=Martin");
+    expect(within(saes).getByRole("link", { name: "Carnet dans SAÉ 1.01" })).toHaveAttribute("href", "/situations/x1/carnets/s1");
     expect(within(saes).getByRole("link", { name: "Évaluer dans SAÉ 1.01" })).toHaveAttribute("href", "/situations/x1/evaluations/s1");
     expect(within(saes).getByText("S1 · 2026-2027")).toBeInTheDocument();
     expect(calls.some((c) => c.params?.audience_of === "s1" && c.params?.origin === "institutional")).toBe(true);

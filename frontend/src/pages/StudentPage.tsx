@@ -73,8 +73,15 @@ export default function StudentPage() {
                     </Link>
                     <span className="text-sm text-slate-600">{sae.semester_label}</span>
                     <Link
-                      to={`/situations/${sae.uuid}/evaluations/${student.uuid}`}
+                      to={`/situations/${sae.uuid}/carnets/${student.uuid}`}
                       className="ml-auto text-sm text-vernis underline underline-offset-2"
+                      aria-label={`Carnet dans ${sae.title}`}
+                    >
+                      Carnet
+                    </Link>
+                    <Link
+                      to={`/situations/${sae.uuid}/evaluations/${student.uuid}`}
+                      className="text-sm text-vernis underline underline-offset-2"
                       aria-label={`Évaluer dans ${sae.title}`}
                     >
                       Évaluer

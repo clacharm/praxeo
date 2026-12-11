@@ -65,6 +65,9 @@ function StudentLinks({ situation, entry: r }: { situation: string; entry: Roste
       <Link to={`/situations/${situation}/evaluations/${r.student.uuid}`} className="text-vernis underline underline-offset-2" aria-label={`Évaluer ${who}`}>
         Évaluer
       </Link>
+      <Link to={`/situations/${situation}/carnets/${r.student.uuid}`} className="text-vernis underline underline-offset-2" aria-label={`Carnet de ${who}`}>
+        Carnet
+      </Link>
       <Link to={`/etudiants/${r.student.uuid}`} className="text-vernis underline underline-offset-2" aria-label={`Fiche et PAÉ de ${who}`}>
         Fiche et PAÉ
       </Link>

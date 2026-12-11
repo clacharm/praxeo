@@ -643,6 +643,75 @@ PROOFS = [
     ),
 ]
 
+
+@dataclass(frozen=True)
+class TaskData:
+    """Tâche du carnet de suivi (Kanban) d'un étudiant dans une SAÉ."""
+
+    student: str
+    sae: str
+    title: str
+    status: str  # todo, doing, done, abandoned
+    start: date | None = None
+    end: date | None = None
+    done: date | None = None  # date de fin réelle, pour une tâche faite
+    traces: tuple[str, ...] = ()  # clés de traces
+    notes: str = ""
+
+
+TASKS = [
+    TaskData(
+        NATHAN,
+        "sae301",
+        "Schéma de la carte capteur",
+        "done",
+        date(2026, 9, 23),
+        date(2026, 9, 30),
+        date(2026, 9, 30),
+        ("schema-capteur",),
+    ),
+    TaskData(
+        NATHAN,
+        "sae301",
+        "Choisir le microcontrôleur",
+        "done",
+        date(2026, 9, 30),
+        date(2026, 10, 6),
+        date(2026, 10, 6),
+        ("choix-mcu",),
+    ),
+    TaskData(
+        NATHAN,
+        "sae301",
+        "Liaison LoRa vers la passerelle",
+        "abandoned",
+        date(2026, 10, 6),
+        date(2026, 10, 13),
+        notes="Pas de passerelle LoRa disponible à l'IUT : on reste en Wi-Fi.",
+    ),
+    TaskData(
+        NATHAN,
+        "sae301",
+        "Écrire le plan de tests",
+        "done",
+        date(2026, 10, 13),
+        date(2026, 10, 20),
+        date(2026, 10, 20),
+        ("plan-tests",),
+    ),
+    TaskData(
+        NATHAN,
+        "sae301",
+        "Valider la mesure sur 24 h",
+        "doing",
+        date(2026, 11, 30),
+        date(2026, 12, 11),
+        traces=("courbe",),
+    ),
+    TaskData(NATHAN, "sae301", "Mesurer l'autonomie sur batterie", "todo", date(2026, 12, 14), date(2026, 12, 18)),
+    TaskData(NATHAN, "sae301", "Préparer la soutenance", "todo", date(2027, 1, 4), date(2027, 1, 15)),
+]
+
 # (étudiant, code d'AC, valeur, SAÉ ou None pour un positionnement global)
 POSITIONINGS = [
     (FRANCK, "AC12.01", "acquired", "sae102"),
