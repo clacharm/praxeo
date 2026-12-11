@@ -156,7 +156,7 @@ export function RecentDeposits({ situation, students }: { situation: string; stu
     ...(proofs.data?.results ?? []).map((p): Deposit => ({ kind: "proof", at: p.created_at, item: p })),
     ...(withTraces ? (traces.data?.results ?? []) : []).map((t): Deposit => ({ kind: "trace", at: t.created_at, item: t })),
   ]
-    .filter((d) => students.has(d.kind === "proof" ? d.item.trace.owner.uuid : d.item.owner.uuid))
+    .filter((d) => students.has(d.kind === "proof" ? d.item.student.uuid : d.item.owner.uuid))
     .sort((a, b) => b.at.localeCompare(a.at));
 
   return (
@@ -173,7 +173,7 @@ export function RecentDeposits({ situation, students }: { situation: string; stu
       ) : (
         <ul aria-label="Derniers dépôts" className="divide-y divide-trait rounded-md border border-trait bg-white">
           {deposits.map((d) => {
-            const owner = d.kind === "proof" ? d.item.trace.owner : d.item.owner;
+            const owner = d.kind === "proof" ? d.item.student : d.item.owner;
             return (
               <li key={`${d.kind}-${d.item.uuid}`} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2">
                 <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${d.kind === "proof" ? "bg-vernis-soft text-vernis" : "bg-papier text-slate-700"}`}>
@@ -183,7 +183,7 @@ export function RecentDeposits({ situation, students }: { situation: string; stu
                   to={d.kind === "proof" ? `/preuves/${d.item.uuid}` : `/traces/${d.item.uuid}`}
                   className="font-medium text-vernis underline decoration-trait underline-offset-2 hover:decoration-vernis"
                 >
-                  {d.kind === "proof" ? d.item.trace.title : d.item.title}
+                  {d.item.title}
                 </Link>
                 <span className="text-sm text-slate-700">
                   {owner.first_name} {owner.last_name}

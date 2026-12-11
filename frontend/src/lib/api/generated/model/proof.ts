@@ -10,16 +10,21 @@ import type { ComponentRef } from './componentRef';
 import type { OutcomeRef } from './outcomeRef';
 import type { ProofAnalysis } from './proofAnalysis';
 import type { ProofStatusEnum } from './proofStatusEnum';
+import type { SituationRef } from './situationRef';
 import type { Trace } from './trace';
+import type { TraceOwner } from './traceOwner';
 
 /**
- * Preuve telle qu'on la lit, avec sa trace.
+ * Preuve telle qu'on la lit, avec ses traces et les SAÉ dont elle est issue.
  */
 export interface Proof {
   readonly uuid: string;
   readonly portfolio: string;
   readonly competence: CompetenceRef;
-  readonly trace: Trace;
+  readonly student: TraceOwner;
+  readonly title: string;
+  readonly traces: readonly Trace[];
+  readonly situations: readonly SituationRef[];
   readonly outcomes: readonly OutcomeRef[];
   readonly components: readonly ComponentRef[];
   readonly analysis: ProofAnalysis;

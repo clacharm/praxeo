@@ -16,7 +16,7 @@ from apps.traces.models import StoredFile, Trace, TraceFile
 from tests.factories import (
     UserFactory,
 )
-from tests.pae.world import ANALYSIS, World, portfolio, proof
+from tests.pae.world import ANALYSIS, DONE, World, portfolio, proof
 
 pytestmark = [pytest.mark.django_db]
 
@@ -25,7 +25,7 @@ PROOFS = "/api/v1/proofs/"
 
 
 def create(client, world: World, **data):
-    payload = {"portfolio": str(portfolio(world).pk), "trace": str(world.trace.pk), **data}
+    payload = {"portfolio": str(portfolio(world).pk), "traces": [str(world.trace.pk)], **data}
     return client.post(PROOFS, payload, content_type="application/json")
 
 
@@ -54,7 +54,9 @@ def test_ouverture_idempotente(world):
     assert Portfolio.objects.count() == 2
     p = Portfolio.objects.get(student=world.alice, competence=world.design)
     assert str(p) == f"{world.alice} · Concevoir"
-    assert str(proof(world)) == f"Prototype → {p}"
+    made = proof(world)
+    assert str(made) == f"Prototype → {p}"
+    assert str(made.links.get()) == f"{world.trace} ∈ {made}"
 
 
 @pytest.mark.api
@@ -229,7 +231,7 @@ def test_ajout_d_une_preuve(client, world):
     assert [o["code"] for o in data["outcomes"]] == ["AC11.01"]
     assert [c["code"] for c in data["components"]] == ["CE1.01"]
     assert data["competence"]["short_name"] == "Concevoir"
-    assert data["trace"]["uuid"] == str(world.trace.pk)
+    assert [t["uuid"] for t in data["traces"]] == [str(world.trace.pk)]
     assert data["can_edit"] is True
     second = create(client, world).json()  # même trace, même PAÉ : un autre usage
     assert (second["order"], second["status"]) == (1, "incomplete")
@@ -245,11 +247,11 @@ def test_ajout_refuse(client, world, case):
     client.force_login(world.alice)
     data: dict[str, Any] = {}
     if case == "trace_d_un_autre":
-        data["trace"] = str(Trace.objects.create(owner=promo.bruno.student, situation=world.sae, body="b").pk)
+        data["traces"] = [str(Trace.objects.create(owner=promo.bruno.student, situation=world.sae, body="b").pk)]
     elif case == "trace_supprimee":
-        data["trace"] = str(
-            Trace.objects.create(owner=world.alice, situation=world.sae, body="d", deleted_at=timezone.now()).pk
-        )
+        data["traces"] = [
+            str(Trace.objects.create(owner=world.alice, situation=world.sae, body="d", deleted_at=timezone.now()).pk)
+        ]
     elif case == "pae_d_un_autre":
         data["portfolio"] = str(portfolio(world, student=promo.bruno.student).pk)
     elif case == "ac_autre_competence":
@@ -276,16 +278,21 @@ def test_modification_et_statut(client, world):
     client.force_login(world.alice)
     url = f"{PROOFS}{p.pk}/"
     assert client.get(url).json()["status"] == "incomplete"
-    other = Trace.objects.create(owner=world.alice, situation=world.sae, body="autre")
+    other = portfolio(world, competence=world.verify)
     response = client.patch(
         url,
-        {"analysis": ANALYSIS, "outcomes": [str(world.a1.pk), str(world.a2.pk)], "order": 4, "trace": str(other.pk)},
+        {
+            "analysis": ANALYSIS,
+            "outcomes": [str(world.a1.pk), str(world.a2.pk)],
+            "order": 4,
+            "portfolio": str(other.pk),
+        },
         content_type="application/json",
     )
     assert response.status_code == 200, response.content
     assert (response.json()["status"], response.json()["order"]) == ("complete", 4)
     p.refresh_from_db()
-    assert p.trace_id == world.trace.pk  # la trace d'une preuve ne change pas
+    assert p.portfolio_id != other.pk  # le PAÉ d'une preuve ne change pas
     # La contextualisation de la trace compte : la décontextualiser rend la preuve incomplète.
     Trace.objects.filter(pk=world.trace.pk).update(context_status="to_contextualize")
     assert client.get(url).json()["status"] == "incomplete"
@@ -373,3 +380,102 @@ def test_admin(admin_client, world):
         f"/admin/pae/proof/{p.pk}/change/",
     ):
         assert admin_client.get(url).status_code == 200, url
+
+
+# --- Preuves à plusieurs traces -----------------------------------------------------------
+
+
+def s3_trace(world: World, **kwargs: Any) -> tuple[Situation, Trace]:
+    """Une SAÉ d'un autre semestre, hors du public d'Alice, où elle a pourtant une trace (reprise d'un dépôt)."""
+    sae = Situation.objects.create(
+        department=world.promo.geii, kind="sae", origin="institutional", semester=world.promo.s3, title="SAÉ 3.01"
+    )
+    fields = {"title": "Mesures", "body": "y", "context": DONE, "context_status": "done", **kwargs}
+    return sae, Trace.objects.create(owner=world.alice, situation=sae, **fields)
+
+
+@pytest.mark.api
+def test_preuve_de_plusieurs_traces_de_plusieurs_sae(client, world):
+    sae3, mesures = s3_trace(world)
+    mesures.outcomes.set([world.a2])
+    world.trace.outcomes.set([world.a1])
+    mesures.components.set([world.ce1])
+    client.force_login(world.alice)
+    response = create(client, world, traces=[str(mesures.pk), str(world.trace.pk)])
+    assert response.status_code == 201, response.content
+    body = response.json()
+    assert body["title"] == "Mesures"  # par défaut, celui de la première trace
+    assert [t["title"] for t in body["traces"]] == ["Mesures", "Prototype"]
+    assert [s["title"] for s in body["situations"]] == ["SAÉ 3.01", "SAÉ 1.01"]
+    assert {o["code"] for o in body["outcomes"]} == {"AC11.01", "AC11.02"}
+    assert [c["code"] for c in body["components"]] == ["CE1.01"]
+    assert body["student"]["uuid"] == str(world.alice.uuid)
+    # Les filtres par trace et par situation trouvent la preuve par n'importe laquelle de ses traces.
+    for query in (f"trace={mesures.pk}", f"situation={sae3.pk}", f"situation={world.sae.pk}"):
+        assert client.get(f"{PROOFS}?{query}").json()["count"] == 1, query
+    assert client.get(f"{PROOFS}?situation=pas-un-uuid").json()["count"] == 0
+    # Les deux traces savent qu'elles servent de preuve, et ne peuvent plus être supprimées.
+    assert client.get(f"/api/v1/traces/{mesures.pk}/").json()["uses"][0]["proof"] == body["uuid"]
+    assert client.delete(f"/api/v1/traces/{mesures.pk}/").status_code == 400
+
+
+@pytest.mark.api
+def test_titre_et_traces_modifiables(client, world):
+    p = proof(world, outcomes=[world.a1], analysis=ANALYSIS)
+    _, mesures = s3_trace(world, context_status="to_contextualize")
+    client.force_login(world.alice)
+    url = f"{PROOFS}{p.pk}/"
+    assert client.get(url).json()["status"] == "complete"
+    payload = {"title": "  Un prototype mesuré  ", "traces": [str(mesures.pk), str(world.trace.pk)]}
+    response = client.patch(url, payload, content_type="application/json")
+    assert response.status_code == 200, response.content
+    body = response.json()
+    assert body["title"] == "Un prototype mesuré"
+    assert [t["title"] for t in body["traces"]] == ["Mesures", "Prototype"]
+    assert body["status"] == "incomplete"  # une des traces n'est pas contextualisée
+    response = client.patch(url, {"traces": [str(world.trace.pk)]}, content_type="application/json")
+    assert [t["title"] for t in response.json()["traces"]] == ["Prototype"]
+    assert response.json()["status"] == "complete"
+
+
+@pytest.mark.api
+def test_traces_d_une_preuve_validees(client, world):
+    promo = world.promo
+    bruno_trace = Trace.objects.create(owner=promo.bruno.student, situation=world.sae, title="Bruno", body="z")
+    deleted = Trace.objects.create(owner=world.alice, situation=world.sae, body="d", deleted_at=timezone.now())
+    client.force_login(world.alice)
+    trace = str(world.trace.pk)
+    for traces in ([], [trace, trace], [str(bruno_trace.pk)], [str(deleted.pk)]):
+        response = create(client, world, traces=traces)
+        assert response.status_code == 400, traces
+        assert "traces" in response.json()
+    assert create(client, world, title="   ").status_code == 400
+    assert not Proof.objects.exists()
+
+
+@pytest.mark.security
+def test_preuve_vue_par_l_equipe_de_chacune_de_ses_sae(client, world):
+    promo = world.promo
+    sae3, mesures = s3_trace(world)
+    p = proof(world, traces=[mesures])
+    # L'équipe de la SAÉ 3.01 ne suit pas Alice, mais une trace de la preuve vient de sa SAÉ.
+    client.force_login(promo.staff(Role.SITUATION_TEACHER, ScopeType.SITUATION, sae3.pk))
+    assert [r["uuid"] for r in client.get(PROOFS).json()["results"]] == [str(p.pk)]
+    assert client.get(PORTFOLIOS).json()["count"] == 0
+    response = client.get(f"{PROOFS}{p.pk}/").json()
+    assert [t["title"] for t in response["traces"]] == ["Prototype", "Mesures"]
+    assert response["can_edit"] is False
+
+
+@pytest.mark.api
+def test_traces_supprimees_d_une_preuve(client, world):
+    _, mesures = s3_trace(world)
+    p = proof(world, traces=[mesures], outcomes=[world.a1])
+    client.force_login(world.alice)
+    Trace.objects.filter(pk=mesures.pk).update(deleted_at=timezone.now())
+    assert [t["title"] for t in client.get(f"{PROOFS}{p.pk}/").json()["traces"]] == ["Prototype"]
+    assert client.get(f"{PORTFOLIOS}{p.portfolio_id}/").json()["proof_count"] == 1
+    # Toutes ses traces supprimées : la preuve n'est plus montrée, ni comptée.
+    Trace.objects.filter(pk=world.trace.pk).update(deleted_at=timezone.now())
+    assert client.get(f"{PROOFS}{p.pk}/").status_code == 404
+    assert client.get(f"{PORTFOLIOS}{p.portfolio_id}/").json()["proof_count"] == 0

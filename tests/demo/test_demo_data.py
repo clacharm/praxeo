@@ -165,7 +165,7 @@ def test_parcours_de_bout_en_bout(debug):
     analysis = {"why": "42 mV < 50 mV.", "how": "Couplage AC.", "mine": "J'ai réglé l'oscilloscope."}
     response = api.post(
         "/api/v1/proofs/",
-        {"portfolio": detail["uuid"], "trace": trace, "outcomes": [ac["uuid"]], "analysis": analysis},
+        {"portfolio": detail["uuid"], "traces": [trace], "outcomes": [ac["uuid"]], "analysis": analysis},
         format="json",
     )
     assert response.status_code == 201, response.content

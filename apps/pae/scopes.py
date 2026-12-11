@@ -14,7 +14,7 @@ from apps.organization.scopes import followed_enrollments
 from apps.situations.audience import taught_students
 from apps.traces.models import StoredFile
 
-from .models import Assessment, Portfolio, Proof
+from .models import Assessment, Portfolio, Proof, ProofTrace
 
 
 def scope_portfolios(user: User, qs: QuerySet[Any]) -> QuerySet[Any]:
@@ -35,21 +35,23 @@ def scope_portfolios(user: User, qs: QuerySet[Any]) -> QuerySet[Any]:
 
 
 def scope_proofs(user: User, qs: QuerySet[Any]) -> QuerySet[Any]:
-    """Les preuves des PAÉ visibles ; pour l'équipe d'une situation, celles dont la trace vient de sa situation."""
-    situation_lead = RoleAssignment.objects.active().filter(
+    """Les preuves des PAÉ visibles ; pour l'équipe d'une situation, celles dont une trace vient de sa situation.
+    Une preuve dont toutes les traces sont supprimées n'est plus montrée."""
+    situation_staff = RoleAssignment.objects.active().filter(
         user=user,
         role__in=SITUATION_STAFF,
         scope_type=ScopeType.SITUATION,
         scope_id=OuterRef("trace__situation_id"),
         department_id=OuterRef("trace__situation__department_id"),
     )
+    alive = ProofTrace.objects.filter(proof=OuterRef("pk"), trace__deleted_at__isnull=True)
     visible = scope_portfolios(user, Portfolio.objects.all()).values("pk")
-    return qs.filter(trace__deleted_at__isnull=True).filter(Q(portfolio__in=visible) | Q(Exists(situation_lead)))
+    return qs.filter(Exists(alive)).filter(Q(portfolio__in=visible) | Q(Exists(alive.filter(Exists(situation_staff)))))
 
 
 def proof_file_referent(user: User, stored: StoredFile) -> bool:
     """Les fichiers d'une trace sont lisibles par qui voit une preuve qui l'utilise."""
-    return bool(scope_proofs(user, Proof.objects.filter(trace__files__stored_file=stored)).exists())
+    return bool(scope_proofs(user, Proof.objects.filter(traces__files__stored_file=stored)).exists())
 
 
 def followed_students(user: User) -> QuerySet[Any]:

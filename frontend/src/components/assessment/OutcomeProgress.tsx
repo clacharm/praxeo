@@ -7,7 +7,10 @@ import { LevelGauge } from "../ui/LevelGauge";
 import { PositioningPicker } from "./PositioningPicker";
 
 /** PAÉ vivant : les traces reliées à l'AC, des plus récentes aux plus anciennes. */
-function OutcomeTraces({ outcome: o }: { outcome: PortfolioOutcome }) {
+/** Traces choisies pour composer une preuve, dans l'ordre du choix. */
+export type TraceSelection = { chosen: readonly string[]; toggle: (trace: string) => void };
+
+function OutcomeTraces({ outcome: o, selection }: { outcome: PortfolioOutcome; selection?: TraceSelection }) {
   if (o.traces.length === 0) return <p className="text-sm text-slate-600">Aucune trace reliée à cet AC pour l'instant.</p>;
   const label = `${o.traces.length} trace${o.traces.length > 1 ? "s" : ""} reliée${o.traces.length > 1 ? "s" : ""}`;
   return (
@@ -16,6 +19,15 @@ function OutcomeTraces({ outcome: o }: { outcome: PortfolioOutcome }) {
       <ul className="mt-1 space-y-0.5 border-l-2 border-vernis-soft pl-3">
         {o.traces.map((t) => (
           <li key={t.uuid} className="flex flex-wrap items-baseline gap-x-2">
+            {selection && (
+              <input
+                type="checkbox"
+                className="translate-y-0.5 accent-vernis"
+                aria-label={`Choisir « ${t.title} » pour une preuve`}
+                checked={selection.chosen.includes(t.uuid)}
+                onChange={() => selection.toggle(t.uuid)}
+              />
+            )}
             <span className="tabular-nums text-slate-600">{formatDate(t.captured_at)}</span>
             <Link to={`/traces/${t.uuid}`} className="text-vernis underline decoration-trait underline-offset-2 hover:decoration-vernis">
               {t.title}
@@ -30,8 +42,11 @@ function OutcomeTraces({ outcome: o }: { outcome: PortfolioOutcome }) {
   );
 }
 
-/** Un AC dans le PAÉ : traces reliées, preuves, évaluation courante, validations (lieux et dates), positionnement, écart, axes. */
-export function OutcomeProgress({ outcome: o, editable }: { outcome: PortfolioOutcome; editable: boolean }) {
+/**
+ * Un AC dans le PAÉ : traces reliées, preuves, évaluation courante, validations (lieux et dates), positionnement, écart, axes.
+ * Avec ``selection``, l'étudiant coche les traces dont il fera une preuve.
+ */
+export function OutcomeProgress({ outcome: o, editable, selection }: { outcome: PortfolioOutcome; editable: boolean; selection?: TraceSelection }) {
   const difference = gap(o.positioning?.value, o.current?.level);
   return (
     <li className="space-y-1.5 rounded-md border border-trait bg-white p-3.5">
@@ -79,7 +94,7 @@ export function OutcomeProgress({ outcome: o, editable }: { outcome: PortfolioOu
         )}
         {difference && <span className="rounded bg-amber-50 px-1.5 py-0.5 text-niveau-encours ring-1 ring-amber-200">écart : {difference}</span>}
       </p>
-      <OutcomeTraces outcome={o} />
+      <OutcomeTraces outcome={o} selection={selection} />
       {o.axes.length > 0 && (
         <ul className="list-inside list-disc text-sm text-slate-700">
           {o.axes.map((axis) => (

@@ -15,7 +15,7 @@ export function UseAsProof({ trace }: { trace: Trace }) {
   const [portfolio, setPortfolio] = useState("");
 
   const create = useMutation({
-    mutationFn: () => v1ProofsCreate({ portfolio, trace: trace.uuid }),
+    mutationFn: () => v1ProofsCreate({ portfolio, traces: [trace.uuid] }),
     onSuccess: (proof) => {
       void queryClient.invalidateQueries();
       void navigate(`/preuves/${proof.uuid}`);

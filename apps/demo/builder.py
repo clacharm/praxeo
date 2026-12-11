@@ -272,6 +272,7 @@ class _Builder:
 
     def _proof(self, p: content.ProofData) -> None:
         trace = self.traces[p.trace]
+        traces = [trace, *(self.traces[k] for k in p.more_traces)]
         if trace.proofs.filter(portfolio__competence__short_name=p.competence).exists():
             return
         api = self.api.as_user(self.students[p.student])
@@ -280,7 +281,8 @@ class _Builder:
         detail = api.call("get", f"portfolios/{summary['uuid']}/").json()
         payload = {
             "portfolio": detail["uuid"],
-            "trace": str(trace.pk),
+            "traces": [str(t.pk) for t in traces],
+            **({"title": p.title} if p.title else {}),
             "outcomes": [o["uuid"] for o in detail["outcomes"] if o["code"] in p.outcomes],
             "components": [c["id"] for c in detail["components"] if c["code"] in p.components],
             "analysis": p.analysis,

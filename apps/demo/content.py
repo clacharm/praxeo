@@ -481,10 +481,12 @@ TRACES = [
 class ProofData:
     student: str
     competence: str  # nom court
-    trace: str  # clé de trace
+    trace: str  # clé de la première trace
     outcomes: tuple[str, ...]
     components: tuple[str, ...] = ()
     analysis: dict[str, str] = field(default_factory=dict)
+    more_traces: tuple[str, ...] = ()  # clés des autres traces, éventuellement d'autres SAÉ
+    title: str = ""  # sinon le titre de la première trace
 
 
 PROOFS = [
@@ -606,10 +608,12 @@ PROOFS = [
         ("AC22.01",),
         ("CE2.02",),
         {
-            "why": "Chaque exigence du cahier des charges est couverte par au moins un essai.",
-            "how": "J'ai construit une matrice exigences × essais pour repérer les trous.",
-            "mine": "J'ai écrit les essais de précision et d'autonomie, et la matrice.",
+            "why": "Chaque exigence du cahier des charges est couverte par au moins un essai, jusque sur le terrain.",
+            "how": "J'ai construit une matrice exigences × essais, puis rejoué les essais clés à la mise en service.",
+            "mine": "J'ai écrit les essais de précision et d'autonomie, la matrice, et la fiche de mise en service.",
         },
+        more_traces=("mise-en-service",),
+        title="Vérifier la station, du plan de tests à la mise en service",
     ),
     ProofData(
         NATHAN,

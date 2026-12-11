@@ -1,4 +1,4 @@
-"""PAÉ (un par étudiant et compétence) et preuves (usage d'une trace dans un PAÉ)."""
+"""PAÉ (un par étudiant et compétence) et preuves (une ou plusieurs traces mises en valeur dans un PAÉ)."""
 
 from __future__ import annotations
 
@@ -35,7 +35,8 @@ class Portfolio(models.Model):
 
 
 class Proof(models.Model):
-    """Preuve : une trace, rattachée à des AC, avec une analyse « prouver » propre à cet usage."""
+    """Preuve : une ou plusieurs traces, possiblement de plusieurs SAÉ, rattachées à des AC,
+    avec une analyse « prouver » propre à cet usage."""
 
     class Status(models.TextChoices):
         INCOMPLETE = "incomplete", "Incomplète"
@@ -43,7 +44,8 @@ class Proof(models.Model):
 
     uuid = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     portfolio = models.ForeignKey(Portfolio, on_delete=models.CASCADE, related_name="proofs", verbose_name="PAÉ")
-    trace = models.ForeignKey(Trace, on_delete=models.PROTECT, related_name="proofs")
+    title = models.CharField("titre", max_length=200)
+    traces = models.ManyToManyField(Trace, through="ProofTrace", related_name="proofs")
     outcomes = models.ManyToManyField(LearningOutcome, blank=True, related_name="proofs", verbose_name="AC")
     components = models.ManyToManyField(EssentialComponent, blank=True, related_name="proofs", verbose_name="CE cités")
     analysis = models.JSONField("analyse « prouver »", default=dict, blank=True)
@@ -57,18 +59,41 @@ class Proof(models.Model):
         indexes = [models.Index(fields=["portfolio", "order"])]
 
     def __str__(self) -> str:
-        return f"{self.trace} → {self.portfolio}"
+        return f"{self.title} → {self.portfolio}"
 
     @property
     def owner_id(self) -> int:
         return self.portfolio.student_id
 
+    def alive_traces(self) -> list[Trace]:
+        """Traces non supprimées, dans l'ordre de la preuve (``links__trace`` préchargés de préférence)."""
+        return [link.trace for link in self.links.all() if link.trace.deleted_at is None]
+
     @property
     def status(self) -> str:
-        """Complète : trace contextualisée, analyse rédigée, au moins un AC (``outcomes`` préchargés de préférence)."""
+        """Complète : traces toutes contextualisées, analyse rédigée, au moins un AC (relations préchargées de préférence)."""
         answered = all((self.analysis or {}).get(q, "").strip() for q in PROVE_QUESTIONS)
-        complete = self.trace.context_status == Trace.ContextStatus.DONE and answered and len(self.outcomes.all()) > 0
+        traces = self.alive_traces()
+        contextualized = bool(traces) and all(t.context_status == Trace.ContextStatus.DONE for t in traces)
+        complete = contextualized and answered and len(self.outcomes.all()) > 0
         return self.Status.COMPLETE if complete else self.Status.INCOMPLETE
+
+
+class ProofTrace(models.Model):
+    """Trace d'une preuve, à sa place dans la preuve. La trace n'est pas copiée."""
+
+    proof = models.ForeignKey(Proof, on_delete=models.CASCADE, related_name="links")
+    trace = models.ForeignKey(Trace, on_delete=models.PROTECT, related_name="proof_links")
+    order = models.PositiveSmallIntegerField("ordre", default=0)
+
+    class Meta:
+        verbose_name = "trace d'une preuve"
+        verbose_name_plural = "traces d'une preuve"
+        ordering = ["order", "pk"]
+        constraints = [models.UniqueConstraint(fields=["proof", "trace"], name="pae_proof_trace_unique")]
+
+    def __str__(self) -> str:
+        return f"{self.trace} ∈ {self.proof}"
 
 
 class Level(models.TextChoices):

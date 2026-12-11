@@ -1,14 +1,29 @@
 from django.contrib import admin
 
-from .models import Assessment, CriterionAssessment, ImprovementAxis, OutcomeAssessment, Portfolio, Positioning, Proof
+from .models import (
+    Assessment,
+    CriterionAssessment,
+    ImprovementAxis,
+    OutcomeAssessment,
+    Portfolio,
+    Positioning,
+    Proof,
+    ProofTrace,
+)
 
 
 class ProofInline(admin.TabularInline):
     model = Proof
     extra = 0
+    fields = ["title", "order"]
+    show_change_link = True
+
+
+class ProofTraceInline(admin.TabularInline):
+    model = ProofTrace
+    extra = 0
     fields = ["trace", "order"]
     raw_id_fields = ["trace"]
-    show_change_link = True
 
 
 @admin.register(Portfolio)
@@ -22,10 +37,11 @@ class PortfolioAdmin(admin.ModelAdmin):
 
 @admin.register(Proof)
 class ProofAdmin(admin.ModelAdmin):
-    list_display = ["trace", "portfolio", "order", "updated_at"]
-    list_select_related = ["trace", "portfolio__student", "portfolio__competence"]
-    raw_id_fields = ["portfolio", "trace"]
+    list_display = ["title", "portfolio", "order", "updated_at"]
+    list_select_related = ["portfolio__student", "portfolio__competence"]
+    raw_id_fields = ["portfolio"]
     filter_horizontal = ["outcomes", "components"]
+    inlines = [ProofTraceInline]
 
 
 class OutcomeAssessmentInline(admin.TabularInline):

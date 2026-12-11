@@ -39,7 +39,7 @@ export default function AssessmentPage() {
 
   const draft = list.find((a) => a.published_at === null && a.can_edit);
   const published = list.filter((a) => a.published_at !== null);
-  const studentProofs = (proofs.data?.results ?? []).filter((p) => p.trace.owner.uuid === student);
+  const studentProofs = (proofs.data?.results ?? []).filter((p) => p.student.uuid === student);
   const showForm = draft !== undefined || starting || list.length === 0;
 
   return (

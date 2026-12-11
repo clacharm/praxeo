@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useParams } from "react-router";
 
 import { OutcomeProgress } from "../components/assessment/OutcomeProgress";
@@ -9,6 +10,7 @@ import { usePageTitle } from "../hooks/usePageTitle";
 import { useMe } from "../hooks/useMe";
 import { useV1PortfoliosRetrieve, useV1ProofsList } from "../lib/api/generated/endpoints/v1/v1";
 import { httpStatus } from "../lib/http";
+import { toggle } from "../lib/pae";
 
 /** Un PAÉ : AC ouverts et preuves ; l'étudiant y ajoute des preuves. */
 export default function PortfolioPage() {
@@ -16,6 +18,7 @@ export default function PortfolioPage() {
   const { me } = useMe();
   const portfolio = useV1PortfoliosRetrieve(uuid);
   const proofs = useV1ProofsList({ portfolio: uuid });
+  const [chosen, setChosen] = useState<string[]>([]);
   const p = portfolio.data;
   usePageTitle(p ? `PAÉ ${p.competence.short_name}` : "PAÉ");
 
@@ -60,7 +63,12 @@ export default function PortfolioPage() {
         </h2>
         <ul className="space-y-2">
           {p.outcomes.map((o) => (
-            <OutcomeProgress key={o.uuid} outcome={o} editable={p.can_edit} />
+            <OutcomeProgress
+              key={o.uuid}
+              outcome={o}
+              editable={p.can_edit}
+              selection={p.can_edit ? { chosen, toggle: (t) => setChosen((c) => toggle(c, t)) } : undefined}
+            />
           ))}
         </ul>
       </section>
@@ -76,10 +84,22 @@ export default function PortfolioPage() {
         <h2 id="titre-preuves" className="text-lg font-semibold">
           Preuves
         </h2>
-        {p.can_edit && <AddProof portfolio={p.uuid} student={p.student.uuid} outcomes={p.outcomes} />}
+        {p.can_edit && <AddProof portfolio={p.uuid} student={p.student.uuid} outcomes={p.outcomes} chosen={chosen} onChange={setChosen} />}
         {proofs.isError && <p>Impossible de charger les preuves.</p>}
         {proofs.data && <ProofList proofs={proofs.data.results} empty="Aucune preuve pour l'instant." />}
       </section>
+
+      {chosen.length > 0 && (
+        <p role="status" className="sticky bottom-4 mx-auto flex w-fit items-center gap-3 rounded-full bg-encre px-4 py-2 text-sm text-white shadow-lg">
+          {chosen.length} trace{chosen.length > 1 ? "s" : ""} choisie{chosen.length > 1 ? "s" : ""}
+          <a href="#nouvelle-preuve" className="font-semibold underline underline-offset-2">
+            Composer la preuve
+          </a>
+          <button type="button" className="text-white/80 underline underline-offset-2" onClick={() => setChosen([])}>
+            Tout décocher
+          </button>
+        </p>
+      )}
     </article>
   );
 }

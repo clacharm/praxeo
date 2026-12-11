@@ -89,7 +89,10 @@ function proof(overrides: Partial<Proof> = {}): Proof {
     uuid: "pr1",
     portfolio: "p1",
     competence: design,
-    trace,
+    student: { uuid: student.uuid, first_name: student.first_name, last_name: student.last_name },
+    title: trace.title,
+    traces: [trace],
+    situations: [trace.situation],
     outcomes: [{ uuid: "o1", code: "AC11.01", text: "Produire une analyse fonctionnelle", level: 1 }],
     components: [],
     analysis: { why: "", how: "", mine: "" },
@@ -198,43 +201,27 @@ describe("PAÉ", () => {
     expect(screen.getByRole("link", { name: "page web (HTML)" })).toHaveAttribute("href", "/api/v1/portfolios/p1/export/?as=html");
     expect(screen.getByRole("link", { name: "texte (Markdown)" })).toHaveAttribute("href", "/api/v1/portfolios/p1/export/?as=markdown");
     expect(await screen.findByRole("link", { name: "Prototype de l'alimentation" })).toHaveAttribute("href", "/preuves/pr1");
-    const select = screen.getByLabelText("Trace de ma bibliothèque");
-    expect(within(select).getByRole("option", { name: /Mesure \(SAÉ 1\.01, déjà utilisée : Vérifier\)/ })).toBeInTheDocument();
-    await user.selectOptions(select, "t1");
-    await user.click(screen.getByRole("button", { name: "Ajouter comme preuve" }));
+    // L'étudiant coche une trace sous l'AC, en ajoute une de sa bibliothèque, les ordonne et nomme la preuve.
+    await user.click(within(ac).getByRole("checkbox", { name: "Choisir « Schéma bloc de l'alimentation » pour une preuve" }));
+    expect(screen.getByRole("status")).toHaveTextContent("1 trace choisie");
+    const composer = screen.getByRole("form", { name: "Nouvelle preuve" });
+    const library = within(composer).getByLabelText("Ajouter une trace de ma bibliothèque");
+    expect(within(library).queryByRole("option", { name: /Prototype de l'alimentation/ })).not.toBeInTheDocument();
+    await user.selectOptions(library, "t2");
+    const chosen = within(composer).getByRole("list", { name: "Traces de la nouvelle preuve" });
+    expect(within(chosen).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
+      expect.stringContaining("Prototype de l'alimentation"),
+      expect.stringContaining("Mesure"),
+    ]);
+    expect(within(composer).getByLabelText("Titre de la preuve")).toHaveAttribute("placeholder", "Prototype de l'alimentation");
+    await user.click(within(composer).getByRole("button", { name: "Monter « Mesure »" }));
+    await user.type(within(composer).getByLabelText("Titre de la preuve"), "Alimentation mesurée");
+    await user.click(within(composer).getByRole("button", { name: "Créer la preuve avec ces 2 traces" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Preuve : Prototype de l'alimentation" })).toBeInTheDocument();
-    expect(body).toEqual({ portfolio: "p1", trace: "t1" });
+    expect(body).toEqual({ portfolio: "p1", traces: ["t2", "t1"], title: "Alimentation mesurée" });
   });
 
-  it("test_piocher_parmi_les_traces_d_un_ac", async () => {
-    const user = userEvent.setup();
-    let body: unknown;
-    const linked = { ...trace, uuid: "t3", title: "Analyse du besoin", outcomes: [{ uuid: "o2", code: "AC11.02", text: "Réaliser un prototype" }, { uuid: "zz", code: "AC12.01", text: "Hors PAÉ" }] };
-    mockApi(student, {
-      "GET /api/v1/traces/": () => page([trace, linked]).data,
-      "POST /api/v1/proofs/": (config) => {
-        body = config.data;
-        return proof({ uuid: "pr1" });
-      },
-    });
-    renderAt("/pae/p1");
-    const ac = await screen.findByLabelText("AC à prouver (facultatif)");
-    await vi.waitFor(() => expect(within(ac).getByRole("option", { name: /AC11\.02 .*\(1 trace\)/ })).toBeInTheDocument());
-    expect(within(ac).getByRole("option", { name: /AC11\.01 .*\(aucune trace\)/ })).toBeInTheDocument();
-
-    await user.selectOptions(ac, "o1");
-    expect(screen.getByText(/Aucune trace n'est encore reliée à cet AC/)).toBeInTheDocument();
-    await user.selectOptions(ac, "o2");
-    const select = screen.getByLabelText("Trace de ma bibliothèque");
-    const groups = within(select).getAllByRole("group");
-    expect(groups.map((g) => g.getAttribute("label"))).toEqual(["Traces reliées à cet AC", "Autres traces"]);
-    expect(within(groups[0]!).getAllByRole("option").map((o) => o.textContent)).toEqual(["Analyse du besoin (SAÉ 1.01)"]);
-    await user.selectOptions(select, "t3");
-    await user.click(screen.getByRole("button", { name: "Ajouter comme preuve" }));
-    await vi.waitFor(() => expect(body).toEqual({ portfolio: "p1", trace: "t3", outcomes: ["o2"] }));
-  });
-
-  it("test_ac_vise_ajoute_a_une_trace_non_reliee", async () => {
+  it("test_composer_retirer_et_tout_decocher", async () => {
     const user = userEvent.setup();
     let body: unknown;
     mockApi(student, {
@@ -244,10 +231,28 @@ describe("PAÉ", () => {
       },
     });
     renderAt("/pae/p1");
-    await user.selectOptions(await screen.findByLabelText("AC à prouver (facultatif)"), "o1");
-    await user.selectOptions(screen.getByLabelText("Trace de ma bibliothèque"), "t1");
-    await user.click(screen.getByRole("button", { name: "Ajouter comme preuve" }));
-    await vi.waitFor(() => expect(body).toEqual({ portfolio: "p1", trace: "t1", outcomes: ["o1"] }));
+    const box = await screen.findByRole("checkbox", { name: "Choisir « Schéma bloc de l'alimentation » pour une preuve" });
+    const composer = screen.getByRole("form", { name: "Nouvelle preuve" });
+    expect(within(composer).getByText("Aucune trace choisie.")).toBeInTheDocument();
+    expect(within(composer).getByRole("button", { name: "Créer la preuve" })).toBeDisabled();
+    await user.click(box);
+    await user.click(within(composer).getByRole("button", { name: /^Retirer/ }));
+    expect(box).not.toBeChecked();
+    await user.click(box);
+    await user.click(screen.getByRole("button", { name: "Tout décocher" }));
+    expect(box).not.toBeChecked();
+    expect(screen.queryByRole("button", { name: "Tout décocher" })).not.toBeInTheDocument();
+    await user.click(box);
+    await user.click(within(composer).getByRole("button", { name: "Créer la preuve" }));
+    await vi.waitFor(() => expect(body).toEqual({ portfolio: "p1", traces: ["t1"] }));
+  });
+
+  it("test_cases_absentes_pour_qui_lit", async () => {
+    mockApi(director, {}, { portfolio: detail({ can_edit: false }) });
+    renderAt("/pae/p1");
+    expect(await screen.findByRole("link", { name: "Schéma bloc de l'alimentation" })).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    expect(screen.queryByRole("form", { name: "Nouvelle preuve" })).not.toBeInTheDocument();
   });
 
   it("test_rediger_la_preuve", async () => {
@@ -267,15 +272,49 @@ describe("PAÉ", () => {
     await user.click(screen.getByRole("button", { name: "Enregistrer la preuve" }));
     expect(await screen.findByText("Preuve enregistrée.")).toBeInTheDocument();
     expect(body).toEqual({
+      title: "Prototype de l'alimentation",
+      traces: ["t1"],
       outcomes: ["o1", "o2"],
       components: [7],
       analysis: { why: "ondulation < 50 mV", how: "", mine: "" },
     });
   });
 
+  it("test_preuve_de_plusieurs_traces", async () => {
+    const user = userEvent.setup();
+    let body: unknown;
+    const mesure = { ...trace, uuid: "t2", title: "Mesure", situation: { uuid: "s2", title: "SAÉ 2.01", kind: "sae" as const } };
+    mockApi(
+      student,
+      {
+        "PATCH /api/v1/proofs/pr1/": (config) => {
+          body = config.data;
+          return proof({ title: "Alimentation mesurée", traces: [mesure, trace] });
+        },
+      },
+      { proof: proof({ traces: [trace, mesure], situations: [trace.situation, mesure.situation] }) },
+    );
+    renderAt("/preuves/pr1");
+    expect(await screen.findByRole("heading", { level: 2, name: "Les 2 traces" })).toBeInTheDocument();
+    expect(screen.getByText(/Issue de : SAÉ 1\.01, SAÉ 2\.01/)).toBeInTheDocument();
+    expect(screen.getByRole("article", { name: "Mesure" })).toHaveTextContent("2. Mesure");
+    const traces = await screen.findByRole("group", { name: "Traces de la preuve" });
+    await user.click(within(traces).getByRole("button", { name: "Retirer « Prototype de l'alimentation » de la preuve" }));
+    expect(within(traces).getByRole("button", { name: "Retirer « Mesure » de la preuve" })).toBeDisabled();
+    await user.selectOptions(within(traces).getByLabelText("Ajouter une trace de ma bibliothèque"), "t1");
+    await user.click(within(traces).getByRole("button", { name: "Descendre « Mesure »" }));
+    await user.click(within(traces).getByRole("button", { name: "Monter « Mesure »" }));
+    const title = screen.getByRole("textbox", { name: "Titre de la preuve" });
+    await user.clear(title);
+    await user.type(title, "Alimentation mesurée");
+    await user.click(screen.getByRole("button", { name: "Enregistrer la preuve" }));
+    expect(await screen.findByText("Preuve enregistrée.")).toBeInTheDocument();
+    expect(body).toMatchObject({ title: "Alimentation mesurée", traces: ["t2", "t1"] });
+  });
+
   it("test_preuve_en_lecture_seule_pour_l_equipe", async () => {
     mockApi(director, {}, {
-      proof: proof({ can_edit: false, analysis: { why: "mesures", how: "", mine: "" }, trace: { ...trace, can_edit: false } }),
+      proof: proof({ can_edit: false, analysis: { why: "mesures", how: "", mine: "" }, traces: [{ ...trace, can_edit: false }] }),
       portfolio: detail({ can_edit: false }),
     });
     renderAt("/preuves/pr1");
@@ -314,7 +353,7 @@ describe("PAÉ", () => {
     await user.selectOptions(await screen.findByLabelText("Utiliser comme preuve dans le PAÉ"), "p1");
     await user.click(screen.getByRole("button", { name: "Utiliser comme preuve" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Preuve : Prototype de l'alimentation" })).toBeInTheDocument();
-    expect(body).toEqual({ portfolio: "p1", trace: "t1" });
+    expect(body).toEqual({ portfolio: "p1", traces: ["t1"] });
   });
 
   it("test_bibliotheque_filtre_utilisation", async () => {

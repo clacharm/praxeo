@@ -8,11 +8,13 @@
 import type { ProofAnalysis } from './proofAnalysis';
 
 /**
- * Ajout d'une preuve : une de ses traces, dans un de ses PAÉ.
+ * Ajout d'une preuve : une ou plusieurs de ses traces, dans un de ses PAÉ.
  */
 export interface ProofCreate {
   portfolio: string;
-  trace: string;
+  /** @maxLength 200 */
+  title?: string;
+  traces: string[];
   outcomes?: string[];
   components?: number[];
   analysis?: ProofAnalysis;
