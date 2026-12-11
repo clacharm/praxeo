@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { RosterEntry } from "./api/generated/model";
-import { matches, NO_FILTER, rosterGroups } from "./roster";
+import { groupFromParam, matches, MINE, NO_FILTER, rosterGroups } from "./roster";
 
 function entry(first: string, last: string, groups: string[]): RosterEntry {
   return {
@@ -28,5 +28,17 @@ describe("filtre des étudiants", () => {
     expect(matches(theo, { group: "", q: " theo " })).toBe(true);
     expect(matches(theo, { group: "", q: "mart" })).toBe(true);
     expect(matches(theo, { group: "", q: "nathan" })).toBe(false);
+  });
+
+  it("test_mes_groupes", () => {
+    const nathan = entry("Nathan", "Lambert", ["TD3", "TP3A"]);
+    expect(matches(nathan, { group: MINE, q: "" }, ["TP3A"])).toBe(true);
+    expect(matches(theo, { group: MINE, q: "" }, ["TP3A"])).toBe(false);
+    expect(matches(theo, { group: MINE, q: "" })).toBe(false);
+    expect(groupFromParam(null, [nathan, theo], ["TP3A"])).toBe(MINE);
+    expect(groupFromParam(null, [theo], ["TP3A"])).toBe("");
+    expect(groupFromParam(null, [nathan], [])).toBe("");
+    expect(groupFromParam("tous", [nathan], ["TP3A"])).toBe("");
+    expect(groupFromParam("TD3", [nathan], ["TP3A"])).toBe("TD3");
   });
 });

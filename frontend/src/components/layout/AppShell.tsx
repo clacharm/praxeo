@@ -80,6 +80,11 @@ export function AppShell() {
               <span>
                 {me.first_name} {me.last_name}
               </span>
+              {hasRole && (
+                <NavLink to="/mes-groupes" className={({ isActive }) => (isActive ? "font-semibold text-vernis" : "text-vernis underline underline-offset-2")}>
+                  Mes groupes
+                </NavLink>
+              )}
               {me.dev_login && (
                 <a href="/auth/dev/" className="rounded border border-amber-500 bg-amber-50 px-2 py-0.5 text-amber-900 underline">
                   Changer de compte (dév.)

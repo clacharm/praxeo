@@ -102,3 +102,21 @@ class Enrollment(models.Model):
 
     def __str__(self) -> str:
         return f"{self.student.get_full_name()} · {self.semester}"
+
+
+class FollowedGroup(models.Model):
+    """Groupe de TD ou de TP qu'un enseignant suit, coché par lui-même. Ne donne aucun droit : sert de filtre par défaut."""
+
+    teacher = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="followed_groups", verbose_name="enseignant"
+    )
+    group = models.ForeignKey(Group, on_delete=models.CASCADE, related_name="followers", verbose_name="groupe")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "groupe suivi"
+        verbose_name_plural = "groupes suivis"
+        constraints = [models.UniqueConstraint(fields=["teacher", "group"], name="organization_followedgroup_unique")]
+
+    def __str__(self) -> str:
+        return f"{self.teacher.get_full_name()} suit {self.group}"

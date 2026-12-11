@@ -5,6 +5,7 @@ import { AppShell } from "./components/layout/AppShell";
 
 const HomePage = lazy(() => import("./pages/HomePage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
+const MyGroupsPage = lazy(() => import("./pages/MyGroupsPage"));
 const ReferentialPage = lazy(() => import("./pages/ReferentialPage"));
 const StudentsPage = lazy(() => import("./pages/StudentsPage"));
 const StudentPage = lazy(() => import("./pages/StudentPage"));
@@ -27,6 +28,7 @@ export const routes: RouteObject[] = [
       { path: "referentiel", element: <ReferentialPage /> },
       { path: "etudiants", element: <StudentsPage /> },
       { path: "etudiants/:uuid", element: <StudentPage /> },
+      { path: "mes-groupes", element: <MyGroupsPage /> },
       { path: "pae", element: <PaePage /> },
       { path: "pae/:uuid", element: <PortfolioPage /> },
       { path: "preuves/:uuid", element: <ProofPage /> },

@@ -510,6 +510,53 @@ paths:
               schema:
                 $ref: '#/components/schemas/Me'
           description: ''
+  /api/v1/me/groups:
+    get:
+      operationId: v1_me_groups_list
+      description: Groupes de TD ou de TP que l'enseignant connecté suit. Il les coche
+        lui-même ; cela ne donne aucun droit.
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FollowedGroup'
+          description: ''
+    put:
+      operationId: v1_me_groups_update
+      description: Remplace la liste. Seuls les groupes des départements où l'enseignant
+        a un rôle sont acceptés.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FollowedGroupsWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FollowedGroupsWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FollowedGroupsWrite'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FollowedGroup'
+          description: ''
   /api/v1/portfolios/:
     get:
       operationId: v1_portfolios_list
@@ -2575,6 +2622,47 @@ components:
       - id
       - source
       - text
+    FollowedGroup:
+      type: object
+      description: Groupe suivi, avec son semestre pour le regrouper à l'affichage.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/GroupKindEnum'
+          readOnly: true
+          title: Type
+        name:
+          type: string
+          readOnly: true
+          title: Nom
+        semester:
+          type: string
+          format: uuid
+          readOnly: true
+        semester_label:
+          type: string
+          readOnly: true
+      required:
+      - kind
+      - name
+      - semester
+      - semester_label
+      - uuid
+    FollowedGroupsWrite:
+      type: object
+      properties:
+        groups:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 200
+      required:
+      - groups
     Group:
       type: object
       properties:

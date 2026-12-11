@@ -14,6 +14,7 @@ import {
   getV1SituationsListQueryKey,
   getV1SituationsRetrieveQueryKey,
   useV1AssessmentsRosterList,
+  useV1MeGroupsList,
   useV1SemestersList,
   useV1SituationsRetrieve,
   useV1TracesList,
@@ -22,7 +23,7 @@ import {
 } from "../lib/api/generated/endpoints/v1/v1";
 import type { Situation } from "../lib/api/generated/model";
 import { httpStatus } from "../lib/http";
-import { matches, type StudentFilter } from "../lib/roster";
+import { groupFromParam, matches, type StudentFilter } from "../lib/roster";
 import { toPayload, type SituationFormValues } from "../lib/situationForm";
 import { apiErrorMessages, KIND_LABELS } from "../lib/situations";
 import { BUTTON_SECONDARY } from "../lib/ui";
@@ -39,6 +40,7 @@ export default function SituationPage() {
   usePageTitle(situation.data?.title ?? "Situation");
   // Liste des étudiants : réservée à qui évalue ou dirige ; un refus masque simplement les onglets de l'équipe.
   const roster = useV1AssessmentsRosterList({ situation: uuid }, { query: { retry: false, enabled: me !== undefined && !me.is_student } });
+  const followed = useV1MeGroupsList({ query: { retry: false, enabled: roster.isSuccess } });
 
   if (situation.isError) {
     return (
@@ -52,7 +54,9 @@ export default function SituationPage() {
   const personal = s.origin === "personal";
 
   // Onglet et filtre dans l'adresse : on peut les garder en favori ou les partager.
-  const filter: StudentFilter = { group: params.get("groupe") ?? "", q: params.get("nom") ?? "" };
+  // Par défaut, l'enseignant voit les étudiants des groupes qu'il suit (s'il en a dans cette situation).
+  const mine = (followed.data ?? []).filter((g) => g.semester === s.semester).map((g) => g.name);
+  const filter: StudentFilter = { group: groupFromParam(params.get("groupe"), roster.data ?? [], mine), q: params.get("nom") ?? "" };
   function update(changes: Record<string, string>) {
     setParams(
       (prev) => {
@@ -77,8 +81,8 @@ export default function SituationPage() {
   }
   const team = roster.data;
   if (team) {
-    const shown = team.filter((r) => matches(r, filter));
-    const bar = <StudentFilterBar roster={team} value={filter} onChange={(f) => update({ groupe: f.group, nom: f.q })} />;
+    const shown = team.filter((r) => matches(r, filter, mine));
+    const bar = <StudentFilterBar roster={team} mine={mine} value={filter} onChange={(f) => update({ groupe: f.group || "tous", nom: f.q })} />;
     const students = new Set(shown.map((r) => r.student.uuid));
     // L'architecte de la situation gère l'inscription ; les enseignants qui la font vivre évaluent et suivent.
     if (s.can_edit) {

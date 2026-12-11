@@ -33,6 +33,7 @@ export default function HomePage() {
             <Shortcut to="/situations" title="Situations" text="SAÉ, stages et projets : évaluer, suivre les dépôts." />
             {hasRole && <Shortcut to="/etudiants" title="Étudiants" text="Promotions, groupes, PAÉ des étudiants suivis." />}
             {followsRegressions && <Shortcut to="/regressions" title="Régressions" text="AC redescendus après un acquis, à trancher." />}
+            <Shortcut to="/mes-groupes" title="Mes groupes" text="Les groupes de TD ou de TP que vous suivez." />
             <Shortcut to="/referentiel" title="Référentiel" text="Compétences, niveaux, AC et composantes essentielles." />
           </ul>
         </nav>
