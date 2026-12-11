@@ -29,5 +29,6 @@ export interface Situation {
   ends_on?: string | null;
   targeted_outcomes?: string[];
   readonly outcomes: readonly OutcomeSummary[];
+  professional_situations?: string[];
   readonly can_edit: boolean;
 }

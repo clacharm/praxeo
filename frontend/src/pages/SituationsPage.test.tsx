@@ -35,6 +35,7 @@ const programme: Programme = {
   version: "PN 2027",
   status: "draft",
   notice: "",
+  can_edit: false,
   tracks: [],
   competences: [
     {
@@ -43,7 +44,9 @@ const programme: Programme = {
       track: null,
       short_name: "Concevoir",
       name: "Concevoir",
+      source: "pn2027",
       components: [],
+      professional_situations: [{ uuid: "sp1", code: "SP1.1", text: "Étude d'un système", source: "pn2027" }],
       levels: [
         { uuid: "l1", number: 1, name: "", source: "pn2027", outcomes: [{ uuid: "a1", code: "AC11.01", text: "Analyser", source: "pn2027" }] },
         { uuid: "l2", number: 2, name: "", source: "pn2027", outcomes: [{ uuid: "a2", code: "AC21.01", text: "Dimensionner", source: "pn2027" }] },
@@ -145,6 +148,7 @@ describe("page des situations", () => {
       starts_on: "2026-10-01",
       ends_on: null,
       targeted_outcomes: ["a1"],
+      professional_situations: [],
     });
     expect(calls.some((c) => c.url === "/api/v1/situations/new/")).toBe(true);
   });
@@ -192,16 +196,17 @@ describe("page des situations", () => {
     expect(await screen.findByRole("heading", { name: "Situations personnelles de mes étudiants" })).toBeInTheDocument();
     expect(screen.getByText(/Bruno Durand/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Nouvelle situation" }));
-    expect(screen.getByText("Choisissez d'abord un semestre.")).toBeInTheDocument();
+    expect(screen.getAllByText("Choisissez d'abord un semestre.")).toHaveLength(2); // AC et situations professionnelles
     await user.type(screen.getByLabelText("Titre"), "Projet tutoré");
     await user.click(screen.getByRole("button", { name: "Créer la situation" }));
     expect(await screen.findByText("Choisissez le semestre.")).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText("Semestre"), "s1");
     await user.selectOptions(screen.getByLabelText("Type"), "project");
     await screen.findByRole("checkbox", { name: /AC11.01/ });
+    await user.click(screen.getByRole("checkbox", { name: /SP1.1 Étude d'un système/ }));
     await user.click(screen.getByRole("button", { name: "Créer la situation" }));
     await screen.findByRole("heading", { level: 1 });
-    expect(body).toMatchObject({ kind: "project", semester: "s1", title: "Projet tutoré" });
+    expect(body).toMatchObject({ kind: "project", semester: "s1", title: "Projet tutoré", professional_situations: ["sp1"] });
   });
 
   it("test_lien_d_en_tete", async () => {

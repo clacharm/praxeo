@@ -159,6 +159,18 @@ ayant un rôle actif dans un département de l'étudiant ; la liste est réserv�
 directeur. Seul le premier la tranche, une fois (maintenue, ou annulée avec un motif) ;
 les autres reçoivent 403, et 404 hors périmètre.
 
+## Référentiel (`apps/referentials`)
+
+| Qui | Voit | Peut |
+|---|---|---|
+| Tout utilisateur connecté | tout le référentiel | rien de plus |
+| Administrateur du référentiel (super-utilisateur, ou rôle `admin` en vigueur dans le département dont le code est celui du référentiel) | tout le référentiel | ajouter un parcours, une compétence, un niveau, un AC, une CE, une situation professionnelle (provenance « ajout local ») ; corriger un texte ; supprimer un ajout local qui n'est relié à rien |
+
+- Règles `referentials.{add,change,delete}_<modèle>` = `administers_referential` (`apps/referentials/editing.py`).
+- Un élément national garde ses repères (code, numéro, parcours) : 400 si on tente de les changer. Il ne se supprime pas (400).
+- Un ajout local relié à une SAÉ, une preuve, une évaluation ou un PAÉ ne se supprime pas (409, avec la liste des liens).
+- Le directeur des études ne modifie pas le référentiel (403).
+
 ## Connecteurs ScoDoc (`apps/integrations`)
 
 | Qui | Voit | Lance une synchronisation |

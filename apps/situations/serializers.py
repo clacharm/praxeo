@@ -8,7 +8,7 @@ from apps.authz.scoping import scope_queryset
 from apps.core.models import User
 from apps.organization.models import Semester
 from apps.organization.scopes import current_enrollment
-from apps.referentials.models import LearningOutcome, Programme
+from apps.referentials.models import LearningOutcome, ProfessionalSituation, Programme
 
 from .models import Situation
 
@@ -45,6 +45,9 @@ class SituationSerializer(serializers.ModelSerializer[Situation]):
         queryset=LearningOutcome.objects.select_related("level__competence"), many=True, required=False
     )
     outcomes = OutcomeSummarySerializer(source="targeted_outcomes", many=True, read_only=True)
+    professional_situations = serializers.PrimaryKeyRelatedField[ProfessionalSituation](
+        queryset=ProfessionalSituation.objects.select_related("competence"), many=True, required=False
+    )
     can_edit = serializers.SerializerMethodField()
 
     class Meta:
@@ -63,6 +66,7 @@ class SituationSerializer(serializers.ModelSerializer[Situation]):
             "ends_on",
             "targeted_outcomes",
             "outcomes",
+            "professional_situations",
             "can_edit",
         ]
         read_only_fields = ["uuid", "origin", "department", "semester_label", "owner", "outcomes", "can_edit"]
@@ -128,6 +132,13 @@ class SituationSerializer(serializers.ModelSerializer[Situation]):
         if any(o.level.competence.programme_id != programme.pk for o in outcomes):
             raise serializers.ValidationError(
                 {"targeted_outcomes": "Ces AC n'appartiennent pas au référentiel de la situation."}
+            )
+        families = attrs.get("professional_situations", [])
+        if any(f.competence.programme_id != programme.pk for f in families):
+            raise serializers.ValidationError(
+                {
+                    "professional_situations": "Ces situations professionnelles n'appartiennent pas au référentiel de la situation."
+                }
             )
         attrs["origin"] = origin_of(str(kind))
         return attrs

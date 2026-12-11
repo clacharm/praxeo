@@ -11,6 +11,7 @@ export const situationSchema = z
     starts_on: z.string(),
     ends_on: z.string(),
     targeted_outcomes: z.array(z.string()),
+    professional_situations: z.array(z.string()),
   })
   .refine((v) => v.kind === "personal" || v.semester !== "", {
     path: ["semester"],
@@ -33,5 +34,6 @@ export function toPayload(values: SituationFormValues) {
     starts_on: values.starts_on || null,
     ends_on: values.ends_on || null,
     targeted_outcomes: values.targeted_outcomes,
+    professional_situations: values.professional_situations,
   };
 }

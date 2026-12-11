@@ -16,6 +16,8 @@ export interface Programme {
   readonly version: string;
   readonly status: ProgrammeStatusEnum;
   readonly notice: string;
+  /** Vrai pour l'administrateur du référentiel : il peut le compléter et le corriger. */
+  readonly can_edit: boolean;
   readonly tracks: readonly Track[];
   readonly competences: readonly Competence[];
 }

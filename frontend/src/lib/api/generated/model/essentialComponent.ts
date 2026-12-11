@@ -8,6 +8,7 @@
 import type { SourceEnum } from './sourceEnum';
 
 export interface EssentialComponent {
+  readonly id: number;
   readonly code: string;
   readonly text: string;
   readonly source: SourceEnum;

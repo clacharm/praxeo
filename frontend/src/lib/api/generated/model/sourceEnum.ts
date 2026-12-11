@@ -11,6 +11,7 @@
  * * `pn2022` - Repris du PN 2022 (à vérifier)
  * * `inferred` - Déduit (à vérifier)
  * * `missing` - Absent des sources (à compléter)
+ * * `local` - Ajout local
  */
 export type SourceEnum = typeof SourceEnum[keyof typeof SourceEnum];
 
@@ -20,4 +21,5 @@ export const SourceEnum = {
   pn2022: 'pn2022',
   inferred: 'inferred',
   missing: 'missing',
+  local: 'local',
 } as const;
