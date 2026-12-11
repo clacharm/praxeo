@@ -7,12 +7,14 @@ import io
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import CommandError, call_command
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.authz.models import RoleAssignment
 from apps.core.models import Department, User
 from apps.demo.images import breadboard, jpeg
 from apps.pae.models import Assessment, Positioning, Proof
+from apps.referentials.models import ProfessionalSituation
 from apps.situations.models import Situation
 from apps.traces.models import Trace
 
@@ -54,17 +56,18 @@ def test_operateur_inconnu(debug):
 
 def test_base_complete_et_rejouable(debug):
     out = run()
-    assert "30 ligne(s)" in out
+    assert "36 ligne(s)" in out
+    assert "demo.admin." in out
     expected = {
-        "étudiants": 30,
-        "équipe": 5,
-        "rôles": 5,
-        "situations": 3,
-        "traces": 9,
-        "preuves": 4,
-        "positionnements": 3,
-        "évaluations": 4,
-        "publiées": 3,
+        "étudiants": 36,
+        "équipe": 8,
+        "rôles": 8,
+        "situations": 5,
+        "traces": 18,
+        "preuves": 13,
+        "positionnements": 8,
+        "évaluations": 8,
+        "publiées": 7,
     }
     assert counts() == expected
     franck = User.objects.get(student_number="99000101")
@@ -77,10 +80,35 @@ def test_base_complete_et_rejouable(debug):
         ("Breton", "AC12.01", True)
     ]
     assert Trace.objects.filter(owner=franck, files__isnull=False).distinct().count() == 3
+    # La régression de Nathan (BUT2) a été annulée par le responsable de « Vérifier ».
+    decided = api.get("/api/v1/regressions/", {"pending": "false"}).json()["results"]
+    assert [(r["student"]["last_name"], r["outcome"]["code"], r["regression_decision"]) for r in decided] == [
+        ("Lambert", "AC22.01", "overruled")
+    ]
+    # Traces reliées au référentiel, dont les situations professionnelles ajoutées localement.
+    nathan = User.objects.get(student_number="99000201")
+    flash = Trace.objects.get(owner=nathan, title__startswith="Flashage")
+    assert [o.code for o in flash.outcomes.order_by("code")] == ["AC24.01ESE", "AC24.02ESE"]
+    assert [p.code for p in flash.professional_situations.all()] == ["SP4.1"]
+    assert ProfessionalSituation.objects.filter(source="local").count() == 3
+    # La SAÉ 3.02 ne s'adresse qu'au TP3A et à Théo Guérin.
+    sae302 = Situation.objects.get(title__startswith="SAÉ 3.02")
+    assert [g.name for g in sae302.audience_groups.all()] == ["TP3A"]
+    assert [u.student_number for u in sae302.audience_students.all()] == ["99000205"]
     assert Trace.objects.get(owner=franck, title__startswith="Prototype").captured_at.date().isoformat() == "2026-10-09"
+    dates = Assessment.objects.filter(student=nathan_of(), published_at__isnull=False).order_by("published_at")
+    assert [timezone.localtime(a.published_at).date().isoformat() for a in dates] == [
+        "2026-10-23",
+        "2026-11-27",
+        "2026-12-04",
+    ]
 
     assert "rien de nouveau" in run()
     assert counts() == expected
+
+
+def nathan_of() -> User:
+    return User.objects.get(student_number="99000201")
 
 
 def test_operateur_devient_directeur(debug):

@@ -37,14 +37,39 @@ http://localhost:5175/auth/dev/ pour changer de compte vite.
 | `demo.sae102` | Nadia Benali, responsable de la SAÉ 1.02 | Évalue les AC visés par la SAÉ 1.02 |
 | `demo.verifier` | Thomas Roux, responsable de la compétence « Vérifier » | Évalue les AC de « Vérifier » pour tout le département, tranche leurs régressions |
 | `demo.referent` | Hélène Mercier, référente PAÉ du TD1 | Suit le PAÉ des étudiants du TD1 |
+| `demo.sae301` | Claire Dumas, responsable de la SAÉ 3.01 (BUT2) | Évalue les AC de niveau 2 visés par la SAÉ 3.01 |
+| `demo.sae302` | Karim Haddad, responsable de la SAÉ 3.02 ESE | Évalue « Implanter » ; SAÉ réservée au TP3A et à Théo Guérin |
+| `demo.admin` | Marc Lefèvre, administrateur | Modifie le référentiel dans le site (ajouts locaux) |
 | 30 étudiants de S1 | NIP `99000101` à `99000130`, groupes TD1 / TD2 | Déposent, contextualisent, prouvent, se positionnent |
+| 6 étudiants de S3, parcours ESE | NIP `99000201` à `99000206`, TD3 (TP3A / TP3B) | Niveau 2 ouvert, PAÉ « Implanter » |
 
 Les comptes d'équipe n'ont pas de mot de passe : on les rejoint par
 « Changer de compte (dév.) ».
 
-Trois étudiants ont déjà du travail :
+L'administrateur a ajouté trois **situations professionnelles locales** (SP1.1,
+SP2.1, SP4.1) : elles portent le badge « ajout local » dans le référentiel et
+sont reliées à des traces.
 
-- **Franck Barthelemy** (`99000101`), l'étudiant vitrine :
+Cinq étudiants ont déjà du travail. Pour un aperçu complet, ouvrir d'abord
+**Nathan Lambert** (BUT2), puis **Lorraine Vidal** et **Franck Barthelemy** (BUT1).
+
+- **Nathan Lambert** (`99000201`, S3, parcours ESE), le profil le plus riche :
+  - 5 traces avec photos ou PDF (schéma, comparatif, plan de tests, courbe sur
+    24 h, mise en service), reliées aux AC de niveau 2, aux CE et aux
+    situations professionnelles ;
+  - 5 preuves dans 3 PAÉ (Concevoir, Vérifier, Implanter), dont une incomplète ;
+  - 3 évaluations publiées (23 octobre, 27 novembre, 4 décembre) : AC21.01
+    passe de « en cours » à « acquis », AC24.02ESE est « dépassé » ;
+  - AC22.01, acquis en octobre puis redescendu en décembre : **régression
+    annulée** par le responsable de « Vérifier », le niveau acquis reste ;
+  - 3 positionnements, dont un écart avec l'évaluation (AC21.02).
+  - Limite : pas d'historique de BUT1 (les AC de niveau 1 sont « non évalués »).
+- **Lorraine Vidal** (`99000105`, S1) : 4 traces (PDF, photo du tableau,
+  oscilloscope) reliées aux AC, aux CE et aux situations professionnelles,
+  4 preuves complètes, une évaluation publiée (deux AC acquis, un en cours,
+  axes de progrès), et un écart de positionnement sur AC11.03.
+
+- **Franck Barthelemy** (`99000101`) :
   - une situation personnelle, « Club robotique de l'IUT » ;
   - 6 traces : une photo de prototype, une analyse fonctionnelle en PDF, un
     journal, une capture d'oscilloscope, un lien vers une fiche technique et
@@ -58,7 +83,7 @@ Trois étudiants ont déjà du travail :
 - **Marcelle Breton** (`99000103`) : une trace sans contextualisation, et AC12.01
   validé puis redescendu « en cours » : une **régression en attente**.
 
-Les 27 autres étudiants n'ont rien : **Sophie Lebon** (`99000104`, TD1) sert
+Les autres étudiants n'ont rien : **Sophie Lebon** (`99000104`, TD1) sert
 au parcours en direct.
 
 ## 3. Scénario
