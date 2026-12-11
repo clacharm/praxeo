@@ -12,6 +12,8 @@ export * from './assessment';
 export * from './assessmentLevelEnum';
 export * from './assessmentState';
 export * from './assessmentWrite';
+export * from './audience';
+export * from './audienceGroup';
 export * from './axis';
 export * from './axisWrite';
 export * from './blankEnum';

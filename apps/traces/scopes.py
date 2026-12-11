@@ -9,9 +9,9 @@ from django.db.models import Exists, OuterRef, Q, QuerySet
 from apps.authz.models import RoleAssignment
 from apps.authz.roles import Role, ScopeType
 from apps.core.models import User
-from apps.organization.models import Enrollment
 from apps.organization.scopes import followed_enrollments
 from apps.situations.models import Situation
+from apps.situations.scopes import reaching
 
 from .models import StoredFile, Trace
 
@@ -36,14 +36,12 @@ def scope_traces(user: User, qs: QuerySet[Any]) -> QuerySet[Any]:
 
 
 def can_deposit(student: User, situation: Situation) -> bool:
-    """Ses situations personnelles, ou une situation institutionnelle d'un semestre où il est inscrit (actif)."""
+    """Ses situations personnelles, ou une situation institutionnelle dont il fait partie du public."""
     if not student.is_student:
         return False
     if situation.is_personal:
         return situation.owner_id == student.pk
-    return Enrollment.objects.filter(
-        student=student, semester__situations=situation, status=Enrollment.Status.ACTIVE
-    ).exists()
+    return Situation.objects.filter(reaching(student), pk=situation.pk).exists()
 
 
 def trace_file_referent(user: User, stored: StoredFile) -> bool:

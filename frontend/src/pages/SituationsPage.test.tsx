@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Me, Programme, Semester, Situation } from "../lib/api/generated/model";
+import type { Enrollment, Me, Programme, Semester, Situation } from "../lib/api/generated/model";
 import { http } from "../lib/http";
 import { apiErrorMessages, latestSemester, levelOfSemester } from "../lib/situations";
 import { httpError, type RequestConfig } from "../test/http";
@@ -27,7 +27,30 @@ const director: Me = {
   roles: [{ role: "director", department: "GEII", scope_type: "", scope_id: null }],
 };
 
-const s1: Semester = { uuid: "s1", department: "GEII", academic_year: "2026-2027", number: 1, programme: "p1", groups: [] };
+const s1: Semester = {
+  uuid: "s1",
+  department: "GEII",
+  academic_year: "2026-2027",
+  number: 1,
+  programme: "p1",
+  groups: [
+    { uuid: "g1", kind: "td", name: "TD1" },
+    { uuid: "g2", kind: "td", name: "TD2" },
+  ],
+};
+
+const roster: Enrollment[] = [
+  ["e1", "st1", "Martin", "Alice"],
+  ["e2", "st2", "Durand", "Bruno"],
+].map(([uuid, student, last_name, first_name]) => ({
+  uuid: uuid!,
+  student: { uuid: student!, last_name: last_name!, first_name: first_name!, email: `${student}@example.org` },
+  semester: "s1",
+  semester_label: "S1 · 2026-2027",
+  track: null,
+  groups: [],
+  status: "active",
+}));
 const programme: Programme = {
   uuid: "p1",
   code: "GEII",
@@ -70,6 +93,7 @@ function situation(overrides: Partial<Situation> = {}): Situation {
     ends_on: "2026-10-15",
     targeted_outcomes: ["a1"],
     outcomes: [{ uuid: "a1", code: "AC11.01", text: "Analyser" }],
+    audience: null,
     can_edit: false,
     ...overrides,
   };
@@ -94,6 +118,8 @@ function mockApi(me: Me, situations: Situation[], extra: Record<string, Handler>
         return { data: programme };
       case "/api/v1/situations/":
         return page(situations);
+      case "/api/v1/enrollments/":
+        return page(roster);
     }
     const found = situations.find((s) => config.url === `/api/v1/situations/${s.uuid}/`);
     if (found) return { data: found };
@@ -149,6 +175,8 @@ describe("page des situations", () => {
       ends_on: null,
       targeted_outcomes: ["a1"],
       professional_situations: [],
+      audience_groups: [],
+      audience_students: [],
     });
     expect(calls.some((c) => c.url === "/api/v1/situations/new/")).toBe(true);
   });
@@ -196,7 +224,7 @@ describe("page des situations", () => {
     expect(await screen.findByRole("heading", { name: "Situations personnelles de mes étudiants" })).toBeInTheDocument();
     expect(screen.getByText(/Bruno Durand/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Nouvelle situation" }));
-    expect(screen.getAllByText("Choisissez d'abord un semestre.")).toHaveLength(2); // AC et situations professionnelles
+    expect(screen.getAllByText("Choisissez d'abord un semestre.")).toHaveLength(3); // AC, situations professionnelles, public
     await user.type(screen.getByLabelText("Titre"), "Projet tutoré");
     await user.click(screen.getByRole("button", { name: "Créer la situation" }));
     expect(await screen.findByText("Choisissez le semestre.")).toBeInTheDocument();
@@ -204,9 +232,22 @@ describe("page des situations", () => {
     await user.selectOptions(screen.getByLabelText("Type"), "project");
     await screen.findByRole("checkbox", { name: /AC11.01/ });
     await user.click(screen.getByRole("checkbox", { name: /SP1.1 Étude d'un système/ }));
+    expect(screen.getByText(/Tous les étudiants du semestre voient cette situation/)).toBeInTheDocument();
+    await user.click(screen.getByRole("checkbox", { name: "TD1" }));
+    await user.type(await screen.findByLabelText("Filtrer par nom"), "dur");
+    expect(screen.queryByRole("checkbox", { name: "Martin Alice" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("checkbox", { name: "Durand Bruno" }));
+    expect(screen.getByText(/Seuls les étudiants des groupes cochés/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Créer la situation" }));
     await screen.findByRole("heading", { level: 1 });
-    expect(body).toMatchObject({ kind: "project", semester: "s1", title: "Projet tutoré", professional_situations: ["sp1"] });
+    expect(body).toMatchObject({
+      kind: "project",
+      semester: "s1",
+      title: "Projet tutoré",
+      professional_situations: ["sp1"],
+      audience_groups: ["g1"],
+      audience_students: ["st2"],
+    });
   });
 
   it("test_lien_d_en_tete", async () => {
@@ -249,6 +290,34 @@ describe("page d'une situation", () => {
     await user.click(screen.getByRole("button", { name: "Enregistrer" }));
     expect(await screen.findByRole("heading", { level: 1, name: "SAÉ 1.01 bis" })).toBeInTheDocument();
     expect(body).toMatchObject({ kind: "sae", semester: "s1", title: "SAÉ 1.01 bis", targeted_outcomes: ["a1"] });
+  });
+
+  it("test_public_affiche_et_repris_dans_le_formulaire", async () => {
+    const user = userEvent.setup();
+    let body: Record<string, unknown> = {};
+    const audience = { groups: [{ uuid: "g1", name: "TD1" }], students: [{ uuid: "st2", first_name: "Bruno", last_name: "Durand" }] };
+    mockApi(director, [situation({ can_edit: true, audience })], {
+      "PATCH /api/v1/situations/x1/": (config) => {
+        body = config.data as Record<string, unknown>;
+        return situation({ can_edit: true, audience });
+      },
+    });
+    renderAt("/situations/x1");
+    const section = await screen.findByRole("region", { name: "Public" });
+    expect(section).toHaveTextContent("Groupes : TD1");
+    expect(section).toHaveTextContent("Étudiants : Bruno Durand");
+    await user.click(screen.getByRole("button", { name: "Modifier" }));
+    expect(screen.getByRole("checkbox", { name: "TD1" })).toBeChecked();
+    expect(await screen.findByRole("checkbox", { name: "Durand Bruno" })).toBeChecked();
+    await user.click(screen.getByRole("checkbox", { name: "TD1" }));
+    await user.click(screen.getByRole("button", { name: "Enregistrer" }));
+    await vi.waitFor(() => expect(body).toMatchObject({ audience_groups: [], audience_students: ["st2"] }));
+  });
+
+  it("test_public_de_tout_le_semestre", async () => {
+    mockApi(director, [situation({ audience: { groups: [], students: [] } })]);
+    renderAt("/situations/x1");
+    expect(await screen.findByRole("region", { name: "Public" })).toHaveTextContent("Tous les étudiants du semestre.");
   });
 
   it("test_erreur_de_modification_puis_annulation", async () => {

@@ -5,6 +5,7 @@
  * API de Praxeo : démarche PAÉ et approche par compétences.
  * OpenAPI spec version: 0.1.0
  */
+import type { Audience } from './audience';
 import type { OriginEnum } from './originEnum';
 import type { OutcomeSummary } from './outcomeSummary';
 import type { Owner } from './owner';
@@ -30,5 +31,8 @@ export interface PatchedSituation {
   targeted_outcomes?: string[];
   readonly outcomes?: readonly OutcomeSummary[];
   professional_situations?: string[];
+  audience_groups?: string[];
+  audience_students?: string[];
+  readonly audience?: Audience | null;
   readonly can_edit?: boolean;
 }

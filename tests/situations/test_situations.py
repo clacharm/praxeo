@@ -14,6 +14,7 @@ from apps.referentials.models import Programme
 from apps.situations.models import Situation
 from tests.factories import (
     EnrollmentFactory,
+    GroupFactory,
     LearningOutcomeFactory,
     RoleAssignmentFactory,
     SemesterFactory,
@@ -26,10 +27,10 @@ pytestmark = [pytest.mark.django_db]
 URL = "/api/v1/situations/"
 
 
-def sae(promo, semester=None, kind: str = "sae", **kwargs) -> Situation:
+def sae(promo, semester=None, kind: str = "sae", title: str = "SAÉ 1.01", **kwargs) -> Situation:
     semester = semester or promo.s1
     return Situation.objects.create(
-        department=semester.department, kind=kind, origin="institutional", semester=semester, title="SAÉ 1.01", **kwargs
+        department=semester.department, kind=kind, origin="institutional", semester=semester, title=title, **kwargs
     )
 
 
@@ -377,3 +378,106 @@ def test_situation_reliee_a_des_situations_professionnelles(client, promo):
     response = client.post(URL, payload, content_type="application/json")
     assert response.status_code == 400
     assert "situations professionnelles" in response.json()["professional_situations"][0]
+
+
+# --- Public d'une SAÉ -------------------------------------------------------------------
+
+
+def visible_to(user) -> set[str]:
+    return set(scope_queryset(user, Situation.objects.all()).values_list("title", flat=True))
+
+
+@pytest.mark.security
+def test_public_par_groupe_et_par_etudiant(promo):
+    sae(promo, title="Toute la promo")
+    by_group = sae(promo, title="TD1")
+    by_group.audience_groups.add(promo.td1)
+    listed = sae(promo, title="Bruno seul")
+    listed.audience_students.add(promo.bruno.student)
+    both = sae(promo, title="TD1 et Bruno")
+    both.audience_groups.add(promo.td1)
+    both.audience_students.add(promo.bruno.student)
+    assert visible_to(promo.alice.student) == {"Toute la promo", "TD1", "TD1 et Bruno"}
+    assert visible_to(promo.bruno.student) == {"Toute la promo", "Bruno seul", "TD1 et Bruno"}
+    assert visible_to(promo.chloe.student) == set()  # S3 : aucune SAÉ du S1
+    assert visible_to(promo.staff(Role.DIRECTOR)) == {"Toute la promo", "TD1", "Bruno seul", "TD1 et Bruno"}
+    assert scope_queryset(promo.alice.student, Situation.objects.filter(pk=both.pk)).count() == 1  # sans doublon
+
+
+@pytest.mark.security
+def test_inscription_archivee_hors_du_public(promo):
+    by_group = sae(promo, title="TD1")
+    by_group.audience_groups.add(promo.td1)
+    Enrollment.objects.filter(pk=promo.alice.pk).update(status=Enrollment.Status.ARCHIVED)
+    assert visible_to(promo.alice.student) == set()
+
+
+def test_public_choisi_par_l_api(client, promo):
+    client.force_login(promo.staff(Role.DIRECTOR))
+    payload = {
+        "kind": "sae",
+        "title": "SAÉ 1.03",
+        "semester": str(promo.s1.pk),
+        "audience_groups": [str(promo.td1.pk)],
+        "audience_students": [str(promo.bruno.student.uuid)],
+    }
+    response = client.post(URL, payload, content_type="application/json")
+    assert response.status_code == 201, response.json()
+    data = response.json()
+    assert "audience_groups" not in data and "audience_students" not in data
+    assert data["audience"] == {
+        "groups": [{"uuid": str(promo.td1.pk), "name": "TD1"}],
+        "students": [
+            {
+                "uuid": str(promo.bruno.student.uuid),
+                "last_name": promo.bruno.student.last_name,
+                "first_name": promo.bruno.student.first_name,
+            }
+        ],
+    }
+    # Rien ne change si le public n'est pas renvoyé ; on le vide explicitement.
+    url = f"{URL}{data['uuid']}/"
+    assert client.patch(url, {"title": "SAÉ 1.03 bis"}, content_type="application/json").json()["audience"]["groups"]
+    emptied = client.patch(url, {"audience_groups": [], "audience_students": []}, content_type="application/json")
+    assert emptied.json()["audience"] == {"groups": [], "students": []}
+
+
+def test_public_cache_aux_etudiants(client, promo):
+    situation = sae(promo)
+    situation.audience_students.add(promo.alice.student)
+    client.force_login(promo.alice.student)
+    assert client.get(detail(situation)).json()["audience"] is None
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "message"),
+    [
+        ("audience_groups", lambda p: [str(GroupFactory.create(semester=p.s3).pk)], "n'appartiennent pas au semestre"),
+        ("audience_students", lambda p: [str(p.chloe.student.uuid)], "ne sont pas inscrits"),
+    ],
+)
+def test_public_invalide(client, promo, field, value, message):
+    client.force_login(promo.staff(Role.DIRECTOR))
+    payload = {"kind": "sae", "title": "x", "semester": str(promo.s1.pk), field: value(promo)}
+    response = client.post(URL, payload, content_type="application/json")
+    assert response.status_code == 400
+    assert message in response.json()[field][0]
+
+
+def test_changer_de_semestre_avec_un_public(client, promo):
+    situation = sae(promo)
+    situation.audience_groups.add(promo.td1)
+    client.force_login(promo.staff(Role.DIRECTOR))
+    response = client.patch(detail(situation), {"semester": str(promo.s3.pk)}, content_type="application/json")
+    assert response.status_code == 400
+    assert "audience_groups" in response.json()
+
+
+def test_pas_de_public_pour_une_situation_personnelle(client, promo):
+    client.force_login(promo.alice.student)
+    payload = {"kind": "personal", "title": "x", "audience_students": [str(promo.alice.student.uuid)]}
+    response = client.post(URL, payload, content_type="application/json")
+    assert response.status_code == 400
+    assert "n'a pas de public" in response.json()["audience_groups"][0]
+    situation = personal(promo.alice)
+    assert client.get(detail(situation)).json()["audience"] is None

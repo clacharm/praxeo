@@ -2,11 +2,12 @@ from __future__ import annotations
 
 from typing import Any, cast
 
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.authz.scoping import scope_queryset
 from apps.core.models import User
-from apps.organization.models import Semester
+from apps.organization.models import Enrollment, Group, Semester
 from apps.organization.scopes import current_enrollment
 from apps.referentials.models import LearningOutcome, ProfessionalSituation, Programme
 
@@ -34,6 +35,18 @@ class OutcomeSummarySerializer(serializers.ModelSerializer[LearningOutcome]):
         read_only_fields = fields
 
 
+class AudienceGroupSerializer(serializers.ModelSerializer[Group]):
+    class Meta:
+        model = Group
+        fields = ["uuid", "name"]
+        read_only_fields = fields
+
+
+class AudienceSerializer(serializers.Serializer[Any]):
+    groups = AudienceGroupSerializer(many=True, read_only=True)
+    students = OwnerSerializer(many=True, read_only=True)
+
+
 class SituationSerializer(serializers.ModelSerializer[Situation]):
     department = serializers.SlugRelatedField[Situation](slug_field="code", read_only=True)
     semester = serializers.PrimaryKeyRelatedField[Semester](
@@ -48,6 +61,13 @@ class SituationSerializer(serializers.ModelSerializer[Situation]):
     professional_situations = serializers.PrimaryKeyRelatedField[ProfessionalSituation](
         queryset=ProfessionalSituation.objects.select_related("competence"), many=True, required=False
     )
+    audience_groups = serializers.PrimaryKeyRelatedField[Group](
+        queryset=Group.objects.all(), many=True, required=False, write_only=True
+    )
+    audience_students = serializers.SlugRelatedField[User](
+        slug_field="uuid", queryset=User.objects.all(), many=True, required=False, write_only=True
+    )
+    audience = serializers.SerializerMethodField()
     can_edit = serializers.SerializerMethodField()
 
     class Meta:
@@ -67,9 +87,21 @@ class SituationSerializer(serializers.ModelSerializer[Situation]):
             "targeted_outcomes",
             "outcomes",
             "professional_situations",
+            "audience_groups",
+            "audience_students",
+            "audience",
             "can_edit",
         ]
-        read_only_fields = ["uuid", "origin", "department", "semester_label", "owner", "outcomes", "can_edit"]
+        read_only_fields = [
+            "uuid",
+            "origin",
+            "department",
+            "semester_label",
+            "owner",
+            "outcomes",
+            "audience",
+            "can_edit",
+        ]
 
     def get_fields(self) -> dict[str, Any]:
         fields = super().get_fields()
@@ -82,6 +114,14 @@ class SituationSerializer(serializers.ModelSerializer[Situation]):
 
     def get_semester_label(self, obj: Situation) -> str | None:
         return f"S{obj.semester.number} · {obj.semester.academic_year}" if obj.semester else None
+
+    @extend_schema_field(AudienceSerializer(allow_null=True))
+    def get_audience(self, obj: Situation) -> dict[str, Any] | None:
+        """Public choisi (vide : tout le semestre). Non servi aux étudiants : la liste ne les regarde pas."""
+        request = self.context.get("request")
+        if obj.is_personal or request is None or request.user.is_student:
+            return None
+        return AudienceSerializer({"groups": obj.audience_groups.all(), "students": obj.audience_students.all()}).data
 
     def get_can_edit(self, obj: Situation) -> bool:
         request = self.context.get("request")
@@ -108,6 +148,7 @@ class SituationSerializer(serializers.ModelSerializer[Situation]):
             raise serializers.ValidationError({"ends_on": "La fin précède le début."})
 
         programme: Programme
+        semester: Semester | None = None
         if origin_of(str(kind)) == Situation.Origin.PERSONAL:
             if attrs.get("semester"):
                 raise serializers.ValidationError({"semester": "Une situation personnelle n'a pas de semestre."})
@@ -140,8 +181,29 @@ class SituationSerializer(serializers.ModelSerializer[Situation]):
                     "professional_situations": "Ces situations professionnelles n'appartiennent pas au référentiel de la situation."
                 }
             )
+        self._validate_audience(attrs, instance, semester)
         attrs["origin"] = origin_of(str(kind))
         return attrs
+
+    def _validate_audience(self, attrs: dict[str, Any], instance: Situation | None, semester: Semester | None) -> None:
+        """Groupes du semestre de la situation, étudiants inscrits à ce semestre ; aucun public si personnelle."""
+        groups = attrs.get("audience_groups", list(instance.audience_groups.all()) if instance else [])
+        students = attrs.get("audience_students", list(instance.audience_students.all()) if instance else [])
+        if semester is None:
+            if groups or students:
+                raise serializers.ValidationError({"audience_groups": "Une situation personnelle n'a pas de public."})
+            return
+        if any(g.semester_id != semester.pk for g in groups):
+            raise serializers.ValidationError(
+                {"audience_groups": "Ces groupes n'appartiennent pas au semestre de la situation."}
+            )
+        enrolled = set(
+            Enrollment.objects.filter(semester=semester, student__in=students).values_list("student_id", flat=True)
+        )
+        if any(s.pk not in enrolled for s in students):
+            raise serializers.ValidationError(
+                {"audience_students": "Ces étudiants ne sont pas inscrits au semestre de la situation."}
+            )
 
     def create(self, validated_data: dict[str, Any]) -> Situation:
         validated_data["created_by"] = self.context["request"].user

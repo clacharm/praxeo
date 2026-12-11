@@ -5,6 +5,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import type { Semester, Situation } from "../../lib/api/generated/model";
 import { situationSchema, type SituationFormValues } from "../../lib/situationForm";
 import { INSTITUTIONAL_KINDS, KIND_LABELS, latestSemester, levelOfSemester } from "../../lib/situations";
+import { AudiencePicker } from "./AudiencePicker";
 import { OutcomePicker } from "./OutcomePicker";
 import { ProfessionalSituationPicker } from "./ProfessionalSituationPicker";
 
@@ -33,6 +34,8 @@ export function SituationForm({ personal, semesters, initial, submitLabel, error
       ends_on: initial?.ends_on ?? "",
       targeted_outcomes: initial?.targeted_outcomes ?? [],
       professional_situations: initial?.professional_situations ?? [],
+      audience_groups: initial?.audience?.groups.map((g) => g.uuid) ?? [],
+      audience_students: initial?.audience?.students.map((s) => s.uuid) ?? [],
     },
   });
   const { register, handleSubmit, control, formState } = form;
@@ -116,6 +119,30 @@ export function SituationForm({ personal, semesters, initial, submitLabel, error
             name="professional_situations"
             render={({ field }) => (
               <ProfessionalSituationPicker programme={chosen?.programme ?? ""} value={field.value} onChange={field.onChange} />
+            )}
+          />
+        </fieldset>
+      )}
+      {!personal && (
+        <fieldset>
+          <legend className="font-semibold">Public</legend>
+          <Controller
+            control={control}
+            name="audience_groups"
+            render={({ field: groups }) => (
+              <Controller
+                control={control}
+                name="audience_students"
+                render={({ field: students }) => (
+                  <AudiencePicker
+                    semester={chosen}
+                    groups={groups.value}
+                    students={students.value}
+                    onGroupsChange={groups.onChange}
+                    onStudentsChange={students.onChange}
+                  />
+                )}
+              />
             )}
           />
         </fieldset>

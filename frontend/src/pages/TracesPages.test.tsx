@@ -35,6 +35,7 @@ const sae: Situation = {
   ends_on: null,
   targeted_outcomes: [],
   outcomes: [],
+  audience: null,
   can_edit: false,
 };
 

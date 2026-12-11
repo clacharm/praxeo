@@ -171,6 +171,27 @@ def test_trace_vide_refusee(client, world):
 
 @pytest.mark.api
 @pytest.mark.security
+def test_depot_reserve_au_public_de_la_sae(client, world):
+    promo, s1_sae, *_ = world
+    s1_sae.audience_groups.add(promo.td1)  # Alice (TD1) ; pas Bruno (TD2)
+    client.force_login(promo.alice.student)
+    assert deposit(client, s1_sae, body="x").status_code == 201
+    client.force_login(promo.bruno.student)
+    assert deposit(client, s1_sae, body="x").status_code == 400  # invisible
+    # Bruno voit la SAÉ par un rôle d'animateur, mais n'est pas de son public : dépôt refusé.
+    RoleAssignmentFactory.create(
+        user=promo.bruno.student,
+        role=Role.ANIMATOR,
+        department=promo.geii,
+        scope_type=ScopeType.SITUATION,
+        scope_id=s1_sae.pk,
+    )
+    assert deposit(client, s1_sae, body="x").status_code == 403
+    assert Trace.objects.count() == 1
+
+
+@pytest.mark.api
+@pytest.mark.security
 def test_ou_deposer(client, world):
     promo, s1_sae, s3_sae, alice_own = world
     client.force_login(promo.bruno.student)

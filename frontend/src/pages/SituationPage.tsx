@@ -116,6 +116,23 @@ export default function SituationPage() {
               </ul>
             )}
           </section>
+          {s.audience && (
+            <section aria-labelledby="titre-public">
+              <h2 id="titre-public" className="text-lg font-semibold">
+                Public
+              </h2>
+              {s.audience.groups.length === 0 && s.audience.students.length === 0 ? (
+                <p className="text-sm">Tous les étudiants du semestre.</p>
+              ) : (
+                <ul className="list-inside list-disc text-sm">
+                  {s.audience.groups.length > 0 && <li>Groupes : {s.audience.groups.map((g) => g.name).join(", ")}</li>}
+                  {s.audience.students.length > 0 && (
+                    <li>Étudiants : {s.audience.students.map((st) => `${st.first_name} ${st.last_name}`).join(", ")}</li>
+                  )}
+                </ul>
+              )}
+            </section>
+          )}
           {s.can_edit && (
             <div className="flex flex-wrap gap-3">
               <button type="button" className="rounded bg-praxeo-700 px-3 py-1.5 text-white" onClick={() => setEditing(true)}>

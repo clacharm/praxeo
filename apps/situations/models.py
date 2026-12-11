@@ -8,7 +8,7 @@ from django.db import models
 from django.db.models import F, Q
 
 from apps.core.models import Department, User
-from apps.organization.models import Semester
+from apps.organization.models import Group, Semester
 from apps.referentials.models import LearningOutcome, ProfessionalSituation
 
 
@@ -47,6 +47,13 @@ class Situation(models.Model):
     )
     professional_situations = models.ManyToManyField(
         ProfessionalSituation, blank=True, related_name="situations", verbose_name="situations professionnelles"
+    )
+    # Public d'une situation institutionnelle : sans groupe ni étudiant choisi, tout le semestre.
+    audience_groups = models.ManyToManyField(
+        Group, blank=True, related_name="situations", verbose_name="groupes du public"
+    )
+    audience_students = models.ManyToManyField(
+        User, blank=True, related_name="audience_situations", verbose_name="étudiants du public"
     )
     created_by = models.ForeignKey(
         User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+", verbose_name="créée par"
