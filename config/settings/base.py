@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "apps.situations",
     "apps.traces",
     "apps.pae",
+    "apps.integrations",
     "apps.demo",
     "django_tasks_db",
 ]
@@ -132,6 +133,8 @@ SPECTACULAR_SETTINGS = {
         "CriterionEnum": "apps.pae.models.CriterionAssessment.Criterion",
         "RegressionDecisionEnum": "apps.pae.models.RegressionDecision",
         "RegressionVerdictEnum": "apps.pae.models.REGRESSION_VERDICTS",
+        "SyncRunStatusEnum": "apps.integrations.models.SyncRun.Status",
+        "ConnectorKindEnum": "apps.integrations.models.Connector.Kind",
     },
 }
 

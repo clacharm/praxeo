@@ -11,6 +11,7 @@ dependencies = [
     "django-tasks-db>=0.13",
     "djangorestframework>=3.16",
     "drf-spectacular>=0.28",
+    "httpx>=0.29.0",
     "pillow>=12",
     "pillow-heif>=1",
     "psycopg[binary]>=3.2",
@@ -31,6 +32,7 @@ dev = [
     "pytest-cov>=6.0",
     "pytest-xdist>=3.6",
     "factory-boy>=3.3",
+    "respx>=0.23.1",
 ]
 
 [tool.uv]

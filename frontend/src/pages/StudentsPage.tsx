@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 
 import { EnrollmentTable } from "../components/students/EnrollmentTable";
+import { ScoDocCard } from "../components/students/ScoDocCard";
 import { StudentImportCard } from "../components/students/StudentImportCard";
 import { useMe } from "../hooks/useMe";
 import { usePageTitle } from "../hooks/usePageTitle";
@@ -22,6 +23,7 @@ export default function StudentsPage() {
         Étudiants
       </h1>
 
+      {directorOf.length > 0 && <ScoDocCard />}
       {directorOf.map((code) => (
         <StudentImportCard key={code} department={code} />
       ))}

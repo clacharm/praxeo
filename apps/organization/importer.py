@@ -83,6 +83,7 @@ class Row:
     semester: int
     groups: list[str]
     track: str
+    kinds: dict[str, str] = field(default_factory=dict)  # type d'un groupe s'il est connu (partition ScoDoc)
 
 
 def _normalize(header: str) -> str:
@@ -118,6 +119,23 @@ def resolve_programme(department: Department, version: str | None = None) -> Pro
     return found[0]
 
 
+def identity_problems(nip: str, last_name: str, first_name: str, email: str) -> list[str]:
+    """Défauts d'identité d'un étudiant, communs au CSV et à ScoDoc."""
+    reasons = []
+    if not NIP_RE.fullmatch(nip):
+        reasons.append("NIP invalide (4 à 20 chiffres)")
+    if not last_name:
+        reasons.append("nom manquant")
+    if not first_name:
+        reasons.append("prénom manquant")
+    if email:
+        try:
+            validate_email(email)
+        except ValidationError:
+            reasons.append("e-mail invalide")
+    return reasons
+
+
 def parse_csv(data: bytes) -> tuple[list[Row], list[RejectedLine]]:
     if len(data) > MAX_BYTES:
         raise ImportFileError("Fichier trop volumineux (2 Mo au plus).")
@@ -149,20 +167,8 @@ def parse_csv(data: bytes) -> tuple[list[Row], list[RejectedLine]]:
         def get(name: str, values: list[str] = values) -> str:
             return values[index[name]].strip() if name in index else ""
 
-        reasons = []
-        nip = get("nip")
-        if not NIP_RE.fullmatch(nip):
-            reasons.append("NIP invalide (4 à 20 chiffres)")
-        if not get("nom"):
-            reasons.append("nom manquant")
-        if not get("prenom"):
-            reasons.append("prénom manquant")
-        email = get("email")
-        if email:
-            try:
-                validate_email(email)
-            except ValidationError:
-                reasons.append("e-mail invalide")
+        nip, email = get("nip"), get("email")
+        reasons = identity_problems(nip, get("nom"), get("prenom"), email)
         semester = get("semestre").upper().removeprefix("S")
         if not (semester.isdigit() and 1 <= int(semester) <= 6):
             reasons.append("semestre invalide (1 à 6)")
@@ -174,7 +180,7 @@ def parse_csv(data: bytes) -> tuple[list[Row], list[RejectedLine]]:
     return rows, rejected
 
 
-def _check_rows(rows: list[Row], tracks: dict[str, Track]) -> list[RejectedLine]:
+def check_rows(rows: list[Row], tracks: dict[str, Track]) -> list[RejectedLine]:
     """Contrôles entre lignes et avec la base : parcours, doublons, identité, identifiant."""
     reasons: dict[int, list[str]] = defaultdict(list)
     seen: dict[tuple[str, int], int] = {}
@@ -224,6 +230,99 @@ def _upsert_student(row: Row, report: ImportReport) -> User:
     return user
 
 
+def write_rows(
+    rows: list[Row],
+    department: Department,
+    start_year: int,
+    programme: Programme,
+    tracks: dict[str, Track],
+    *,
+    source: str,
+    report: ImportReport,
+    archive_missing: bool,
+    archive_semesters: set[int] | None = None,
+    keep: frozenset[str] = frozenset(),
+) -> None:
+    """Écrit des lignes déjà vérifiées (à appeler dans une transaction) : comptes, semestres, groupes, inscriptions.
+
+    Commun au CSV et à ScoDoc. ``archive_semesters`` (par défaut, ceux des lignes) borne l'archivage des
+    inscriptions de cette ``source`` dont l'étudiant est absent ; ``keep`` liste des NIP à ne pas archiver
+    (étudiants écartés pour un défaut de leur fiche).
+    """
+    end_year = start_year + 1
+    year, _ = AcademicYear.objects.get_or_create(
+        label=f"{start_year}-{end_year}",
+        defaults={"start": datetime.date(start_year, 9, 1), "end": datetime.date(end_year, 8, 31)},
+    )
+    semesters: dict[int, Semester] = {}
+    groups: dict[tuple[int, str], Group] = {}
+    present: dict[int, set[int]] = defaultdict(set)  # semestre → étudiants présents dans le fichier
+    for row in rows:
+        semester = semesters.get(row.semester)
+        if semester is None:
+            semester, created = Semester.objects.get_or_create(
+                department=department, academic_year=year, number=row.semester, defaults={"programme": programme}
+            )
+            semesters[row.semester] = semester
+            report.semesters_created += created
+        row_groups = []
+        for name in row.groups:
+            group = groups.get((row.semester, name))
+            if group is None:
+                group, created = Group.objects.get_or_create(
+                    semester=semester, name=name, defaults={"kind": row.kinds.get(name) or Group.kind_from_name(name)}
+                )
+                groups[(row.semester, name)] = group
+                report.groups_created += created
+            row_groups.append(group)
+
+        student = _upsert_student(row, report)
+        present[row.semester].add(student.pk)
+        track = tracks.get(row.track) if row.track else None
+        enrollment, created = Enrollment.objects.get_or_create(
+            student=student,
+            semester=semester,
+            defaults={"track": track, "status": Enrollment.Status.ACTIVE, "source": source},
+        )
+        if created:
+            enrollment.groups.set(row_groups)
+            report.enrollments_created += 1
+            continue
+        changed = False
+        if (
+            enrollment.track_id != (track.pk if track else None)
+            or enrollment.status != Enrollment.Status.ACTIVE
+            or enrollment.source != source
+        ):
+            enrollment.track = track
+            enrollment.status = Enrollment.Status.ACTIVE
+            enrollment.source = source
+            enrollment.save(update_fields=["track", "status", "source", "updated_at"])
+            changed = True
+        if set(enrollment.groups.values_list("pk", flat=True)) != {g.pk for g in row_groups}:
+            enrollment.groups.set(row_groups)
+            changed = True
+        if changed:
+            report.enrollments_updated += 1
+        else:
+            report.enrollments_unchanged += 1
+
+    if archive_missing:
+        kept = set(User.objects.filter(student_number__in=keep).values_list("pk", flat=True)) if keep else set()
+        for number in archive_semesters if archive_semesters is not None else set(semesters):
+            semester = (
+                semesters.get(number)
+                or Semester.objects.filter(department=department, academic_year=year, number=number).first()
+            )
+            if semester is None:
+                continue
+            report.enrollments_archived += (
+                Enrollment.objects.filter(semester=semester, status=Enrollment.Status.ACTIVE, source=source)
+                .exclude(student__in=present[number] | kept)
+                .update(status=Enrollment.Status.ARCHIVED, updated_at=timezone.now())
+            )
+
+
 def import_students(
     data: bytes,
     department: Department,
@@ -241,74 +340,22 @@ def import_students(
     rows, rejected = parse_csv(data)
     report.rows = len(rows) + len(rejected)
     tracks = {t.code: t for t in programme.tracks.all()}
-    rejected += _check_rows(rows, tracks)
+    rejected += check_rows(rows, tracks)
     if rejected:
         report.rejected = sorted(rejected, key=lambda r: r.line)
         return report
 
     with transaction.atomic():
-        year, _ = AcademicYear.objects.get_or_create(
-            label=f"{start_year}-{end_year}",
-            defaults={"start": datetime.date(start_year, 9, 1), "end": datetime.date(end_year, 8, 31)},
+        write_rows(
+            rows,
+            department,
+            start_year,
+            programme,
+            tracks,
+            source=Enrollment.Origin.CSV,
+            report=report,
+            archive_missing=archive_missing,
         )
-        semesters: dict[int, Semester] = {}
-        groups: dict[tuple[int, str], Group] = {}
-        present: dict[int, set[int]] = defaultdict(set)  # semestre → étudiants présents dans le fichier
-        for row in rows:
-            semester = semesters.get(row.semester)
-            if semester is None:
-                semester, created = Semester.objects.get_or_create(
-                    department=department, academic_year=year, number=row.semester, defaults={"programme": programme}
-                )
-                semesters[row.semester] = semester
-                report.semesters_created += created
-            row_groups = []
-            for name in row.groups:
-                group = groups.get((row.semester, name))
-                if group is None:
-                    group, created = Group.objects.get_or_create(
-                        semester=semester, name=name, defaults={"kind": Group.kind_from_name(name)}
-                    )
-                    groups[(row.semester, name)] = group
-                    report.groups_created += created
-                row_groups.append(group)
-
-            student = _upsert_student(row, report)
-            present[row.semester].add(student.pk)
-            track = tracks.get(row.track) if row.track else None
-            enrollment, created = Enrollment.objects.get_or_create(
-                student=student,
-                semester=semester,
-                defaults={"track": track, "status": Enrollment.Status.ACTIVE, "source": Enrollment.Origin.CSV},
-            )
-            if created:
-                enrollment.groups.set(row_groups)
-                report.enrollments_created += 1
-                continue
-            changed = False
-            if enrollment.track_id != (track.pk if track else None) or enrollment.status != Enrollment.Status.ACTIVE:
-                enrollment.track = track
-                enrollment.status = Enrollment.Status.ACTIVE
-                enrollment.save(update_fields=["track", "status", "updated_at"])
-                changed = True
-            if set(enrollment.groups.values_list("pk", flat=True)) != {g.pk for g in row_groups}:
-                enrollment.groups.set(row_groups)
-                changed = True
-            if changed:
-                report.enrollments_updated += 1
-            else:
-                report.enrollments_unchanged += 1
-
-        if archive_missing:
-            for number, semester in semesters.items():
-                report.enrollments_archived += (
-                    Enrollment.objects.filter(
-                        semester=semester, status=Enrollment.Status.ACTIVE, source=Enrollment.Origin.CSV
-                    )
-                    .exclude(student__in=present[number])
-                    .update(status=Enrollment.Status.ARCHIVED, updated_at=timezone.now())
-                )
-
         report.applied = not dry_run
         if dry_run:
             transaction.set_rollback(True)

@@ -235,6 +235,83 @@ paths:
                 items:
                   $ref: '#/components/schemas/RosterEntry'
           description: ''
+  /api/v1/connectors/:
+    get:
+      operationId: v1_connectors_list
+      description: 'Connecteurs ScoDoc des départements dirigés. Lancer une synchronisation
+        : directeur des études.'
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Connector'
+          description: ''
+  /api/v1/connectors/{uuid}/:
+    get:
+      operationId: v1_connectors_retrieve
+      description: 'Connecteurs ScoDoc des départements dirigés. Lancer une synchronisation
+        : directeur des études.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) connecteur.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Connector'
+          description: ''
+  /api/v1/connectors/{uuid}/sync/:
+    post:
+      operationId: v1_connectors_sync_create
+      description: 'Connecteurs ScoDoc des départements dirigés. Lancer une synchronisation
+        : directeur des études.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) connecteur.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SyncRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SyncRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SyncRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncRun'
+          description: ''
   /api/v1/departments/{code}/student-imports:
     post:
       operationId: v1_departments_student_imports_create
@@ -1071,6 +1148,57 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/sync-runs/:
+    get:
+      operationId: v1_sync_runs_list
+      description: Historique des synchronisations (lecture seule).
+      parameters:
+      - in: query
+        name: connector
+        schema:
+          type: string
+          format: uuid
+        description: Connecteur
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSyncRunList'
+          description: ''
+  /api/v1/sync-runs/{uuid}/:
+    get:
+      operationId: v1_sync_runs_retrieve
+      description: Historique des synchronisations (lecture seule).
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) synchronisation.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncRun'
+          description: ''
   /api/v1/traces/:
     get:
       operationId: v1_traces_list
@@ -1522,6 +1650,64 @@ components:
       - code
       - id
       - text
+    Connector:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        department:
+          type: string
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/ConnectorKindEnum'
+          readOnly: true
+          default: scodoc
+          title: Type
+        base_url:
+          type: string
+          format: uri
+          readOnly: true
+          title: URL de base
+          description: Par exemple https://scodoc.univ-exemple.fr/ScoDoc
+        remote_department:
+          type: string
+          readOnly: true
+          title: Département dans ScoDoc
+          description: Acronyme du département côté ScoDoc (ex. GEII).
+        enabled:
+          type: boolean
+          readOnly: true
+          title: Actif
+        credentials_present:
+          type: boolean
+          readOnly: true
+          description: Identifiants présents dans l'environnement.
+        last_run:
+          allOf:
+          - $ref: '#/components/schemas/SyncRun'
+          nullable: true
+          readOnly: true
+        can_sync:
+          type: boolean
+          readOnly: true
+      required:
+      - base_url
+      - can_sync
+      - credentials_present
+      - department
+      - enabled
+      - kind
+      - last_run
+      - remote_department
+      - uuid
+    ConnectorKindEnum:
+      enum:
+      - scodoc
+      type: string
+      description: '* `scodoc` - ScoDoc 9'
     ContextStatusEnum:
       enum:
       - to_contextualize
@@ -2190,6 +2376,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Situation'
+    PaginatedSyncRunList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SyncRun'
     PaginatedTraceList:
       type: object
       required:
@@ -3111,6 +3320,18 @@ components:
       - kind
       - title
       - uuid
+    SkippedStudent:
+      type: object
+      properties:
+        student:
+          type: string
+        reasons:
+          type: array
+          items:
+            type: string
+      required:
+      - reasons
+      - student
     SourceEnum:
       enum:
       - pn2027
@@ -3170,6 +3391,151 @@ components:
       required:
       - academic_year
       - file
+    SyncReport:
+      type: object
+      properties:
+        dry_run:
+          type: boolean
+        applied:
+          type: boolean
+        rows:
+          type: integer
+        students_created:
+          type: integer
+        students_updated:
+          type: integer
+        enrollments_created:
+          type: integer
+        enrollments_updated:
+          type: integer
+        enrollments_unchanged:
+          type: integer
+        enrollments_archived:
+          type: integer
+        semesters_created:
+          type: integer
+        groups_created:
+          type: integer
+        rejected:
+          type: array
+          items:
+            $ref: '#/components/schemas/RejectedLine'
+        formsemestres:
+          type: array
+          items:
+            $ref: '#/components/schemas/SyncedFormSemester'
+        skipped:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkippedStudent'
+        warnings:
+          type: array
+          items:
+            type: string
+        error:
+          type: string
+      required:
+      - applied
+      - dry_run
+      - enrollments_archived
+      - enrollments_created
+      - enrollments_unchanged
+      - enrollments_updated
+      - formsemestres
+      - groups_created
+      - rejected
+      - rows
+      - semesters_created
+      - skipped
+      - students_created
+      - students_updated
+      - warnings
+    SyncRequest:
+      type: object
+      properties:
+        dry_run:
+          type: boolean
+          default: false
+          description: Lire ScoDoc et compter sans rien écrire.
+    SyncRun:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        connector:
+          type: string
+          format: uuid
+          readOnly: true
+        triggered_by:
+          type: string
+          nullable: true
+          readOnly: true
+        dry_run:
+          type: boolean
+          readOnly: true
+          title: Simulation
+        status:
+          allOf:
+          - $ref: '#/components/schemas/SyncRunStatusEnum'
+          readOnly: true
+          title: Statut
+        started_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Début
+        ended_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Fin
+        report:
+          allOf:
+          - $ref: '#/components/schemas/SyncReport'
+          nullable: true
+          readOnly: true
+      required:
+      - connector
+      - dry_run
+      - ended_at
+      - report
+      - started_at
+      - status
+      - triggered_by
+      - uuid
+    SyncRunStatusEnum:
+      enum:
+      - running
+      - success
+      - failed
+      type: string
+      description: |-
+        * `running` - En cours
+        * `success` - Terminée
+        * `failed` - Échec
+    SyncedFormSemester:
+      type: object
+      properties:
+        title:
+          type: string
+        semester:
+          type: integer
+        year:
+          type: string
+        students:
+          type: integer
+        track:
+          type: string
+          nullable: true
+      required:
+      - semester
+      - students
+      - title
+      - track
+      - year
     Trace:
       type: object
       description: Trace telle qu'on la lit.
