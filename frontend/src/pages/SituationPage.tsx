@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { MySituationAssessment } from "../components/assessment/MySituationAssessment";
 import { SituationForm } from "../components/situations/SituationForm";
 import { AssessmentList, EnrolledStudents, FillTracking, RecentDeposits, StudentFilterBar } from "../components/situations/TeamPanels";
+import { TeachingTeamEditor, TeachingTeamSummary } from "../components/situations/TeachingTeam";
 import { TraceDepositButton } from "../components/traces/TraceDepositForm";
 import { TraceList } from "../components/traces/TraceList";
 import { Tabs, type Tab } from "../components/ui/Tabs";
@@ -72,7 +73,8 @@ export default function SituationPage() {
   }
   const show = (tab: string) => update({ onglet: tab });
 
-  const tabs: Tab[] = [{ id: "presentation", label: "Présentation", content: () => <Presentation situation={s} /> }];
+  const staff = me !== undefined && !me.is_student;
+  const tabs: Tab[] = [{ id: "presentation", label: "Présentation", content: () => <Presentation situation={s} staff={staff} /> }];
   if (me?.is_student) {
     tabs.push(
       { id: "traces", label: "Mes traces", content: () => <MyTraces situation={s.uuid} /> },
@@ -124,7 +126,7 @@ export default function SituationPage() {
         content: () => (
           <>
             {bar}
-            <FillTracking roster={shown} outcomeCount={s.outcomes.length} />
+            <FillTracking situation={s.uuid} roster={shown} outcomeCount={s.outcomes.length} />
           </>
         ),
       },
@@ -168,7 +170,7 @@ export default function SituationPage() {
   );
 }
 
-function Presentation({ situation: s }: { situation: Situation }) {
+function Presentation({ situation: s, staff }: { situation: Situation; staff: boolean }) {
   const personal = s.origin === "personal";
   return (
     <>
@@ -212,6 +214,7 @@ function Presentation({ situation: s }: { situation: Situation }) {
           )}
         </section>
       )}
+      {staff && !personal && <TeachingTeamSummary situation={s.uuid} />}
     </>
   );
 }
@@ -295,6 +298,7 @@ function Configuration({ situation: s, onDone }: { situation: Situation; onDone:
         }}
       />
       )}
+      {s.origin === "institutional" && <TeachingTeamEditor situation={s.uuid} />}
       <section aria-labelledby="titre-suppression" className="space-y-2 rounded-md border border-red-200 bg-white p-4">
         <h2 id="titre-suppression" className="text-lg font-semibold text-red-900">
           Supprimer la situation

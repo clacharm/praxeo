@@ -6,7 +6,7 @@ from typing import Any
 
 import rules
 
-from apps.authz.roles import Role, ScopeType
+from apps.authz.roles import SITUATION_STAFF, Role, ScopeType
 from apps.authz.rules import active_roles, is_director_of, is_owner
 from apps.core.models import User
 
@@ -25,6 +25,23 @@ def is_situation_lead(user: User, situation: Any) -> bool:
         active_roles(user)
         .filter(
             role=Role.SITUATION_LEAD,
+            scope_type=ScopeType.SITUATION,
+            scope_id=situation.pk,
+            department=situation.department_id,
+        )
+        .exists()
+    )
+
+
+@rules.predicate
+def teaches_situation(user: User, situation: Any) -> bool:
+    """Architecte ou enseignant de cette situation, dans son département."""
+    if situation is None or not user.is_authenticated:
+        return False
+    return bool(
+        active_roles(user)
+        .filter(
+            role__in=SITUATION_STAFF,
             scope_type=ScopeType.SITUATION,
             scope_id=situation.pk,
             department=situation.department_id,

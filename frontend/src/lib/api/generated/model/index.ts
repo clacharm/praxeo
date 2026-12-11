@@ -111,6 +111,8 @@ export * from './syncReport';
 export * from './syncRequest';
 export * from './syncRun';
 export * from './syncRunStatusEnum';
+export * from './teachers';
+export * from './teachersWrite';
 export * from './trace';
 export * from './traceComponent';
 export * from './traceContext';

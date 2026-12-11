@@ -38,6 +38,7 @@ http://localhost:5175/auth/dev/ pour changer de compte vite.
 | `demo.verifier` | Thomas Roux, responsable de la compétence « Vérifier » | Évalue les AC de « Vérifier » pour tout le département, tranche leurs régressions |
 | `demo.referent` | Hélène Mercier, référente PAÉ du TD1 | Suit le PAÉ des étudiants du TD1 |
 | `demo.sae301` | Claire Dumas, responsable de la SAÉ 3.01 (BUT2) | Évalue les AC de niveau 2 visés par la SAÉ 3.01 |
+| `demo.tp301` | Inès Bertrand, enseignante de TP de la SAÉ 3.01 | Évalue et suit les étudiants de la SAÉ 3.01, sans pouvoir la modifier ; voit leurs PAÉ |
 | `demo.sae302` | Karim Haddad, responsable de la SAÉ 3.02 ESE | Évalue « Implanter » ; SAÉ réservée au TP3A et à Théo Guérin |
 | `demo.admin` | Marc Lefèvre, administrateur | Modifie le référentiel dans le site (ajouts locaux) |
 | 30 étudiants de S1 | NIP `99000101` à `99000130`, groupes TD1 / TD2 | Déposent, contextualisent, prouvent, se positionnent |

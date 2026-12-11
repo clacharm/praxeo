@@ -7,7 +7,7 @@ from typing import Any
 from django.db.models import Exists, OuterRef, Q, QuerySet
 
 from apps.authz.models import RoleAssignment
-from apps.authz.roles import Role, ScopeType
+from apps.authz.roles import SITUATION_STAFF, Role, ScopeType
 from apps.core.models import User
 from apps.organization.scopes import followed_enrollments
 from apps.situations.models import Situation
@@ -17,11 +17,11 @@ from .models import StoredFile, Trace
 
 
 def scope_traces(user: User, qs: QuerySet[Any]) -> QuerySet[Any]:
-    """Propriétaire ; directeur du département de la situation ; responsable de la situation ;
+    """Propriétaire ; directeur du département de la situation ; architecte ou enseignant de la situation ;
     référent PAÉ qui suit l'étudiant. Une trace supprimée n'est vue de personne."""
     roles = RoleAssignment.objects.active().filter(user=user)
     lead_of = roles.filter(
-        role=Role.SITUATION_LEAD,
+        role__in=SITUATION_STAFF,
         scope_type=ScopeType.SITUATION,
         scope_id=OuterRef("situation_id"),
         department_id=OuterRef("situation__department_id"),

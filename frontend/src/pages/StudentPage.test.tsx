@@ -50,6 +50,24 @@ const trace: Trace = {
   uses: [],
 };
 
+const sae = {
+  uuid: "x1",
+  kind: "sae",
+  origin: "institutional",
+  department: "GEII",
+  semester: "sem1",
+  semester_label: "S1 · 2026-2027",
+  owner: null,
+  title: "SAÉ 1.01",
+  description: "",
+  starts_on: null,
+  ends_on: null,
+  targeted_outcomes: [],
+  outcomes: [],
+  audience: null,
+  can_edit: false,
+};
+
 const page = (results: unknown[]) => ({ data: { count: results.length, next: null, previous: null, results } });
 
 function mockApi(me: Me, enrollments: Enrollment[]) {
@@ -62,7 +80,7 @@ function mockApi(me: Me, enrollments: Enrollment[]) {
       case "/api/v1/enrollments/":
         return page(enrollments);
       case "/api/v1/situations/":
-        return page([]);
+        return page(config.params?.audience_of ? [sae] : []);
       case "/api/v1/traces/":
         return page([trace]);
       case "/api/v1/semesters/":
@@ -86,6 +104,12 @@ describe("fiche étudiant", () => {
     for (const url of ["/api/v1/enrollments/", "/api/v1/traces/", "/api/v1/situations/"]) {
       expect(calls.find((c) => c.url === url)?.params).toMatchObject({ student: "s1" });
     }
+    // Ses SAÉ : vers son suivi dans la SAÉ, et vers son évaluation.
+    const saes = screen.getByRole("region", { name: "SAÉ et situations suivies" });
+    expect(within(saes).getByRole("link", { name: "SAÉ 1.01" })).toHaveAttribute("href", "/situations/x1?onglet=suivi&groupe=tous&nom=Martin");
+    expect(within(saes).getByRole("link", { name: "Évaluer dans SAÉ 1.01" })).toHaveAttribute("href", "/situations/x1/evaluations/s1");
+    expect(within(saes).getByText("S1 · 2026-2027")).toBeInTheDocument();
+    expect(calls.some((c) => c.params?.audience_of === "s1" && c.params?.origin === "institutional")).toBe(true);
   });
 
   it("test_fiche_inaccessible", async () => {

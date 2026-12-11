@@ -9,6 +9,8 @@ import type { V1SituationsListKind } from './v1SituationsListKind';
 import type { V1SituationsListOrigin } from './v1SituationsListOrigin';
 
 export type V1SituationsListParams = {
+  /** Situations suivies par cet étudiant (uuid) */
+  audience_of?: string;
   /** Type */
   kind?: V1SituationsListKind;
   /** Origine */

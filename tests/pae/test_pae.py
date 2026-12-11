@@ -125,21 +125,34 @@ def test_matrice_de_lecture(client, world):
     assert visible(design_lead) == {str(alice_design.pk), str(bruno_design.pk)}
     foreign_lead = promo.staff(Role.COMPETENCE_LEAD, ScopeType.COMPETENCE, world.design.pk, department=promo.other)
     assert visible(foreign_lead) == set()
-    assert visible(promo.staff(Role.SITUATION_LEAD, ScopeType.SITUATION, world.sae.pk)) == set()
+    # L'équipe d'une SAÉ voit les PAÉ des étudiants de son public, et seulement eux.
+    assert visible(promo.staff(Role.SITUATION_LEAD, ScopeType.SITUATION, world.sae.pk)) == every
+    world.sae.audience_groups.set([promo.td2])
+    teacher = promo.staff(Role.SITUATION_TEACHER, ScopeType.SITUATION, world.sae.pk)
+    assert visible(teacher) == {str(bruno_design.pk)}
+    foreign_teacher = promo.staff(Role.SITUATION_TEACHER, ScopeType.SITUATION, world.sae.pk, department=promo.other)
+    assert visible(foreign_teacher) == set()
     client.force_login(promo.bruno.student)
     assert client.get(f"{PORTFOLIOS}{alice_design.pk}/").status_code == 404
 
 
 @pytest.mark.security
-def test_preuves_visibles_du_responsable_de_la_situation(client, world):
+def test_preuves_visibles_de_l_equipe_de_la_situation(client, world):
     promo = world.promo
     p = proof(world)
     other_sae = Situation.objects.create(
         department=promo.geii, kind="sae", origin="institutional", semester=promo.s1, title="SAÉ 1.02"
     )
+    s3_sae = Situation.objects.create(
+        department=promo.geii, kind="sae", origin="institutional", semester=promo.s3, title="SAÉ 3.01"
+    )
     client.force_login(promo.staff(Role.SITUATION_LEAD, ScopeType.SITUATION, world.sae.pk))
     assert [r["uuid"] for r in client.get(PROOFS).json()["results"]] == [str(p.pk)]
-    client.force_login(promo.staff(Role.SITUATION_LEAD, ScopeType.SITUATION, other_sae.pk))
+    # Une autre SAÉ du même semestre : Alice en fait partie, sa preuve est visible par son PAÉ.
+    client.force_login(promo.staff(Role.SITUATION_TEACHER, ScopeType.SITUATION, other_sae.pk))
+    assert client.get(PROOFS).json()["count"] == 1
+    # Une SAÉ d'un autre semestre : rien.
+    client.force_login(promo.staff(Role.SITUATION_LEAD, ScopeType.SITUATION, s3_sae.pk))
     assert client.get(PROOFS).json()["count"] == 0
     client.force_login(promo.bruno.student)
     assert client.get(f"{PROOFS}{p.pk}/").status_code == 404

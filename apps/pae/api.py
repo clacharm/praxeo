@@ -26,6 +26,7 @@ from apps.core.models import User
 from apps.organization.models import Enrollment
 from apps.situations.audience import situation_students
 from apps.situations.models import Situation
+from apps.situations.rules import teaches_situation
 from apps.traces.models import Trace, TraceFile
 from apps.traces.serializers import TraceOwnerSerializer
 
@@ -252,10 +253,13 @@ class AssessmentViewSet(ScopedModelViewSet):
         )
         if not (
             user.has_perm("situations.change_situation", situation)
+            or teaches_situation(user, situation)
             or is_director_of(user, situation)
             or competence_lead.exists()
         ):
-            raise PermissionDenied("Réservé aux responsables de la situation ou d'une compétence, et au directeur.")
+            raise PermissionDenied(
+                "Réservé à l'équipe de la situation, aux responsables de compétence et au directeur."
+            )
         students = situation_students(situation).annotate(
             trace_count=_count(Trace.objects.filter(situation=situation, owner=OuterRef("pk"))),
             contextualized_count=_count(

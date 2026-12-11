@@ -39,6 +39,7 @@ STAFF = [
     Staff("demo.referent", "Hélène", "Mercier", Role.PAE_REFERENT, ("group", "TD1")),
     Staff("demo.sae301", "Claire", "Dumas", Role.SITUATION_LEAD, ("situation", "sae301")),
     Staff("demo.sae302", "Karim", "Haddad", Role.SITUATION_LEAD, ("situation", "sae302")),
+    Staff("demo.tp301", "Inès", "Bertrand", Role.SITUATION_TEACHER, ("situation", "sae301")),
     Staff("demo.admin", "Marc", "Lefèvre", Role.ADMIN, ("department", "")),
 ]
 DIRECTOR = "demo.direction"
