@@ -135,6 +135,31 @@ describe("PAÉ", () => {
     expect(screen.getByRole("link", { name: "Mon PAÉ" })).toHaveAttribute("href", "/pae");
   });
 
+  it("test_export_pdf", async () => {
+    const user = userEvent.setup();
+    const saved: string[] = [];
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: vi.fn(() => "blob:pae"), revokeObjectURL: vi.fn() }));
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      saved.push(this.download);
+    });
+    let fail = true;
+    const calls = mockApi(student, {
+      "GET /api/v1/portfolios/p1/export/": () => {
+        if (fail) throw httpError(503, new Blob([JSON.stringify({ detail: "L'export PDF n'est pas activé sur ce serveur." })]));
+        return new Blob(["%PDF"]);
+      },
+    });
+    renderAt("/pae/p1");
+    await user.click(await screen.findByRole("button", { name: "document PDF" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("L'export PDF n'est pas activé sur ce serveur.");
+    expect(calls.at(-1)).toMatchObject({ params: { as: "pdf" }, responseType: "blob" });
+
+    fail = false;
+    await user.click(screen.getByRole("button", { name: "document PDF" }));
+    await vi.waitFor(() => expect(saved).toEqual(["pae.pdf"]));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("test_page_du_pae_et_ajout_d_une_preuve", async () => {
     const user = userEvent.setup();
     let body: unknown;

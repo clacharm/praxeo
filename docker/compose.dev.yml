@@ -1,5 +1,6 @@
-# PostgreSQL de développement.
+# PostgreSQL et Gotenberg (export PDF) de développement.
 # Lancement : docker compose --env-file .env -f docker/compose.dev.yml up -d
+# Avec Gotenberg : ajouter --profile pdf avant up (image d’environ 1 Go).
 name: praxeo-dev
 
 services:
@@ -18,6 +19,19 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # Conversion HTML → PDF. Chromium ne lit que les fichiers envoyés (aucune URL, ni JavaScript).
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    command:
+      - gotenberg
+      - --chromium-allow-list=^file:///tmp/.*
+      - --chromium-disable-javascript=true
+      - --api-timeout=60s
+    ports:
+      - "127.0.0.1:${GOTENBERG_PORT:-3030}:3000"
+    mem_limit: 1g
+    profiles: [pdf]
 
 volumes:
   praxeo-pgdata:

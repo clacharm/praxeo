@@ -2,6 +2,7 @@ import { Link, useParams } from "react-router";
 
 import { OutcomeProgress } from "../components/assessment/OutcomeProgress";
 import { AddProof } from "../components/pae/AddProof";
+import { PdfExport } from "../components/pae/PdfExport";
 import { ProofList } from "../components/pae/ProofList";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { useMe } from "../hooks/useMe";
@@ -49,6 +50,7 @@ export default function PortfolioPage() {
         <a href={`/api/v1/portfolios/${p.uuid}/export/?as=markdown`} download className="text-praxeo-700 underline">
           texte (Markdown)
         </a>
+        <PdfExport portfolio={p.uuid} />
       </p>
 
       <section aria-labelledby="titre-ac" className="space-y-2">

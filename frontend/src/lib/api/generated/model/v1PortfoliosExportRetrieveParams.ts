@@ -8,6 +8,6 @@
 import type { V1PortfoliosExportRetrieveAs } from './v1PortfoliosExportRetrieveAs';
 
 export type V1PortfoliosExportRetrieveParams = {
-  /** Format : html ou markdown */
+  /** Format : html, markdown ou pdf */
   as?: V1PortfoliosExportRetrieveAs;
 };
