@@ -43,7 +43,9 @@ const sae: Situation = {
 
 const person = { uuid: "s1", first_name: "Franck", last_name: "Barthelemy" };
 const colleague = { uuid: "c2", first_name: "Dominique", last_name: "Collègue" };
-const roster: RosterEntry[] = [{ student: person, assessment: null }];
+const roster: RosterEntry[] = [
+  { student: person, assessment: null, groups: ["TD1"], trace_count: 0, contextualized_count: 0, proof_count: 0, positioned_count: 0, last_deposit: null },
+];
 
 function assessment(overrides: Partial<Assessment> = {}): Assessment {
   return {
@@ -114,8 +116,8 @@ describe("évaluation d'une SAÉ", () => {
 
   it("test_liste_des_etudiants_a_evaluer", async () => {
     mockApi(lead, []);
-    renderAt("/situations/x1");
-    const section = await screen.findByRole("region", { name: "Évaluations" });
+    renderAt("/situations/x1?onglet=evaluation");
+    const section = await screen.findByRole("tabpanel", { name: "Évaluation" });
     expect(within(section).getByRole("link", { name: "Barthelemy Franck" })).toHaveAttribute("href", "/situations/x1/evaluations/s1");
     expect(within(section).getByText("à évaluer")).toBeInTheDocument();
   });
@@ -250,9 +252,9 @@ describe("côté étudiant", () => {
         return { uuid: "p1", student: "s1", outcome: "o1", situation: "x1", value: "acquired", created_at: "2026-12-10T10:00:00Z" };
       },
     });
-    renderAt("/situations/x1");
+    renderAt("/situations/x1?onglet=evaluation");
     const section = await screen.findByRole("region", { name: "Mon positionnement dans cette situation" });
-    expect(screen.queryByRole("region", { name: "Évaluations" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Suivi" })).not.toBeInTheDocument();
     await user.selectOptions(within(section).getByRole("combobox", { name: "Mon positionnement AC12.01" }), "acquired");
     await vi.waitFor(() => expect(body).toEqual({ outcome: "o1", value: "acquired", situation: "x1" }));
     expect(await within(section).findByRole("status")).toHaveTextContent("Enregistré");

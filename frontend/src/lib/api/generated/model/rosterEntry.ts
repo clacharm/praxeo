@@ -11,4 +11,12 @@ import type { TraceOwner } from './traceOwner';
 export interface RosterEntry {
   readonly student: TraceOwner;
   readonly assessment: AssessmentState | null;
+  readonly groups: readonly string[];
+  readonly trace_count: number;
+  readonly contextualized_count: number;
+  readonly proof_count: number;
+  /** AC sur lesquels l'étudiant s'est positionné ici */
+  readonly positioned_count: number;
+  /** @nullable */
+  readonly last_deposit: string | null;
 }

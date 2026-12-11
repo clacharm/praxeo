@@ -267,7 +267,7 @@ describe("page d'une situation", () => {
     expect(screen.getByText("Câbler un tableau.")).toBeInTheDocument();
     expect(within(screen.getByRole("region", { name: "AC visés" })).getByText("AC11.01")).toBeInTheDocument();
     expect(screen.getByText("01/10/2026")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Modifier" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Configuration" })).not.toBeInTheDocument();
     expect(document.title).toBe("SAÉ 1.01 · Praxeo");
   });
 
@@ -283,12 +283,13 @@ describe("page d'une situation", () => {
     });
     renderAt("/situations/x1");
     expect(await screen.findByText("Aucun AC indiqué.")).toBeInTheDocument();
-    await user.click(await screen.findByRole("button", { name: "Modifier" }));
-    expect(screen.getByLabelText("Semestre")).toHaveValue("s1");
+    await user.click(await screen.findByRole("tab", { name: "Configuration" }));
+    await vi.waitFor(() => expect(screen.getByLabelText("Semestre")).toHaveValue("s1"));
     await user.clear(screen.getByLabelText("Titre"));
     await user.type(screen.getByLabelText("Titre"), "SAÉ 1.01 bis");
     await user.click(screen.getByRole("button", { name: "Enregistrer" }));
     expect(await screen.findByRole("heading", { level: 1, name: "SAÉ 1.01 bis" })).toBeInTheDocument();
+    expect(screen.getByText("Modifications enregistrées.")).toHaveAttribute("role", "status");
     expect(body).toMatchObject({ kind: "sae", semester: "s1", title: "SAÉ 1.01 bis", targeted_outcomes: ["a1"] });
   });
 
@@ -306,7 +307,7 @@ describe("page d'une situation", () => {
     const section = await screen.findByRole("region", { name: "Public" });
     expect(section).toHaveTextContent("Groupes : TD1");
     expect(section).toHaveTextContent("Étudiants : Bruno Durand");
-    await user.click(screen.getByRole("button", { name: "Modifier" }));
+    await user.click(screen.getByRole("tab", { name: "Configuration" }));
     expect(screen.getByRole("checkbox", { name: "TD1" })).toBeChecked();
     expect(await screen.findByRole("checkbox", { name: "Durand Bruno" })).toBeChecked();
     await user.click(screen.getByRole("checkbox", { name: "TD1" }));
@@ -328,11 +329,11 @@ describe("page d'une situation", () => {
       },
     });
     renderAt("/situations/x1");
-    await user.click(await screen.findByRole("button", { name: "Modifier" }));
+    await user.click(await screen.findByRole("tab", { name: "Configuration" }));
     await user.click(screen.getByRole("button", { name: "Enregistrer" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Vous ne pouvez pas placer cet objet ici.");
     await user.click(screen.getByRole("button", { name: "Annuler" }));
-    expect(screen.getByRole("button", { name: "Modifier" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Présentation" })).toHaveAttribute("aria-selected", "true");
   });
 
   it("test_suppression_en_deux_temps", async () => {
@@ -344,7 +345,7 @@ describe("page d'une situation", () => {
         return null;
       },
     });
-    renderAt("/situations/x1");
+    renderAt("/situations/x1?onglet=configuration");
     await user.click(await screen.findByRole("button", { name: "Supprimer" }));
     await user.click(screen.getByRole("button", { name: "Garder la situation" }));
     expect(deleted).toEqual([]);
@@ -361,7 +362,7 @@ describe("page d'une situation", () => {
         throw httpError(403, { detail: "Action interdite." });
       },
     });
-    renderAt("/situations/x1");
+    renderAt("/situations/x1?onglet=configuration");
     await user.click(await screen.findByRole("button", { name: "Supprimer" }));
     await user.click(screen.getByRole("button", { name: "Confirmer la suppression" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Action interdite.");

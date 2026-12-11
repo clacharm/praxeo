@@ -5,7 +5,8 @@ from __future__ import annotations
 import uuid
 from typing import Any, cast
 
-from django.db.models import Prefetch, Q, QuerySet
+from django.db.models import Count, F, Func, IntegerField, OuterRef, Prefetch, Q, QuerySet, Subquery
+from django.db.models.functions import Coalesce
 from django.http import HttpResponse
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
@@ -23,8 +24,9 @@ from apps.authz.rules import is_director_of
 from apps.authz.scoping import scope_queryset
 from apps.core.models import User
 from apps.organization.models import Enrollment
+from apps.situations.audience import situation_students
 from apps.situations.models import Situation
-from apps.traces.models import TraceFile
+from apps.traces.models import Trace, TraceFile
 from apps.traces.serializers import TraceOwnerSerializer
 
 from .assessment import decide_regression, has_role_with, publish
@@ -63,6 +65,12 @@ def _proofs_prefetch() -> Prefetch[Any]:
         "proofs",
         queryset=Proof.objects.select_related("trace").prefetch_related("outcomes"),
     )
+
+
+def _count(qs: QuerySet[Any]) -> Coalesce:
+    """Nombre de lignes d'une sous-requête corrélée, 0 si aucune."""
+    counted = qs.order_by().annotate(n=Func(F("pk"), function="COUNT")).values("n")[:1]
+    return Coalesce(Subquery(counted, output_field=IntegerField()), 0)
 
 
 @extend_schema_view(
@@ -248,18 +256,46 @@ class AssessmentViewSet(ScopedModelViewSet):
             or competence_lead.exists()
         ):
             raise PermissionDenied("Réservé aux responsables de la situation ou d'une compétence, et au directeur.")
-        if situation.is_personal:
-            students = User.objects.filter(pk=situation.owner_id or 0)
-        else:
-            students = User.objects.filter(
-                enrollments__semester=situation.semester_id, enrollments__status=Enrollment.Status.ACTIVE
-            )
+        students = situation_students(situation).annotate(
+            trace_count=_count(Trace.objects.filter(situation=situation, owner=OuterRef("pk"))),
+            contextualized_count=_count(
+                Trace.objects.filter(situation=situation, owner=OuterRef("pk"), context_status=Trace.ContextStatus.DONE)
+            ),
+            proof_count=_count(Proof.objects.filter(trace__situation=situation, trace__owner=OuterRef("pk"))),
+            positioned_count=Subquery(
+                Positioning.objects.filter(situation=situation, student=OuterRef("pk"))
+                .order_by()
+                .values("student")
+                .annotate(n=Count("outcome", distinct=True))
+                .values("n")[:1]
+            ),
+            last_deposit=Subquery(
+                Trace.objects.filter(situation=situation, owner=OuterRef("pk"))
+                .order_by("-created_at")
+                .values("created_at")[:1]
+            ),
+        )
+        groups: dict[int, list[str]] = {}
+        if situation.semester_id:
+            for student_id, name in Enrollment.objects.filter(
+                semester=situation.semester_id, status=Enrollment.Status.ACTIVE, groups__isnull=False
+            ).values_list("student_id", "groups__name"):
+                groups.setdefault(student_id, []).append(name)
         latest: dict[int, Assessment] = {}
         for assessment in self.get_queryset().filter(situation=situation).order_by("created_at"):
             latest[assessment.student_id] = assessment
         rows = [
-            {"student": student, "assessment": latest.get(student.pk)}
-            for student in students.order_by("last_name", "first_name").distinct()
+            {
+                "student": student,
+                "assessment": latest.get(student.pk),
+                "groups": sorted(groups.get(student.pk, [])),
+                "trace_count": student.trace_count,
+                "contextualized_count": student.contextualized_count,
+                "proof_count": student.proof_count,
+                "positioned_count": student.positioned_count or 0,
+                "last_deposit": student.last_deposit,
+            }
+            for student in students.order_by("last_name", "first_name")
         ]
         return Response(RosterEntrySerializer(rows, many=True).data)  # type: ignore[arg-type]
 

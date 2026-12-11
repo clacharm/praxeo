@@ -4245,9 +4245,38 @@ components:
           - $ref: '#/components/schemas/AssessmentState'
           readOnly: true
           nullable: true
+        groups:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        trace_count:
+          type: integer
+          readOnly: true
+        contextualized_count:
+          type: integer
+          readOnly: true
+        proof_count:
+          type: integer
+          readOnly: true
+        positioned_count:
+          type: integer
+          readOnly: true
+          description: AC sur lesquels l'étudiant s'est positionné ici
+        last_deposit:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
       required:
       - assessment
+      - contextualized_count
+      - groups
+      - last_deposit
+      - positioned_count
+      - proof_count
       - student
+      - trace_count
     ScopeTypeEnum:
       enum:
       - semester
