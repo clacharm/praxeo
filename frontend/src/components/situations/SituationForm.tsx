@@ -6,6 +6,7 @@ import type { Semester, Situation } from "../../lib/api/generated/model";
 import { situationSchema, type SituationFormValues } from "../../lib/situationForm";
 import { INSTITUTIONAL_KINDS, KIND_LABELS, latestSemester, levelOfSemester } from "../../lib/situations";
 import { OutcomePicker } from "./OutcomePicker";
+import { ProfessionalSituationPicker } from "./ProfessionalSituationPicker";
 
 type Props = {
   personal: boolean;
@@ -31,6 +32,7 @@ export function SituationForm({ personal, semesters, initial, submitLabel, error
       starts_on: initial?.starts_on ?? "",
       ends_on: initial?.ends_on ?? "",
       targeted_outcomes: initial?.targeted_outcomes ?? [],
+      professional_situations: initial?.professional_situations ?? [],
     },
   });
   const { register, handleSubmit, control, formState } = form;
@@ -106,6 +108,18 @@ export function SituationForm({ personal, semesters, initial, submitLabel, error
           )}
         />
       </fieldset>
+      {!personal && (
+        <fieldset>
+          <legend className="font-semibold">Situations professionnelles</legend>
+          <Controller
+            control={control}
+            name="professional_situations"
+            render={({ field }) => (
+              <ProfessionalSituationPicker programme={chosen?.programme ?? ""} value={field.value} onChange={field.onChange} />
+            )}
+          />
+        </fieldset>
+      )}
       {errors.length > 0 && (
         <ul role="alert" className="list-inside list-disc text-red-800">
           {errors.map((e) => (

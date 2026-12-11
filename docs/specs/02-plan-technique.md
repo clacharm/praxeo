@@ -585,6 +585,10 @@ et sessions (J2), moteur de guides et méthodes (J3), PAÉ final, jury et PDF
 **J1 : référentiel et organisation**
 7. **[M]** Import Orébut XML et versions de PN, avec emprunts.
 8. **[S]** Consultation du référentiel (API et page).
+8b. **[M]** Référentiel saisi dans le site par l'administrateur : ajouts locaux
+    (parcours, compétences, niveaux, AC, CE, situations professionnelles),
+    corrections, suppression d'un ajout non relié ; l'import national ne touche
+    jamais un ajout local.
 9. **[M]** Client ScoDoc 9 en lecture seule et synchronisation idempotente
    avec rapport.
 10. **[S]** Import CSV des étudiants et des groupes.

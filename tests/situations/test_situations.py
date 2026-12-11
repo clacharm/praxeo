@@ -344,3 +344,36 @@ def test_serialiseur_sans_requete(promo):
 
     data = SituationSerializer(sae(promo)).data
     assert (data["semester_label"], data["can_edit"]) == ("S1 · 2026-2027", False)
+
+
+# --- Situations professionnelles du référentiel -----------------------------------------
+
+
+def test_situation_reliee_a_des_situations_professionnelles(client, promo):
+    from apps.referentials.models import Competence, ProfessionalSituation
+    from tests.factories import CompetenceFactory
+
+    competence = CompetenceFactory.create(programme=promo.s1.programme)
+    family = ProfessionalSituation.objects.create(competence=competence, code="SP1", text="Étude")
+    foreign = ProfessionalSituation.objects.create(
+        competence=Competence.objects.create(
+            programme=Programme.objects.create(code="MMI", version="V", name="x"), number=1
+        ),
+        code="SP9",
+        text="x",
+    )
+    lead = promo.staff(Role.DIRECTOR)
+    client.force_login(lead)
+    payload = {
+        "kind": "sae",
+        "title": "SAÉ 1.02",
+        "semester": str(promo.s1.pk),
+        "professional_situations": [str(family.pk)],
+    }
+    response = client.post(URL, payload, content_type="application/json")
+    assert response.status_code == 201, response.json()
+    assert response.json()["professional_situations"] == [str(family.pk)]
+    payload["professional_situations"] = [str(foreign.pk)]
+    response = client.post(URL, payload, content_type="application/json")
+    assert response.status_code == 400
+    assert "situations professionnelles" in response.json()["professional_situations"][0]

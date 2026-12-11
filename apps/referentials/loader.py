@@ -9,7 +9,16 @@ from typing import Any
 import yaml
 from django.db import transaction
 
-from .models import Competence, EssentialComponent, LearningOutcome, Level, Programme, Source, Track
+from .models import (
+    Competence,
+    EssentialComponent,
+    LearningOutcome,
+    Level,
+    ProfessionalSituation,
+    Programme,
+    Source,
+    Track,
+)
 
 
 class ReferentialError(ValueError):
@@ -45,6 +54,20 @@ def _source(value: str | None, default: str, where: str) -> str:
     return value
 
 
+def _national(model: type[Any], where: str, **lookup: Any) -> None:
+    """Refuse d'écraser un ajout local : l'import national ne touche qu'aux éléments nationaux."""
+    if model._default_manager.filter(source=Source.LOCAL, **lookup).exists():
+        label = model._meta.verbose_name
+        raise ReferentialError(
+            f"{where} : le fichier redéfinit un(e) {label} ajouté(e) localement ({_describe(lookup)}). "
+            "Renommez ou supprimez l'ajout local avant l'import."
+        )
+
+
+def _describe(lookup: dict[str, Any]) -> str:
+    return ", ".join(f"{k} {v}" for k, v in lookup.items() if not hasattr(v, "pk"))
+
+
 @transaction.atomic
 def load_referential(path: Path) -> LoadReport:
     try:
@@ -69,6 +92,7 @@ def load_referential(path: Path) -> LoadReport:
 
     tracks: dict[str, Track] = {}
     for t in data.get("tracks") or []:
+        _national(Track, "parcours", programme=programme, code=_req(t, "code", "parcours"))
         track, created = Track.objects.update_or_create(
             programme=programme, code=_req(t, "code", "parcours"), defaults={"name": _req(t, "name", "parcours")}
         )
@@ -80,15 +104,18 @@ def load_referential(path: Path) -> LoadReport:
         track_code = c.get("track")
         if track_code and track_code not in tracks:
             raise ReferentialError(f"{where} : parcours « {track_code} » inconnu.")
+        competence_track: Track | None = tracks.get(track_code) if track_code else None
+        _national(Competence, where, programme=programme, number=_req(c, "number", where), track=competence_track)
         competence, created = Competence.objects.update_or_create(
             programme=programme,
             number=_req(c, "number", where),
-            track=tracks.get(track_code) if track_code else None,
+            track=competence_track,
             defaults={"short_name": _req(c, "short_name", where), "name": _req(c, "name", where)},
         )
         report.count("compétence", created)
 
         for ce in c.get("components") or []:
+            _national(EssentialComponent, where, competence=competence, code=_req(ce, "code", where))
             _, created = EssentialComponent.objects.update_or_create(
                 competence=competence,
                 code=_req(ce, "code", where),
@@ -96,7 +123,21 @@ def load_referential(path: Path) -> LoadReport:
             )
             report.count("CE", created)
 
+        for order, ps in enumerate(c.get("professional_situations") or [], start=1):
+            _national(ProfessionalSituation, where, competence=competence, code=_req(ps, "code", where))
+            _, created = ProfessionalSituation.objects.update_or_create(
+                competence=competence,
+                code=ps["code"],
+                defaults={
+                    "text": _req(ps, "text", where),
+                    "order": order,
+                    "source": _source(ps.get("source"), Source.PN2027, where),
+                },
+            )
+            report.count("situation professionnelle", created)
+
         for lv in _req(c, "levels", where):
+            _national(Level, where, competence=competence, number=_req(lv, "number", where))
             level, created = Level.objects.update_or_create(
                 competence=competence,
                 number=_req(lv, "number", where),
@@ -104,6 +145,7 @@ def load_referential(path: Path) -> LoadReport:
             )
             report.count("niveau", created)
             for order, ac in enumerate(_req(lv, "outcomes", where), start=1):
+                _national(LearningOutcome, where, level=level, code=_req(ac, "code", where))
                 _, created = LearningOutcome.objects.update_or_create(
                     level=level,
                     code=_req(ac, "code", where),

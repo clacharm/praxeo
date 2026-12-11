@@ -632,7 +632,7 @@ paths:
   /api/v1/programmes/:
     get:
       operationId: v1_programmes_list
-      description: Référentiels de compétences (lecture seule).
+      description: Référentiels de compétences (lecture).
       parameters:
       - name: page
         required: false
@@ -654,7 +654,7 @@ paths:
   /api/v1/programmes/{uuid}/:
     get:
       operationId: v1_programmes_retrieve
-      description: Référentiels de compétences (lecture seule).
+      description: Référentiels de compétences (lecture).
       parameters:
       - in: path
         name: uuid
@@ -811,6 +811,534 @@ paths:
           type: string
           format: uuid
         description: Un(une) Chaîne UUID identifiant ce(cette) preuve.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/referential/competences/:
+    post:
+      operationId: v1_referential_competences_create
+      description: |-
+        Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+
+        Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompetenceEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CompetenceEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CompetenceEdit'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompetenceEdit'
+          description: ''
+  /api/v1/referential/competences/{uuid}/:
+    patch:
+      operationId: v1_referential_competences_partial_update
+      description: |-
+        Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+
+        Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) compétence.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCompetenceEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCompetenceEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCompetenceEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompetenceEdit'
+          description: ''
+    delete:
+      operationId: v1_referential_competences_destroy
+      description: |-
+        Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+
+        Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) compétence.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/referential/components/:
+    post:
+      operationId: v1_referential_components_create
+      description: |-
+        Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+
+        Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComponentEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ComponentEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ComponentEdit'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComponentEdit'
+          description: ''
+  /api/v1/referential/components/{id}/:
+    patch:
+      operationId: v1_referential_components_partial_update
+      description: |-
+        Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+
+        Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) composante
+          essentielle.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedComponentEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedComponentEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedComponentEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComponentEdit'
+          description: ''
+    delete:
+      operationId: v1_referential_components_destroy
+      description: |-
+        Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+
+        Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) composante
+          essentielle.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/referential/levels/:
+    post:
+      operationId: v1_referential_levels_create
+      description: |-
+        Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+
+        Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LevelEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LevelEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LevelEdit'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LevelEdit'
+          description: ''
+  /api/v1/referential/levels/{uuid}/:
+    patch:
+      operationId: v1_referential_levels_partial_update
+      description: |-
+        Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+
+        Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) niveau.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLevelEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedLevelEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedLevelEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LevelEdit'
+          description: ''
+    delete:
+      operationId: v1_referential_levels_destroy
+      description: |-
+        Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+
+        Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) niveau.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/referential/outcomes/:
+    post:
+      operationId: v1_referential_outcomes_create
+      description: |-
+        Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+
+        Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OutcomeEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OutcomeEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OutcomeEdit'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutcomeEdit'
+          description: ''
+  /api/v1/referential/outcomes/{uuid}/:
+    patch:
+      operationId: v1_referential_outcomes_partial_update
+      description: |-
+        Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+
+        Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) apprentissage critique.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedOutcomeEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedOutcomeEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedOutcomeEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutcomeEdit'
+          description: ''
+    delete:
+      operationId: v1_referential_outcomes_destroy
+      description: |-
+        Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+
+        Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) apprentissage critique.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/referential/professional-situations/:
+    post:
+      operationId: v1_referential_professional_situations_create
+      description: |-
+        Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+
+        Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfessionalSituationEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProfessionalSituationEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProfessionalSituationEdit'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfessionalSituationEdit'
+          description: ''
+  /api/v1/referential/professional-situations/{uuid}/:
+    patch:
+      operationId: v1_referential_professional_situations_partial_update
+      description: |-
+        Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+
+        Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) situation professionnelle.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProfessionalSituationEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProfessionalSituationEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProfessionalSituationEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfessionalSituationEdit'
+          description: ''
+    delete:
+      operationId: v1_referential_professional_situations_destroy
+      description: |-
+        Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+
+        Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) situation professionnelle.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/referential/tracks/:
+    post:
+      operationId: v1_referential_tracks_create
+      description: |-
+        Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+
+        Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrackEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TrackEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TrackEdit'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackEdit'
+          description: ''
+  /api/v1/referential/tracks/{uuid}/:
+    patch:
+      operationId: v1_referential_tracks_partial_update
+      description: |-
+        Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+
+        Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) parcours.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTrackEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTrackEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTrackEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackEdit'
+          description: ''
+    delete:
+      operationId: v1_referential_tracks_destroy
+      description: |-
+        Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+
+        Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) parcours.
         required: true
       tags:
       - v1
@@ -1591,10 +2119,20 @@ components:
           type: string
           readOnly: true
           title: Intitulé
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+          title: Provenance
         components:
           type: array
           items:
             $ref: '#/components/schemas/EssentialComponent'
+          readOnly: true
+        professional_situations:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProfessionalSituation'
           readOnly: true
         levels:
           type: array
@@ -1606,8 +2144,55 @@ components:
       - levels
       - name
       - number
+      - professional_situations
       - short_name
+      - source
       - track
+      - uuid
+    CompetenceEdit:
+      type: object
+      description: |-
+        Ajout ou correction d'un élément du référentiel.
+
+        Un ajout est toujours local. Le parent (référentiel, compétence, niveau) ne change pas après
+        la création. Les repères d'un élément national (code, numéro, parcours) ne changent pas :
+        l'import national les utilise pour le retrouver.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        programme:
+          type: string
+          format: uuid
+        track:
+          type: string
+          format: uuid
+          nullable: true
+        number:
+          type: integer
+          maximum: 32767
+          minimum: 1
+          title: Numéro
+        short_name:
+          type: string
+          title: Nom court
+          maxLength: 50
+        name:
+          type: string
+          title: Intitulé
+          maxLength: 255
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+          title: Provenance
+      required:
+      - name
+      - number
+      - programme
+      - short_name
+      - source
       - uuid
     CompetenceRef:
       type: object
@@ -1633,6 +2218,38 @@ components:
       - number
       - short_name
       - uuid
+    ComponentEdit:
+      type: object
+      description: |-
+        Ajout ou correction d'un élément du référentiel.
+
+        Un ajout est toujours local. Le parent (référentiel, compétence, niveau) ne change pas après
+        la création. Les repères d'un élément national (code, numéro, parcours) ne changent pas :
+        l'import national les utilise pour le retrouver.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        competence:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        text:
+          type: string
+          title: Texte
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+          title: Provenance
+      required:
+      - code
+      - competence
+      - id
+      - source
+      - text
     ComponentRef:
       type: object
       properties:
@@ -1831,6 +2448,9 @@ components:
     EssentialComponent:
       type: object
       properties:
+        id:
+          type: integer
+          readOnly: true
         code:
           type: string
           readOnly: true
@@ -1845,6 +2465,7 @@ components:
           title: Provenance
       required:
       - code
+      - id
       - source
       - text
     Group:
@@ -1984,6 +2605,41 @@ components:
       - outcomes
       - source
       - uuid
+    LevelEdit:
+      type: object
+      description: |-
+        Ajout ou correction d'un élément du référentiel.
+
+        Un ajout est toujours local. Le parent (référentiel, compétence, niveau) ne change pas après
+        la création. Les repères d'un élément national (code, numéro, parcours) ne changent pas :
+        l'import national les utilise pour le retrouver.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        competence:
+          type: string
+          format: uuid
+        number:
+          type: integer
+          maximum: 3
+          minimum: 1
+          title: Niveau
+        name:
+          type: string
+          title: Intitulé
+          maxLength: 255
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+          title: Provenance de l'intitulé
+      required:
+      - competence
+      - number
+      - source
+      - uuid
     Me:
       type: object
       description: Utilisateur connecté. Le numéro étudiant (NIP) n'est jamais exposé.
@@ -2047,6 +2703,43 @@ components:
       description: |-
         * `institutional` - Institutionnelle
         * `personal` - Personnelle
+    OutcomeEdit:
+      type: object
+      description: |-
+        Ajout ou correction d'un élément du référentiel.
+
+        Un ajout est toujours local. Le parent (référentiel, compétence, niveau) ne change pas après
+        la création. Les repères d'un élément national (code, numéro, parcours) ne changent pas :
+        l'import national les utilise pour le retrouver.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        level:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        text:
+          type: string
+          title: Texte
+        order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+          title: Provenance
+      required:
+      - code
+      - level
+      - source
+      - text
+      - uuid
     OutcomeLine:
       type: object
       properties:
@@ -2454,6 +3147,162 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AxisWrite'
+    PatchedCompetenceEdit:
+      type: object
+      description: |-
+        Ajout ou correction d'un élément du référentiel.
+
+        Un ajout est toujours local. Le parent (référentiel, compétence, niveau) ne change pas après
+        la création. Les repères d'un élément national (code, numéro, parcours) ne changent pas :
+        l'import national les utilise pour le retrouver.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        programme:
+          type: string
+          format: uuid
+        track:
+          type: string
+          format: uuid
+          nullable: true
+        number:
+          type: integer
+          maximum: 32767
+          minimum: 1
+          title: Numéro
+        short_name:
+          type: string
+          title: Nom court
+          maxLength: 50
+        name:
+          type: string
+          title: Intitulé
+          maxLength: 255
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+          title: Provenance
+    PatchedComponentEdit:
+      type: object
+      description: |-
+        Ajout ou correction d'un élément du référentiel.
+
+        Un ajout est toujours local. Le parent (référentiel, compétence, niveau) ne change pas après
+        la création. Les repères d'un élément national (code, numéro, parcours) ne changent pas :
+        l'import national les utilise pour le retrouver.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        competence:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        text:
+          type: string
+          title: Texte
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+          title: Provenance
+    PatchedLevelEdit:
+      type: object
+      description: |-
+        Ajout ou correction d'un élément du référentiel.
+
+        Un ajout est toujours local. Le parent (référentiel, compétence, niveau) ne change pas après
+        la création. Les repères d'un élément national (code, numéro, parcours) ne changent pas :
+        l'import national les utilise pour le retrouver.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        competence:
+          type: string
+          format: uuid
+        number:
+          type: integer
+          maximum: 3
+          minimum: 1
+          title: Niveau
+        name:
+          type: string
+          title: Intitulé
+          maxLength: 255
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+          title: Provenance de l'intitulé
+    PatchedOutcomeEdit:
+      type: object
+      description: |-
+        Ajout ou correction d'un élément du référentiel.
+
+        Un ajout est toujours local. Le parent (référentiel, compétence, niveau) ne change pas après
+        la création. Les repères d'un élément national (code, numéro, parcours) ne changent pas :
+        l'import national les utilise pour le retrouver.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        level:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        text:
+          type: string
+          title: Texte
+        order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+          title: Provenance
+    PatchedProfessionalSituationEdit:
+      type: object
+      description: |-
+        Ajout ou correction d'un élément du référentiel.
+
+        Un ajout est toujours local. Le parent (référentiel, compétence, niveau) ne change pas après
+        la création. Les repères d'un élément national (code, numéro, parcours) ne changent pas :
+        l'import national les utilise pour le retrouver.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        competence:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        text:
+          type: string
+          title: Texte
+        order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+          title: Provenance
     PatchedProofUpdate:
       type: object
       description: 'Modification : AC, CE, analyse et ordre. La trace et le PAÉ ne
@@ -2533,6 +3382,11 @@ components:
           items:
             $ref: '#/components/schemas/OutcomeSummary'
           readOnly: true
+        professional_situations:
+          type: array
+          items:
+            type: string
+            format: uuid
         can_edit:
           type: boolean
           readOnly: true
@@ -2565,6 +3419,34 @@ components:
           items:
             $ref: '#/components/schemas/Caption'
           writeOnly: true
+    PatchedTrackEdit:
+      type: object
+      description: |-
+        Ajout ou correction d'un élément du référentiel.
+
+        Un ajout est toujours local. Le parent (référentiel, compétence, niveau) ne change pas après
+        la création. Les repères d'un élément national (code, numéro, parcours) ne changent pas :
+        l'import national les utilise pour le retrouver.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        programme:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          title: Intitulé
+          maxLength: 200
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+          title: Provenance
     Portfolio:
       type: object
       description: 'PAÉ dans une liste : compétence, niveau ouvert et compteurs.'
@@ -2770,6 +3652,67 @@ components:
         * `not_addressed` - Non abordé
         * `in_progress` - En cours d'acquisition
         * `acquired` - Acquis
+    ProfessionalSituation:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+        text:
+          type: string
+          readOnly: true
+          title: Texte
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+          title: Provenance
+      required:
+      - code
+      - source
+      - text
+      - uuid
+    ProfessionalSituationEdit:
+      type: object
+      description: |-
+        Ajout ou correction d'un élément du référentiel.
+
+        Un ajout est toujours local. Le parent (référentiel, compétence, niveau) ne change pas après
+        la création. Les repères d'un élément national (code, numéro, parcours) ne changent pas :
+        l'import national les utilise pour le retrouver.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        competence:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        text:
+          type: string
+          title: Texte
+        order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+          title: Provenance
+      required:
+      - code
+      - competence
+      - source
+      - text
+      - uuid
     Programme:
       type: object
       properties:
@@ -2796,6 +3739,11 @@ components:
           type: string
           readOnly: true
           title: Avertissement
+        can_edit:
+          type: boolean
+          description: 'Vrai pour l''administrateur du référentiel : il peut le compléter
+            et le corriger.'
+          readOnly: true
         tracks:
           type: array
           items:
@@ -2807,6 +3755,7 @@ components:
             $ref: '#/components/schemas/Competence'
           readOnly: true
       required:
+      - can_edit
       - code
       - competences
       - name
@@ -3267,6 +4216,11 @@ components:
           items:
             $ref: '#/components/schemas/OutcomeSummary'
           readOnly: true
+        professional_situations:
+          type: array
+          items:
+            type: string
+            format: uuid
         can_edit:
           type: boolean
           readOnly: true
@@ -3338,12 +4292,14 @@ components:
       - pn2022
       - inferred
       - missing
+      - local
       type: string
       description: |-
         * `pn2027` - PN 2027
         * `pn2022` - Repris du PN 2022 (à vérifier)
         * `inferred` - Déduit (à vérifier)
         * `missing` - Absent des sources (à compléter)
+        * `local` - Ajout local
     Student:
       type: object
       description: Étudiant tel que l'équipe le voit. Le NIP n'est jamais exposé.
@@ -3772,9 +4728,49 @@ components:
           type: string
           readOnly: true
           title: Intitulé
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+          title: Provenance
       required:
       - code
       - name
+      - source
+      - uuid
+    TrackEdit:
+      type: object
+      description: |-
+        Ajout ou correction d'un élément du référentiel.
+
+        Un ajout est toujours local. Le parent (référentiel, compétence, niveau) ne change pas après
+        la création. Les repères d'un élément national (code, numéro, parcours) ne changent pas :
+        l'import national les utilise pour le retrouver.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        programme:
+          type: string
+          format: uuid
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          title: Intitulé
+          maxLength: 200
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+          title: Provenance
+      required:
+      - code
+      - name
+      - programme
+      - source
       - uuid
   securitySchemes:
     cookieAuth:

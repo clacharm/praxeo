@@ -10,7 +10,17 @@ class ReferentialsConfig(AppConfig):
     def ready(self) -> None:
         from apps.authz.scoping import register_scope
 
-        from .models import Programme
+        from . import rules  # noqa: F401  (enregistre les règles)
+        from .models import (
+            Competence,
+            EssentialComponent,
+            LearningOutcome,
+            Level,
+            ProfessionalSituation,
+            Programme,
+            Track,
+        )
 
-        # Donnée de référence nationale : lisible par tout utilisateur connecté.
-        register_scope(Programme, lambda user, qs: qs)
+        # Donnée de référence : lisible par tout utilisateur connecté.
+        for model in (Programme, Track, Competence, Level, LearningOutcome, EssentialComponent, ProfessionalSituation):
+            register_scope(model, lambda user, qs: qs)

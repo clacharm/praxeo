@@ -12,6 +12,7 @@ class Source(models.TextChoices):
     PN2022 = "pn2022", "Repris du PN 2022 (à vérifier)"
     INFERRED = "inferred", "Déduit (à vérifier)"
     MISSING = "missing", "Absent des sources (à compléter)"
+    LOCAL = "local", "Ajout local"
 
 
 class Programme(models.Model):
@@ -43,6 +44,7 @@ class Track(models.Model):
     programme = models.ForeignKey(Programme, on_delete=models.CASCADE, related_name="tracks")
     code = models.CharField(max_length=20)
     name = models.CharField("intitulé", max_length=200)
+    source = models.CharField("provenance", max_length=10, choices=Source.choices, default=Source.PN2027)
 
     class Meta:
         verbose_name = "parcours"
@@ -62,6 +64,7 @@ class Competence(models.Model):
     track = models.ForeignKey(Track, on_delete=models.CASCADE, null=True, blank=True, related_name="competences")
     short_name = models.CharField("nom court", max_length=50)
     name = models.CharField("intitulé", max_length=255)
+    source = models.CharField("provenance", max_length=10, choices=Source.choices, default=Source.PN2027)
 
     class Meta:
         verbose_name = "compétence"
@@ -126,6 +129,28 @@ class LearningOutcome(models.Model):
         verbose_name = "apprentissage critique"
         verbose_name_plural = "apprentissages critiques"
         constraints = [models.UniqueConstraint(fields=["level", "code"], name="referentials_outcome_unique")]
+        ordering = ["order", "code"]
+
+    def __str__(self) -> str:
+        return self.code
+
+
+class ProfessionalSituation(models.Model):
+    """Situation professionnelle (famille de situations) dans laquelle la compétence s'exerce."""
+
+    uuid = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    competence = models.ForeignKey(Competence, on_delete=models.CASCADE, related_name="professional_situations")
+    code = models.CharField(max_length=20)
+    text = models.TextField("texte")
+    order = models.PositiveSmallIntegerField(default=0)
+    source = models.CharField("provenance", max_length=10, choices=Source.choices, default=Source.PN2027)
+
+    class Meta:
+        verbose_name = "situation professionnelle"
+        verbose_name_plural = "situations professionnelles"
+        constraints = [
+            models.UniqueConstraint(fields=["competence", "code"], name="referentials_professional_situation_unique")
+        ]
         ordering = ["order", "code"]
 
     def __str__(self) -> str:

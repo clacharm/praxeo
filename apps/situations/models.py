@@ -9,7 +9,7 @@ from django.db.models import F, Q
 
 from apps.core.models import Department, User
 from apps.organization.models import Semester
-from apps.referentials.models import LearningOutcome
+from apps.referentials.models import LearningOutcome, ProfessionalSituation
 
 
 class Situation(models.Model):
@@ -44,6 +44,9 @@ class Situation(models.Model):
     ends_on = models.DateField("fin", null=True, blank=True)
     targeted_outcomes = models.ManyToManyField(
         LearningOutcome, blank=True, related_name="situations", verbose_name="AC visés"
+    )
+    professional_situations = models.ManyToManyField(
+        ProfessionalSituation, blank=True, related_name="situations", verbose_name="situations professionnelles"
     )
     created_by = models.ForeignKey(
         User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+", verbose_name="créée par"

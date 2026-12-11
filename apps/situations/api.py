@@ -34,7 +34,7 @@ class SituationViewSet(ScopedModelViewSet):
     def base_queryset(self) -> QuerySet[Any]:
         qs = Situation.objects.select_related(
             "department", "semester__academic_year", "semester__programme", "owner"
-        ).prefetch_related("targeted_outcomes")
+        ).prefetch_related("targeted_outcomes", "professional_situations")
         params = self.request.query_params
         if (kind := params.get("kind")) in Situation.Kind.values:
             qs = qs.filter(kind=kind)

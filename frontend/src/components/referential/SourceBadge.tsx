@@ -17,6 +17,11 @@ const LABELS: Record<SourceEnum, { text: string; title: string; className: strin
     title: "Absent des sources disponibles",
     className: "bg-slate-200 text-slate-800",
   },
+  local: {
+    text: "ajout local",
+    title: "Ajouté par l'administrateur : absent du référentiel national, conservé lors des imports",
+    className: "bg-sky-100 text-sky-900",
+  },
 };
 
 /** Signale un élément du référentiel qui ne vient pas du texte du PN 2027. */

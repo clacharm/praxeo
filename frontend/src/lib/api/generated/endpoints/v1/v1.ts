@@ -23,11 +23,15 @@ import type {
 import type {
   Assessment,
   AssessmentWrite,
+  CompetenceEdit,
+  ComponentEdit,
   Connector,
   Enrollment,
   Health,
   ImportReport,
+  LevelEdit,
   Me,
+  OutcomeEdit,
   PaginatedAssessmentList,
   PaginatedEnrollmentList,
   PaginatedPortfolioList,
@@ -40,11 +44,18 @@ import type {
   PaginatedSyncRunList,
   PaginatedTraceList,
   PatchedAssessmentWrite,
+  PatchedCompetenceEdit,
+  PatchedComponentEdit,
+  PatchedLevelEdit,
+  PatchedOutcomeEdit,
+  PatchedProfessionalSituationEdit,
   PatchedProofUpdate,
   PatchedSituation,
   PatchedTraceUpdate,
+  PatchedTrackEdit,
   PortfolioDetail,
   Positioning,
+  ProfessionalSituationEdit,
   Programme,
   Proof,
   ProofCreate,
@@ -60,6 +71,7 @@ import type {
   Trace,
   TraceCreate,
   TraceOwner,
+  TrackEdit,
   V1AssessmentsAssessorsListParams,
   V1AssessmentsListParams,
   V1AssessmentsRosterListParams,
@@ -2325,7 +2337,7 @@ export function useV1PositioningsRetrieve<TData = Awaited<ReturnType<typeof v1Po
 
 
 /**
- * Référentiels de compétences (lecture seule).
+ * Référentiels de compétences (lecture).
  */
 export const v1ProgrammesList = (
     params?: V1ProgrammesListParams,
@@ -2372,7 +2384,7 @@ export type V1ProgrammesListQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type V1ProgrammesListQueryError = ErrorType<unknown>
 
 
-/** Référentiels de compétences (lecture seule). */
+/** Référentiels de compétences (lecture). */
 export function useV1ProgrammesList<TData = Awaited<ReturnType<typeof v1ProgrammesList>>, TError = ErrorType<unknown>>(
  params: undefined |  V1ProgrammesListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProgrammesList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -2383,7 +2395,7 @@ export function useV1ProgrammesList<TData = Awaited<ReturnType<typeof v1Programm
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Référentiels de compétences (lecture seule). */
+/** Référentiels de compétences (lecture). */
 export function useV1ProgrammesList<TData = Awaited<ReturnType<typeof v1ProgrammesList>>, TError = ErrorType<unknown>>(
  params?: V1ProgrammesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProgrammesList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -2394,12 +2406,12 @@ export function useV1ProgrammesList<TData = Awaited<ReturnType<typeof v1Programm
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Référentiels de compétences (lecture seule). */
+/** Référentiels de compétences (lecture). */
 export function useV1ProgrammesList<TData = Awaited<ReturnType<typeof v1ProgrammesList>>, TError = ErrorType<unknown>>(
  params?: V1ProgrammesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProgrammesList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Référentiels de compétences (lecture seule). */
+/** Référentiels de compétences (lecture). */
 export function useV1ProgrammesList<TData = Awaited<ReturnType<typeof v1ProgrammesList>>, TError = ErrorType<unknown>>(
  params?: V1ProgrammesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProgrammesList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
@@ -2418,7 +2430,7 @@ export function useV1ProgrammesList<TData = Awaited<ReturnType<typeof v1Programm
 
 
 /**
- * Référentiels de compétences (lecture seule).
+ * Référentiels de compétences (lecture).
  */
 export const v1ProgrammesRetrieve = (
     uuid: string,
@@ -2464,7 +2476,7 @@ export type V1ProgrammesRetrieveQueryResult = NonNullable<Awaited<ReturnType<typ
 export type V1ProgrammesRetrieveQueryError = ErrorType<unknown>
 
 
-/** Référentiels de compétences (lecture seule). */
+/** Référentiels de compétences (lecture). */
 export function useV1ProgrammesRetrieve<TData = Awaited<ReturnType<typeof v1ProgrammesRetrieve>>, TError = ErrorType<unknown>>(
  uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProgrammesRetrieve>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -2475,7 +2487,7 @@ export function useV1ProgrammesRetrieve<TData = Awaited<ReturnType<typeof v1Prog
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Référentiels de compétences (lecture seule). */
+/** Référentiels de compétences (lecture). */
 export function useV1ProgrammesRetrieve<TData = Awaited<ReturnType<typeof v1ProgrammesRetrieve>>, TError = ErrorType<unknown>>(
  uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProgrammesRetrieve>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -2486,12 +2498,12 @@ export function useV1ProgrammesRetrieve<TData = Awaited<ReturnType<typeof v1Prog
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Référentiels de compétences (lecture seule). */
+/** Référentiels de compétences (lecture). */
 export function useV1ProgrammesRetrieve<TData = Awaited<ReturnType<typeof v1ProgrammesRetrieve>>, TError = ErrorType<unknown>>(
  uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProgrammesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Référentiels de compétences (lecture seule). */
+/** Référentiels de compétences (lecture). */
 export function useV1ProgrammesRetrieve<TData = Awaited<ReturnType<typeof v1ProgrammesRetrieve>>, TError = ErrorType<unknown>>(
  uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProgrammesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
@@ -2970,6 +2982,2052 @@ export function useV1ProofsDestroy<TData = Awaited<ReturnType<typeof v1ProofsDes
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1ProofsDestroyQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export const v1ReferentialCompetencesCreate = (
+    competenceEdit: NonReadonly<CompetenceEdit>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<CompetenceEdit>(
+      {url: `/api/v1/referential/competences/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: competenceEdit, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ReferentialCompetencesCreateQueryKey = (competenceEdit?: NonReadonly<CompetenceEdit>,) => {
+    return [
+    'POST', `/api/v1/referential/competences/`, competenceEdit
+    ] as const;
+    }
+
+
+export const getV1ReferentialCompetencesCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1ReferentialCompetencesCreate>>, TError = ErrorType<unknown>>(competenceEdit: NonReadonly<CompetenceEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialCompetencesCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ReferentialCompetencesCreateQueryKey(competenceEdit);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ReferentialCompetencesCreate>>> = ({ signal }) => v1ReferentialCompetencesCreate(competenceEdit, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialCompetencesCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ReferentialCompetencesCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1ReferentialCompetencesCreate>>>
+export type V1ReferentialCompetencesCreateQueryError = ErrorType<unknown>
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialCompetencesCreate<TData = Awaited<ReturnType<typeof v1ReferentialCompetencesCreate>>, TError = ErrorType<unknown>>(
+ competenceEdit: NonReadonly<CompetenceEdit>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialCompetencesCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialCompetencesCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialCompetencesCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialCompetencesCreate<TData = Awaited<ReturnType<typeof v1ReferentialCompetencesCreate>>, TError = ErrorType<unknown>>(
+ competenceEdit: NonReadonly<CompetenceEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialCompetencesCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialCompetencesCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialCompetencesCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialCompetencesCreate<TData = Awaited<ReturnType<typeof v1ReferentialCompetencesCreate>>, TError = ErrorType<unknown>>(
+ competenceEdit: NonReadonly<CompetenceEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialCompetencesCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialCompetencesCreate<TData = Awaited<ReturnType<typeof v1ReferentialCompetencesCreate>>, TError = ErrorType<unknown>>(
+ competenceEdit: NonReadonly<CompetenceEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialCompetencesCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ReferentialCompetencesCreateQueryOptions(competenceEdit,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export const v1ReferentialCompetencesPartialUpdate = (
+    uuid: string,
+    patchedCompetenceEdit?: NonReadonly<PatchedCompetenceEdit>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<CompetenceEdit>(
+      {url: `/api/v1/referential/competences/${uuid}/`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: patchedCompetenceEdit, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ReferentialCompetencesPartialUpdateQueryKey = (uuid: string,
+    patchedCompetenceEdit?: NonReadonly<PatchedCompetenceEdit>,) => {
+    return [
+    'PATCH', `/api/v1/referential/competences/${uuid}/`, patchedCompetenceEdit
+    ] as const;
+    }
+
+
+export const getV1ReferentialCompetencesPartialUpdateQueryOptions = <TData = Awaited<ReturnType<typeof v1ReferentialCompetencesPartialUpdate>>, TError = ErrorType<unknown>>(uuid: string,
+    patchedCompetenceEdit?: NonReadonly<PatchedCompetenceEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialCompetencesPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ReferentialCompetencesPartialUpdateQueryKey(uuid,patchedCompetenceEdit);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ReferentialCompetencesPartialUpdate>>> = ({ signal }) => v1ReferentialCompetencesPartialUpdate(uuid,patchedCompetenceEdit, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialCompetencesPartialUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ReferentialCompetencesPartialUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof v1ReferentialCompetencesPartialUpdate>>>
+export type V1ReferentialCompetencesPartialUpdateQueryError = ErrorType<unknown>
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialCompetencesPartialUpdate<TData = Awaited<ReturnType<typeof v1ReferentialCompetencesPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedCompetenceEdit: undefined |  NonReadonly<PatchedCompetenceEdit>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialCompetencesPartialUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialCompetencesPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialCompetencesPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialCompetencesPartialUpdate<TData = Awaited<ReturnType<typeof v1ReferentialCompetencesPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedCompetenceEdit?: NonReadonly<PatchedCompetenceEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialCompetencesPartialUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialCompetencesPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialCompetencesPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialCompetencesPartialUpdate<TData = Awaited<ReturnType<typeof v1ReferentialCompetencesPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedCompetenceEdit?: NonReadonly<PatchedCompetenceEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialCompetencesPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialCompetencesPartialUpdate<TData = Awaited<ReturnType<typeof v1ReferentialCompetencesPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedCompetenceEdit?: NonReadonly<PatchedCompetenceEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialCompetencesPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ReferentialCompetencesPartialUpdateQueryOptions(uuid,patchedCompetenceEdit,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export const v1ReferentialCompetencesDestroy = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<void>(
+      {url: `/api/v1/referential/competences/${uuid}/`, method: 'DELETE', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ReferentialCompetencesDestroyQueryKey = (uuid: string,) => {
+    return [
+    'DELETE', `/api/v1/referential/competences/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1ReferentialCompetencesDestroyQueryOptions = <TData = Awaited<ReturnType<typeof v1ReferentialCompetencesDestroy>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialCompetencesDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ReferentialCompetencesDestroyQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ReferentialCompetencesDestroy>>> = ({ signal }) => v1ReferentialCompetencesDestroy(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialCompetencesDestroy>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ReferentialCompetencesDestroyQueryResult = NonNullable<Awaited<ReturnType<typeof v1ReferentialCompetencesDestroy>>>
+export type V1ReferentialCompetencesDestroyQueryError = ErrorType<unknown>
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialCompetencesDestroy<TData = Awaited<ReturnType<typeof v1ReferentialCompetencesDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialCompetencesDestroy>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialCompetencesDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialCompetencesDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialCompetencesDestroy<TData = Awaited<ReturnType<typeof v1ReferentialCompetencesDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialCompetencesDestroy>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialCompetencesDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialCompetencesDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialCompetencesDestroy<TData = Awaited<ReturnType<typeof v1ReferentialCompetencesDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialCompetencesDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialCompetencesDestroy<TData = Awaited<ReturnType<typeof v1ReferentialCompetencesDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialCompetencesDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ReferentialCompetencesDestroyQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export const v1ReferentialComponentsCreate = (
+    componentEdit: NonReadonly<ComponentEdit>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<ComponentEdit>(
+      {url: `/api/v1/referential/components/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: componentEdit, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ReferentialComponentsCreateQueryKey = (componentEdit?: NonReadonly<ComponentEdit>,) => {
+    return [
+    'POST', `/api/v1/referential/components/`, componentEdit
+    ] as const;
+    }
+
+
+export const getV1ReferentialComponentsCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1ReferentialComponentsCreate>>, TError = ErrorType<unknown>>(componentEdit: NonReadonly<ComponentEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialComponentsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ReferentialComponentsCreateQueryKey(componentEdit);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ReferentialComponentsCreate>>> = ({ signal }) => v1ReferentialComponentsCreate(componentEdit, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialComponentsCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ReferentialComponentsCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1ReferentialComponentsCreate>>>
+export type V1ReferentialComponentsCreateQueryError = ErrorType<unknown>
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialComponentsCreate<TData = Awaited<ReturnType<typeof v1ReferentialComponentsCreate>>, TError = ErrorType<unknown>>(
+ componentEdit: NonReadonly<ComponentEdit>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialComponentsCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialComponentsCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialComponentsCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialComponentsCreate<TData = Awaited<ReturnType<typeof v1ReferentialComponentsCreate>>, TError = ErrorType<unknown>>(
+ componentEdit: NonReadonly<ComponentEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialComponentsCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialComponentsCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialComponentsCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialComponentsCreate<TData = Awaited<ReturnType<typeof v1ReferentialComponentsCreate>>, TError = ErrorType<unknown>>(
+ componentEdit: NonReadonly<ComponentEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialComponentsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialComponentsCreate<TData = Awaited<ReturnType<typeof v1ReferentialComponentsCreate>>, TError = ErrorType<unknown>>(
+ componentEdit: NonReadonly<ComponentEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialComponentsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ReferentialComponentsCreateQueryOptions(componentEdit,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export const v1ReferentialComponentsPartialUpdate = (
+    id: number,
+    patchedComponentEdit?: NonReadonly<PatchedComponentEdit>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<ComponentEdit>(
+      {url: `/api/v1/referential/components/${id}/`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: patchedComponentEdit, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ReferentialComponentsPartialUpdateQueryKey = (id: number,
+    patchedComponentEdit?: NonReadonly<PatchedComponentEdit>,) => {
+    return [
+    'PATCH', `/api/v1/referential/components/${id}/`, patchedComponentEdit
+    ] as const;
+    }
+
+
+export const getV1ReferentialComponentsPartialUpdateQueryOptions = <TData = Awaited<ReturnType<typeof v1ReferentialComponentsPartialUpdate>>, TError = ErrorType<unknown>>(id: number,
+    patchedComponentEdit?: NonReadonly<PatchedComponentEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialComponentsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ReferentialComponentsPartialUpdateQueryKey(id,patchedComponentEdit);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ReferentialComponentsPartialUpdate>>> = ({ signal }) => v1ReferentialComponentsPartialUpdate(id,patchedComponentEdit, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialComponentsPartialUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ReferentialComponentsPartialUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof v1ReferentialComponentsPartialUpdate>>>
+export type V1ReferentialComponentsPartialUpdateQueryError = ErrorType<unknown>
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialComponentsPartialUpdate<TData = Awaited<ReturnType<typeof v1ReferentialComponentsPartialUpdate>>, TError = ErrorType<unknown>>(
+ id: number,
+    patchedComponentEdit: undefined |  NonReadonly<PatchedComponentEdit>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialComponentsPartialUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialComponentsPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialComponentsPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialComponentsPartialUpdate<TData = Awaited<ReturnType<typeof v1ReferentialComponentsPartialUpdate>>, TError = ErrorType<unknown>>(
+ id: number,
+    patchedComponentEdit?: NonReadonly<PatchedComponentEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialComponentsPartialUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialComponentsPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialComponentsPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialComponentsPartialUpdate<TData = Awaited<ReturnType<typeof v1ReferentialComponentsPartialUpdate>>, TError = ErrorType<unknown>>(
+ id: number,
+    patchedComponentEdit?: NonReadonly<PatchedComponentEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialComponentsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialComponentsPartialUpdate<TData = Awaited<ReturnType<typeof v1ReferentialComponentsPartialUpdate>>, TError = ErrorType<unknown>>(
+ id: number,
+    patchedComponentEdit?: NonReadonly<PatchedComponentEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialComponentsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ReferentialComponentsPartialUpdateQueryOptions(id,patchedComponentEdit,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export const v1ReferentialComponentsDestroy = (
+    id: number,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<void>(
+      {url: `/api/v1/referential/components/${id}/`, method: 'DELETE', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ReferentialComponentsDestroyQueryKey = (id: number,) => {
+    return [
+    'DELETE', `/api/v1/referential/components/${id}/`
+    ] as const;
+    }
+
+
+export const getV1ReferentialComponentsDestroyQueryOptions = <TData = Awaited<ReturnType<typeof v1ReferentialComponentsDestroy>>, TError = ErrorType<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialComponentsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ReferentialComponentsDestroyQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ReferentialComponentsDestroy>>> = ({ signal }) => v1ReferentialComponentsDestroy(id, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialComponentsDestroy>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ReferentialComponentsDestroyQueryResult = NonNullable<Awaited<ReturnType<typeof v1ReferentialComponentsDestroy>>>
+export type V1ReferentialComponentsDestroyQueryError = ErrorType<unknown>
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialComponentsDestroy<TData = Awaited<ReturnType<typeof v1ReferentialComponentsDestroy>>, TError = ErrorType<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialComponentsDestroy>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialComponentsDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialComponentsDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialComponentsDestroy<TData = Awaited<ReturnType<typeof v1ReferentialComponentsDestroy>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialComponentsDestroy>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialComponentsDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialComponentsDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialComponentsDestroy<TData = Awaited<ReturnType<typeof v1ReferentialComponentsDestroy>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialComponentsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialComponentsDestroy<TData = Awaited<ReturnType<typeof v1ReferentialComponentsDestroy>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialComponentsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ReferentialComponentsDestroyQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export const v1ReferentialLevelsCreate = (
+    levelEdit: NonReadonly<LevelEdit>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<LevelEdit>(
+      {url: `/api/v1/referential/levels/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: levelEdit, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ReferentialLevelsCreateQueryKey = (levelEdit?: NonReadonly<LevelEdit>,) => {
+    return [
+    'POST', `/api/v1/referential/levels/`, levelEdit
+    ] as const;
+    }
+
+
+export const getV1ReferentialLevelsCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1ReferentialLevelsCreate>>, TError = ErrorType<unknown>>(levelEdit: NonReadonly<LevelEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialLevelsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ReferentialLevelsCreateQueryKey(levelEdit);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ReferentialLevelsCreate>>> = ({ signal }) => v1ReferentialLevelsCreate(levelEdit, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialLevelsCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ReferentialLevelsCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1ReferentialLevelsCreate>>>
+export type V1ReferentialLevelsCreateQueryError = ErrorType<unknown>
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialLevelsCreate<TData = Awaited<ReturnType<typeof v1ReferentialLevelsCreate>>, TError = ErrorType<unknown>>(
+ levelEdit: NonReadonly<LevelEdit>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialLevelsCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialLevelsCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialLevelsCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialLevelsCreate<TData = Awaited<ReturnType<typeof v1ReferentialLevelsCreate>>, TError = ErrorType<unknown>>(
+ levelEdit: NonReadonly<LevelEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialLevelsCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialLevelsCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialLevelsCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialLevelsCreate<TData = Awaited<ReturnType<typeof v1ReferentialLevelsCreate>>, TError = ErrorType<unknown>>(
+ levelEdit: NonReadonly<LevelEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialLevelsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialLevelsCreate<TData = Awaited<ReturnType<typeof v1ReferentialLevelsCreate>>, TError = ErrorType<unknown>>(
+ levelEdit: NonReadonly<LevelEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialLevelsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ReferentialLevelsCreateQueryOptions(levelEdit,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export const v1ReferentialLevelsPartialUpdate = (
+    uuid: string,
+    patchedLevelEdit?: NonReadonly<PatchedLevelEdit>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<LevelEdit>(
+      {url: `/api/v1/referential/levels/${uuid}/`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: patchedLevelEdit, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ReferentialLevelsPartialUpdateQueryKey = (uuid: string,
+    patchedLevelEdit?: NonReadonly<PatchedLevelEdit>,) => {
+    return [
+    'PATCH', `/api/v1/referential/levels/${uuid}/`, patchedLevelEdit
+    ] as const;
+    }
+
+
+export const getV1ReferentialLevelsPartialUpdateQueryOptions = <TData = Awaited<ReturnType<typeof v1ReferentialLevelsPartialUpdate>>, TError = ErrorType<unknown>>(uuid: string,
+    patchedLevelEdit?: NonReadonly<PatchedLevelEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialLevelsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ReferentialLevelsPartialUpdateQueryKey(uuid,patchedLevelEdit);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ReferentialLevelsPartialUpdate>>> = ({ signal }) => v1ReferentialLevelsPartialUpdate(uuid,patchedLevelEdit, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialLevelsPartialUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ReferentialLevelsPartialUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof v1ReferentialLevelsPartialUpdate>>>
+export type V1ReferentialLevelsPartialUpdateQueryError = ErrorType<unknown>
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialLevelsPartialUpdate<TData = Awaited<ReturnType<typeof v1ReferentialLevelsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedLevelEdit: undefined |  NonReadonly<PatchedLevelEdit>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialLevelsPartialUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialLevelsPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialLevelsPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialLevelsPartialUpdate<TData = Awaited<ReturnType<typeof v1ReferentialLevelsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedLevelEdit?: NonReadonly<PatchedLevelEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialLevelsPartialUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialLevelsPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialLevelsPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialLevelsPartialUpdate<TData = Awaited<ReturnType<typeof v1ReferentialLevelsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedLevelEdit?: NonReadonly<PatchedLevelEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialLevelsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialLevelsPartialUpdate<TData = Awaited<ReturnType<typeof v1ReferentialLevelsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedLevelEdit?: NonReadonly<PatchedLevelEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialLevelsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ReferentialLevelsPartialUpdateQueryOptions(uuid,patchedLevelEdit,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export const v1ReferentialLevelsDestroy = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<void>(
+      {url: `/api/v1/referential/levels/${uuid}/`, method: 'DELETE', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ReferentialLevelsDestroyQueryKey = (uuid: string,) => {
+    return [
+    'DELETE', `/api/v1/referential/levels/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1ReferentialLevelsDestroyQueryOptions = <TData = Awaited<ReturnType<typeof v1ReferentialLevelsDestroy>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialLevelsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ReferentialLevelsDestroyQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ReferentialLevelsDestroy>>> = ({ signal }) => v1ReferentialLevelsDestroy(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialLevelsDestroy>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ReferentialLevelsDestroyQueryResult = NonNullable<Awaited<ReturnType<typeof v1ReferentialLevelsDestroy>>>
+export type V1ReferentialLevelsDestroyQueryError = ErrorType<unknown>
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialLevelsDestroy<TData = Awaited<ReturnType<typeof v1ReferentialLevelsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialLevelsDestroy>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialLevelsDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialLevelsDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialLevelsDestroy<TData = Awaited<ReturnType<typeof v1ReferentialLevelsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialLevelsDestroy>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialLevelsDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialLevelsDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialLevelsDestroy<TData = Awaited<ReturnType<typeof v1ReferentialLevelsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialLevelsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialLevelsDestroy<TData = Awaited<ReturnType<typeof v1ReferentialLevelsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialLevelsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ReferentialLevelsDestroyQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export const v1ReferentialOutcomesCreate = (
+    outcomeEdit: NonReadonly<OutcomeEdit>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<OutcomeEdit>(
+      {url: `/api/v1/referential/outcomes/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: outcomeEdit, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ReferentialOutcomesCreateQueryKey = (outcomeEdit?: NonReadonly<OutcomeEdit>,) => {
+    return [
+    'POST', `/api/v1/referential/outcomes/`, outcomeEdit
+    ] as const;
+    }
+
+
+export const getV1ReferentialOutcomesCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1ReferentialOutcomesCreate>>, TError = ErrorType<unknown>>(outcomeEdit: NonReadonly<OutcomeEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialOutcomesCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ReferentialOutcomesCreateQueryKey(outcomeEdit);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ReferentialOutcomesCreate>>> = ({ signal }) => v1ReferentialOutcomesCreate(outcomeEdit, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialOutcomesCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ReferentialOutcomesCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1ReferentialOutcomesCreate>>>
+export type V1ReferentialOutcomesCreateQueryError = ErrorType<unknown>
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialOutcomesCreate<TData = Awaited<ReturnType<typeof v1ReferentialOutcomesCreate>>, TError = ErrorType<unknown>>(
+ outcomeEdit: NonReadonly<OutcomeEdit>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialOutcomesCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialOutcomesCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialOutcomesCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialOutcomesCreate<TData = Awaited<ReturnType<typeof v1ReferentialOutcomesCreate>>, TError = ErrorType<unknown>>(
+ outcomeEdit: NonReadonly<OutcomeEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialOutcomesCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialOutcomesCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialOutcomesCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialOutcomesCreate<TData = Awaited<ReturnType<typeof v1ReferentialOutcomesCreate>>, TError = ErrorType<unknown>>(
+ outcomeEdit: NonReadonly<OutcomeEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialOutcomesCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialOutcomesCreate<TData = Awaited<ReturnType<typeof v1ReferentialOutcomesCreate>>, TError = ErrorType<unknown>>(
+ outcomeEdit: NonReadonly<OutcomeEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialOutcomesCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ReferentialOutcomesCreateQueryOptions(outcomeEdit,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export const v1ReferentialOutcomesPartialUpdate = (
+    uuid: string,
+    patchedOutcomeEdit?: NonReadonly<PatchedOutcomeEdit>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<OutcomeEdit>(
+      {url: `/api/v1/referential/outcomes/${uuid}/`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: patchedOutcomeEdit, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ReferentialOutcomesPartialUpdateQueryKey = (uuid: string,
+    patchedOutcomeEdit?: NonReadonly<PatchedOutcomeEdit>,) => {
+    return [
+    'PATCH', `/api/v1/referential/outcomes/${uuid}/`, patchedOutcomeEdit
+    ] as const;
+    }
+
+
+export const getV1ReferentialOutcomesPartialUpdateQueryOptions = <TData = Awaited<ReturnType<typeof v1ReferentialOutcomesPartialUpdate>>, TError = ErrorType<unknown>>(uuid: string,
+    patchedOutcomeEdit?: NonReadonly<PatchedOutcomeEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialOutcomesPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ReferentialOutcomesPartialUpdateQueryKey(uuid,patchedOutcomeEdit);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ReferentialOutcomesPartialUpdate>>> = ({ signal }) => v1ReferentialOutcomesPartialUpdate(uuid,patchedOutcomeEdit, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialOutcomesPartialUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ReferentialOutcomesPartialUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof v1ReferentialOutcomesPartialUpdate>>>
+export type V1ReferentialOutcomesPartialUpdateQueryError = ErrorType<unknown>
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialOutcomesPartialUpdate<TData = Awaited<ReturnType<typeof v1ReferentialOutcomesPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedOutcomeEdit: undefined |  NonReadonly<PatchedOutcomeEdit>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialOutcomesPartialUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialOutcomesPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialOutcomesPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialOutcomesPartialUpdate<TData = Awaited<ReturnType<typeof v1ReferentialOutcomesPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedOutcomeEdit?: NonReadonly<PatchedOutcomeEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialOutcomesPartialUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialOutcomesPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialOutcomesPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialOutcomesPartialUpdate<TData = Awaited<ReturnType<typeof v1ReferentialOutcomesPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedOutcomeEdit?: NonReadonly<PatchedOutcomeEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialOutcomesPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialOutcomesPartialUpdate<TData = Awaited<ReturnType<typeof v1ReferentialOutcomesPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedOutcomeEdit?: NonReadonly<PatchedOutcomeEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialOutcomesPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ReferentialOutcomesPartialUpdateQueryOptions(uuid,patchedOutcomeEdit,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export const v1ReferentialOutcomesDestroy = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<void>(
+      {url: `/api/v1/referential/outcomes/${uuid}/`, method: 'DELETE', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ReferentialOutcomesDestroyQueryKey = (uuid: string,) => {
+    return [
+    'DELETE', `/api/v1/referential/outcomes/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1ReferentialOutcomesDestroyQueryOptions = <TData = Awaited<ReturnType<typeof v1ReferentialOutcomesDestroy>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialOutcomesDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ReferentialOutcomesDestroyQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ReferentialOutcomesDestroy>>> = ({ signal }) => v1ReferentialOutcomesDestroy(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialOutcomesDestroy>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ReferentialOutcomesDestroyQueryResult = NonNullable<Awaited<ReturnType<typeof v1ReferentialOutcomesDestroy>>>
+export type V1ReferentialOutcomesDestroyQueryError = ErrorType<unknown>
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialOutcomesDestroy<TData = Awaited<ReturnType<typeof v1ReferentialOutcomesDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialOutcomesDestroy>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialOutcomesDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialOutcomesDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialOutcomesDestroy<TData = Awaited<ReturnType<typeof v1ReferentialOutcomesDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialOutcomesDestroy>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialOutcomesDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialOutcomesDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialOutcomesDestroy<TData = Awaited<ReturnType<typeof v1ReferentialOutcomesDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialOutcomesDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialOutcomesDestroy<TData = Awaited<ReturnType<typeof v1ReferentialOutcomesDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialOutcomesDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ReferentialOutcomesDestroyQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export const v1ReferentialProfessionalSituationsCreate = (
+    professionalSituationEdit: NonReadonly<ProfessionalSituationEdit>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<ProfessionalSituationEdit>(
+      {url: `/api/v1/referential/professional-situations/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: professionalSituationEdit, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ReferentialProfessionalSituationsCreateQueryKey = (professionalSituationEdit?: NonReadonly<ProfessionalSituationEdit>,) => {
+    return [
+    'POST', `/api/v1/referential/professional-situations/`, professionalSituationEdit
+    ] as const;
+    }
+
+
+export const getV1ReferentialProfessionalSituationsCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsCreate>>, TError = ErrorType<unknown>>(professionalSituationEdit: NonReadonly<ProfessionalSituationEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ReferentialProfessionalSituationsCreateQueryKey(professionalSituationEdit);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsCreate>>> = ({ signal }) => v1ReferentialProfessionalSituationsCreate(professionalSituationEdit, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ReferentialProfessionalSituationsCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsCreate>>>
+export type V1ReferentialProfessionalSituationsCreateQueryError = ErrorType<unknown>
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialProfessionalSituationsCreate<TData = Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsCreate>>, TError = ErrorType<unknown>>(
+ professionalSituationEdit: NonReadonly<ProfessionalSituationEdit>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialProfessionalSituationsCreate<TData = Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsCreate>>, TError = ErrorType<unknown>>(
+ professionalSituationEdit: NonReadonly<ProfessionalSituationEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialProfessionalSituationsCreate<TData = Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsCreate>>, TError = ErrorType<unknown>>(
+ professionalSituationEdit: NonReadonly<ProfessionalSituationEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialProfessionalSituationsCreate<TData = Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsCreate>>, TError = ErrorType<unknown>>(
+ professionalSituationEdit: NonReadonly<ProfessionalSituationEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ReferentialProfessionalSituationsCreateQueryOptions(professionalSituationEdit,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export const v1ReferentialProfessionalSituationsPartialUpdate = (
+    uuid: string,
+    patchedProfessionalSituationEdit?: NonReadonly<PatchedProfessionalSituationEdit>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<ProfessionalSituationEdit>(
+      {url: `/api/v1/referential/professional-situations/${uuid}/`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: patchedProfessionalSituationEdit, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ReferentialProfessionalSituationsPartialUpdateQueryKey = (uuid: string,
+    patchedProfessionalSituationEdit?: NonReadonly<PatchedProfessionalSituationEdit>,) => {
+    return [
+    'PATCH', `/api/v1/referential/professional-situations/${uuid}/`, patchedProfessionalSituationEdit
+    ] as const;
+    }
+
+
+export const getV1ReferentialProfessionalSituationsPartialUpdateQueryOptions = <TData = Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsPartialUpdate>>, TError = ErrorType<unknown>>(uuid: string,
+    patchedProfessionalSituationEdit?: NonReadonly<PatchedProfessionalSituationEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ReferentialProfessionalSituationsPartialUpdateQueryKey(uuid,patchedProfessionalSituationEdit);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsPartialUpdate>>> = ({ signal }) => v1ReferentialProfessionalSituationsPartialUpdate(uuid,patchedProfessionalSituationEdit, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsPartialUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ReferentialProfessionalSituationsPartialUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsPartialUpdate>>>
+export type V1ReferentialProfessionalSituationsPartialUpdateQueryError = ErrorType<unknown>
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialProfessionalSituationsPartialUpdate<TData = Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedProfessionalSituationEdit: undefined |  NonReadonly<PatchedProfessionalSituationEdit>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsPartialUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialProfessionalSituationsPartialUpdate<TData = Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedProfessionalSituationEdit?: NonReadonly<PatchedProfessionalSituationEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsPartialUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialProfessionalSituationsPartialUpdate<TData = Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedProfessionalSituationEdit?: NonReadonly<PatchedProfessionalSituationEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialProfessionalSituationsPartialUpdate<TData = Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedProfessionalSituationEdit?: NonReadonly<PatchedProfessionalSituationEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ReferentialProfessionalSituationsPartialUpdateQueryOptions(uuid,patchedProfessionalSituationEdit,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export const v1ReferentialProfessionalSituationsDestroy = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<void>(
+      {url: `/api/v1/referential/professional-situations/${uuid}/`, method: 'DELETE', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ReferentialProfessionalSituationsDestroyQueryKey = (uuid: string,) => {
+    return [
+    'DELETE', `/api/v1/referential/professional-situations/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1ReferentialProfessionalSituationsDestroyQueryOptions = <TData = Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsDestroy>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ReferentialProfessionalSituationsDestroyQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsDestroy>>> = ({ signal }) => v1ReferentialProfessionalSituationsDestroy(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsDestroy>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ReferentialProfessionalSituationsDestroyQueryResult = NonNullable<Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsDestroy>>>
+export type V1ReferentialProfessionalSituationsDestroyQueryError = ErrorType<unknown>
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialProfessionalSituationsDestroy<TData = Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsDestroy>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialProfessionalSituationsDestroy<TData = Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsDestroy>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialProfessionalSituationsDestroy<TData = Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialProfessionalSituationsDestroy<TData = Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialProfessionalSituationsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ReferentialProfessionalSituationsDestroyQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export const v1ReferentialTracksCreate = (
+    trackEdit: NonReadonly<TrackEdit>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<TrackEdit>(
+      {url: `/api/v1/referential/tracks/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: trackEdit, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ReferentialTracksCreateQueryKey = (trackEdit?: NonReadonly<TrackEdit>,) => {
+    return [
+    'POST', `/api/v1/referential/tracks/`, trackEdit
+    ] as const;
+    }
+
+
+export const getV1ReferentialTracksCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1ReferentialTracksCreate>>, TError = ErrorType<unknown>>(trackEdit: NonReadonly<TrackEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialTracksCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ReferentialTracksCreateQueryKey(trackEdit);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ReferentialTracksCreate>>> = ({ signal }) => v1ReferentialTracksCreate(trackEdit, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialTracksCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ReferentialTracksCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1ReferentialTracksCreate>>>
+export type V1ReferentialTracksCreateQueryError = ErrorType<unknown>
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialTracksCreate<TData = Awaited<ReturnType<typeof v1ReferentialTracksCreate>>, TError = ErrorType<unknown>>(
+ trackEdit: NonReadonly<TrackEdit>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialTracksCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialTracksCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialTracksCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialTracksCreate<TData = Awaited<ReturnType<typeof v1ReferentialTracksCreate>>, TError = ErrorType<unknown>>(
+ trackEdit: NonReadonly<TrackEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialTracksCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialTracksCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialTracksCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialTracksCreate<TData = Awaited<ReturnType<typeof v1ReferentialTracksCreate>>, TError = ErrorType<unknown>>(
+ trackEdit: NonReadonly<TrackEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialTracksCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialTracksCreate<TData = Awaited<ReturnType<typeof v1ReferentialTracksCreate>>, TError = ErrorType<unknown>>(
+ trackEdit: NonReadonly<TrackEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialTracksCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ReferentialTracksCreateQueryOptions(trackEdit,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export const v1ReferentialTracksPartialUpdate = (
+    uuid: string,
+    patchedTrackEdit?: NonReadonly<PatchedTrackEdit>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<TrackEdit>(
+      {url: `/api/v1/referential/tracks/${uuid}/`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: patchedTrackEdit, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ReferentialTracksPartialUpdateQueryKey = (uuid: string,
+    patchedTrackEdit?: NonReadonly<PatchedTrackEdit>,) => {
+    return [
+    'PATCH', `/api/v1/referential/tracks/${uuid}/`, patchedTrackEdit
+    ] as const;
+    }
+
+
+export const getV1ReferentialTracksPartialUpdateQueryOptions = <TData = Awaited<ReturnType<typeof v1ReferentialTracksPartialUpdate>>, TError = ErrorType<unknown>>(uuid: string,
+    patchedTrackEdit?: NonReadonly<PatchedTrackEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialTracksPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ReferentialTracksPartialUpdateQueryKey(uuid,patchedTrackEdit);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ReferentialTracksPartialUpdate>>> = ({ signal }) => v1ReferentialTracksPartialUpdate(uuid,patchedTrackEdit, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialTracksPartialUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ReferentialTracksPartialUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof v1ReferentialTracksPartialUpdate>>>
+export type V1ReferentialTracksPartialUpdateQueryError = ErrorType<unknown>
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialTracksPartialUpdate<TData = Awaited<ReturnType<typeof v1ReferentialTracksPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedTrackEdit: undefined |  NonReadonly<PatchedTrackEdit>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialTracksPartialUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialTracksPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialTracksPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialTracksPartialUpdate<TData = Awaited<ReturnType<typeof v1ReferentialTracksPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedTrackEdit?: NonReadonly<PatchedTrackEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialTracksPartialUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialTracksPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialTracksPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialTracksPartialUpdate<TData = Awaited<ReturnType<typeof v1ReferentialTracksPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedTrackEdit?: NonReadonly<PatchedTrackEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialTracksPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialTracksPartialUpdate<TData = Awaited<ReturnType<typeof v1ReferentialTracksPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedTrackEdit?: NonReadonly<PatchedTrackEdit>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialTracksPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ReferentialTracksPartialUpdateQueryOptions(uuid,patchedTrackEdit,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export const v1ReferentialTracksDestroy = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<void>(
+      {url: `/api/v1/referential/tracks/${uuid}/`, method: 'DELETE', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ReferentialTracksDestroyQueryKey = (uuid: string,) => {
+    return [
+    'DELETE', `/api/v1/referential/tracks/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1ReferentialTracksDestroyQueryOptions = <TData = Awaited<ReturnType<typeof v1ReferentialTracksDestroy>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialTracksDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ReferentialTracksDestroyQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ReferentialTracksDestroy>>> = ({ signal }) => v1ReferentialTracksDestroy(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialTracksDestroy>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ReferentialTracksDestroyQueryResult = NonNullable<Awaited<ReturnType<typeof v1ReferentialTracksDestroy>>>
+export type V1ReferentialTracksDestroyQueryError = ErrorType<unknown>
+
+
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialTracksDestroy<TData = Awaited<ReturnType<typeof v1ReferentialTracksDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialTracksDestroy>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialTracksDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialTracksDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialTracksDestroy<TData = Awaited<ReturnType<typeof v1ReferentialTracksDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialTracksDestroy>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ReferentialTracksDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1ReferentialTracksDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialTracksDestroy<TData = Awaited<ReturnType<typeof v1ReferentialTracksDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialTracksDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Saisie d'un élément du référentiel par l'administrateur (règles ``referentials.*``).
+ *
+ * Suppression : seulement un ajout local, et seulement s'il n'est relié à rien hors du référentiel.
+ */
+export function useV1ReferentialTracksDestroy<TData = Awaited<ReturnType<typeof v1ReferentialTracksDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ReferentialTracksDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ReferentialTracksDestroyQueryOptions(uuid,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

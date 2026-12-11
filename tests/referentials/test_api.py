@@ -39,10 +39,15 @@ def test_detail_imbrique(client, geii):
     by_name = {c["short_name"]: c for c in data["competences"]}
     assert by_name["Implanter"]["track"] == "ESE"
     assert by_name["Concevoir"]["track"] is None
+    assert by_name["Concevoir"]["source"] == "pn2027"
+    assert by_name["Concevoir"]["professional_situations"] == []
+    assert data["can_edit"] is False
     concevoir_n1 = by_name["Concevoir"]["levels"][0]
     assert concevoir_n1["number"] == 1
     assert [o["code"] for o in concevoir_n1["outcomes"]] == ["AC11.01", "AC11.02", "AC11.03"]
-    assert by_name["Vérifier"]["components"][0] == {
+    ce = by_name["Vérifier"]["components"][0]
+    assert ce.pop("id") > 0
+    assert ce == {
         "code": "CE2.01",
         "text": "En tenant compte des spécificités matérielles, réglementaires et contextuelles",
         "source": "pn2022",
@@ -50,7 +55,7 @@ def test_detail_imbrique(client, geii):
 
 
 @pytest.mark.security
-def test_aucune_ecriture(client, geii):
+def test_programme_en_lecture_seule(client, geii):
     client.force_login(UserFactory.create(is_staff=True))
     assert client.post("/api/v1/programmes/", {}, content_type="application/json").status_code == 405
     assert client.delete(f"/api/v1/programmes/{geii.uuid}/").status_code == 405

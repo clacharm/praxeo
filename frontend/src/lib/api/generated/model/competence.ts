@@ -7,6 +7,8 @@
  */
 import type { EssentialComponent } from './essentialComponent';
 import type { Level } from './level';
+import type { ProfessionalSituation } from './professionalSituation';
+import type { SourceEnum } from './sourceEnum';
 
 export interface Competence {
   readonly uuid: string;
@@ -15,6 +17,8 @@ export interface Competence {
   readonly track: string | null;
   readonly short_name: string;
   readonly name: string;
+  readonly source: SourceEnum;
   readonly components: readonly EssentialComponent[];
+  readonly professional_situations: readonly ProfessionalSituation[];
   readonly levels: readonly Level[];
 }

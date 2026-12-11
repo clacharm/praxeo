@@ -5,9 +5,11 @@
  * API de Praxeo : démarche PAÉ et approche par compétences.
  * OpenAPI spec version: 0.1.0
  */
+import type { SourceEnum } from './sourceEnum';
 
 export interface Track {
   readonly uuid: string;
   readonly code: string;
   readonly name: string;
+  readonly source: SourceEnum;
 }
