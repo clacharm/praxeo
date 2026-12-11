@@ -39,3 +39,6 @@ limite de 60 s.
 
 Gotenberg simulé (respx) : requête envoyée (format, fichiers, images jointes une fois et citées), réponse
 PDF, échecs (erreur, réponse qui n'est pas un PDF, service injoignable), service non configuré.
+
+Rendu réel vérifié le 2026-12-11 avec `gotenberg/gotenberg:8` sur un PAÉ de démonstration : image
+intégrée sous la preuve, titres gardés avec leur contenu, pagination centrée en pied de page.

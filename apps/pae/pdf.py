@@ -22,11 +22,12 @@ PAGE = {
     "marginRight": "1.5cm",
     "printBackground": "true",
 }
-FOOTER = (
-    '<html><body style="font-family: sans-serif; font-size: 8pt; color: #64748b; width: 100%; '
-    'text-align: center; margin: 0 1.5cm;"><span class="pageNumber"></span> / <span class="totalPages"></span>'
-    "</body></html>"
-)
+FOOTER = """<!DOCTYPE html>
+<html><head><style>
+  html, body { margin: 0; padding: 0; width: 100%; }
+  div { width: 100%; text-align: center; font-family: sans-serif; font-size: 9px; color: #64748b; }
+</style></head>
+<body><div><span class="pageNumber"></span> / <span class="totalPages"></span></div></body></html>"""
 
 
 class PdfUnavailable(RuntimeError):
