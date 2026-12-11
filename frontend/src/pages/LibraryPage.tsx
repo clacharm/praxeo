@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 
+import { TraceDepositButton } from "../components/traces/TraceDepositForm";
 import { TraceList } from "../components/traces/TraceList";
 import { useMe } from "../hooks/useMe";
 import { usePageTitle } from "../hooks/usePageTitle";
@@ -27,10 +28,13 @@ export default function LibraryPage() {
 
   return (
     <section aria-labelledby="titre-bibliotheque" className="space-y-4">
-      <h1 id="titre-bibliotheque" className="text-2xl font-bold">
-        Bibliothèque
-      </h1>
-      <p className="text-slate-700">Toutes vos traces, quelle que soit la situation. Déposez-en depuis la page d'une situation.</p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <h1 id="titre-bibliotheque" className="text-3xl font-bold">
+          Bibliothèque
+        </h1>
+        <TraceDepositButton />
+      </div>
+      <p className="text-slate-700">Toutes vos traces, quelle que soit la situation.</p>
       <div className="flex flex-wrap items-end gap-4">
         <div className="flex flex-col">
           <label htmlFor={`${id}-situation`}>Situation</label>

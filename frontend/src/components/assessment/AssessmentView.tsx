@@ -1,5 +1,6 @@
 import type { Assessment } from "../../lib/api/generated/model";
-import { CRITERIA, LEVEL_LABELS, LEVEL_STYLES, regressionStatus } from "../../lib/assessment";
+import { CRITERIA, LEVEL_LABELS, regressionStatus } from "../../lib/assessment";
+import { LevelGauge } from "../ui/LevelGauge";
 import { formatDate } from "../../lib/traces";
 
 /** Évaluation en lecture seule (publiée, ou brouillon sans droit de modifier). */
@@ -28,7 +29,7 @@ export function AssessmentView({ assessment }: { assessment: Assessment }) {
                   {o.outcome.code}
                 </td>
                 <td className="py-1 pr-3">
-                  <span className={`rounded px-1.5 py-0.5 ${LEVEL_STYLES[o.level]}`}>{LEVEL_LABELS[o.level]}</span>
+                  <LevelGauge level={o.level} />
                   {o.regression && (
                     <span className="ml-1 text-xs text-red-800">
                       ({regressionStatus(o.regression_decision) ?? "régression"}

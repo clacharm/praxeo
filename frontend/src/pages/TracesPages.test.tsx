@@ -93,6 +93,13 @@ function mockApi(me: Me, traces: Trace[], extra: Record<string, (config: Request
   return calls;
 }
 
+
+/** Ouvre la fenêtre de dépôt depuis la page et renvoie son formulaire. */
+async function openDeposit(user: ReturnType<typeof userEvent.setup>): Promise<HTMLElement> {
+  await user.click(await screen.findByRole("button", { name: "Déposer une trace" }));
+  return screen.getByRole("form", { name: "Déposer une trace" });
+}
+
 describe("dépôt depuis une situation", () => {
   beforeEach(() => vi.restoreAllMocks());
 
@@ -106,11 +113,11 @@ describe("dépôt depuis une situation", () => {
       },
     });
     renderAt("/situations/x1");
-    const deposit = (await screen.findByRole("heading", { name: "Déposer une trace" })).closest("form")!;
+    const deposit = await openDeposit(user);
     await user.type(within(deposit).getByLabelText("Titre"), "Montage du hacheur");
     const photo = new File(["photo"], "IMG_0042.jpg", { type: "image/jpeg" });
     await user.upload(within(deposit).getByLabelText(/Fichiers/), photo);
-    await user.click(within(deposit).getByRole("button", { name: "Déposer" }));
+    await user.click(within(deposit).getByRole("button", { name: "Déposer la trace" }));
 
     expect(await screen.findByRole("heading", { level: 1, name: "Montage du hacheur" })).toBeInTheDocument();
     expect(form?.get("situation")).toBe("x1");
@@ -123,11 +130,11 @@ describe("dépôt depuis une situation", () => {
     const user = userEvent.setup();
     const calls = mockApi(student, []);
     renderAt("/situations/x1");
-    const deposit = (await screen.findByRole("heading", { name: "Déposer une trace" })).closest("form")!;
-    await user.click(within(deposit).getByRole("button", { name: "Déposer" }));
+    const deposit = await openDeposit(user);
+    await user.click(within(deposit).getByRole("button", { name: "Déposer la trace" }));
     expect(within(deposit).getByRole("alert")).toHaveTextContent("Le titre est obligatoire.");
     await user.type(within(deposit).getByLabelText("Titre"), "x");
-    await user.click(within(deposit).getByRole("button", { name: "Déposer" }));
+    await user.click(within(deposit).getByRole("button", { name: "Déposer la trace" }));
     expect(within(deposit).getByRole("alert")).toHaveTextContent("Ajoutez un texte, un lien ou au moins un fichier.");
     expect(calls.some((c) => c.method === "POST")).toBe(false);
   });
@@ -140,10 +147,10 @@ describe("dépôt depuis une situation", () => {
       },
     });
     renderAt("/situations/x1");
-    const deposit = (await screen.findByRole("heading", { name: "Déposer une trace" })).closest("form")!;
+    const deposit = await openDeposit(user);
     await user.type(within(deposit).getByLabelText("Titre"), "x");
     await user.type(within(deposit).getByLabelText("Lien"), "https://example.org");
-    await user.click(within(deposit).getByRole("button", { name: "Déposer" }));
+    await user.click(within(deposit).getByRole("button", { name: "Déposer la trace" }));
     expect(await within(deposit).findByRole("alert")).toHaveTextContent("virus.exe : Type de fichier non accepté");
   });
 
@@ -152,7 +159,7 @@ describe("dépôt depuis une situation", () => {
     renderAt("/situations/x1");
     expect(await screen.findByRole("heading", { name: "Traces déposées" })).toBeInTheDocument();
     expect(await screen.findByText(/Photo · Alice Martin/)).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Déposer une trace" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Déposer une trace" })).not.toBeInTheDocument();
   });
 });
 
@@ -393,7 +400,7 @@ describe("ce qu'une trace montre", () => {
       },
     });
     renderAt("/situations/x1");
-    const deposit = (await screen.findByRole("heading", { name: "Déposer une trace" })).closest("form")!;
+    const deposit = await openDeposit(user);
     await user.type(within(deposit).getByLabelText("Titre"), "Mesures");
     await user.type(within(deposit).getByLabelText("Texte"), "Relevés");
     await user.click(within(deposit).getByText("Ce que cette trace montre (facultatif)"));
@@ -404,7 +411,7 @@ describe("ce qu'une trace montre", () => {
     await user.click(within(deposit).getByRole("checkbox", { name: /CE1.01/ }));
     await user.click(within(deposit).getByRole("checkbox", { name: /SP1.1/ }));
     expect(within(deposit).getByText("(3 choisis)")).toBeInTheDocument();
-    await user.click(within(deposit).getByRole("button", { name: "Déposer" }));
+    await user.click(within(deposit).getByRole("button", { name: "Déposer la trace" }));
     await vi.waitFor(() => expect(form).toBeDefined());
     expect(form?.getAll("outcomes")).toEqual(["a1"]);
     expect(form?.getAll("components")).toEqual(["7"]);

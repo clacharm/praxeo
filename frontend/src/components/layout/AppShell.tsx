@@ -4,64 +4,79 @@ import { Link, NavLink, Outlet } from "react-router";
 import { useMe } from "../../hooks/useMe";
 import { RegressionsLink } from "./RegressionsLink";
 
+const NAV_LINK = ({ isActive }: { isActive: boolean }) =>
+  `block border-b-2 py-3 ${isActive ? "border-vernis font-semibold text-vernis" : "border-transparent text-encre hover:border-trait"}`;
+
+/** Marque : quatre crans montants, la jauge des niveaux d'acquisition. */
+function Mark() {
+  return (
+    <span aria-hidden="true" className="inline-flex items-end gap-[2px]">
+      {[6, 9, 12, 15].map((h) => (
+        <span key={h} className="w-[4px] rounded-[1px] bg-vernis" style={{ height: h }} />
+      ))}
+    </span>
+  );
+}
+
 /** Coquille de l'application : lien d'évitement, en-tête, contenu principal. */
 export function AppShell() {
   const { me, hasRole, followsRegressions } = useMe();
   return (
-    <div className="min-h-screen bg-white text-slate-900">
+    <div className="min-h-screen">
       <a
         href="#contenu"
         className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:shadow"
       >
         Aller au contenu
       </a>
-      <header className="border-b border-slate-200 bg-praxeo-50">
-        <div className="mx-auto flex max-w-5xl items-center gap-6 px-4 py-3">
-          <Link to="/" className="text-lg font-bold text-praxeo-700">
+      <header className="border-b border-trait bg-white">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-8 px-4">
+          <Link to="/" className="flex items-center gap-2 py-3 font-display text-xl font-bold text-encre">
+            <Mark />
             Praxeo
           </Link>
-          <nav aria-label="Navigation principale">
-            <ul className="flex gap-4">
+          <nav aria-label="Navigation principale" className="overflow-x-auto">
+            <ul className="flex gap-5 whitespace-nowrap">
               <li>
-                <NavLink to="/referentiel" className={({ isActive }) => (isActive ? "font-semibold underline" : "")}>
+                <NavLink to="/referentiel" className={NAV_LINK}>
                   Référentiel
                 </NavLink>
               </li>
               <li>
-                <NavLink to="/situations" className={({ isActive }) => (isActive ? "font-semibold underline" : "")}>
+                <NavLink to="/situations" className={NAV_LINK}>
                   Situations
                 </NavLink>
               </li>
               {me?.is_student && (
                 <li>
-                  <NavLink to="/bibliotheque" className={({ isActive }) => (isActive ? "font-semibold underline" : "")}>
+                  <NavLink to="/bibliotheque" className={NAV_LINK}>
                     Bibliothèque
                   </NavLink>
                 </li>
               )}
               {me?.is_student && (
                 <li>
-                  <NavLink to="/pae" className={({ isActive }) => (isActive ? "font-semibold underline" : "")}>
+                  <NavLink to="/pae" className={NAV_LINK}>
                     Mon PAÉ
                   </NavLink>
                 </li>
               )}
               {hasRole && (
                 <li>
-                  <NavLink to="/etudiants" className={({ isActive }) => (isActive ? "font-semibold underline" : "")}>
+                  <NavLink to="/etudiants" className={NAV_LINK}>
                     Étudiants
                   </NavLink>
                 </li>
               )}
               {followsRegressions && (
-                <li>
+                <li className="py-3">
                   <RegressionsLink />
                 </li>
               )}
             </ul>
           </nav>
           {me && (
-            <p className="ml-auto flex items-center gap-3 text-sm text-slate-700">
+            <p className="ml-auto flex items-center gap-3 py-2 text-sm text-slate-700">
               <span>
                 {me.first_name} {me.last_name}
               </span>
@@ -74,7 +89,7 @@ export function AppShell() {
           )}
         </div>
       </header>
-      <main id="contenu" tabIndex={-1} className="mx-auto max-w-5xl px-4 py-6 focus:outline-none">
+      <main id="contenu" tabIndex={-1} className="mx-auto max-w-5xl px-4 py-8 focus:outline-none">
         <Suspense fallback={<p role="status">Chargement…</p>}>
           <Outlet />
         </Suspense>

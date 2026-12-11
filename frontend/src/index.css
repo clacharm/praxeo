@@ -1,7 +1,74 @@
 @import "tailwindcss";
 
+/*
+ * Praxeo : un carnet de traces pour l'atelier GEII.
+ * Vert vernis de circuit imprimé pour la marque et les actions, encre bleu-noir, papier gris-vert.
+ * Polices déjà installées sur les postes (aucun téléchargement, aucune licence à ajouter).
+ */
 @theme {
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --color-praxeo-700: #1e3a8a;
-  --color-praxeo-50: #eff6ff;
+  --font-sans: Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", source-sans-pro, sans-serif;
+  --font-display: Charter, "Bitstream Charter", "Sitka Text", Cambria, "Iowan Old Style", serif;
+
+  --color-encre: #1d2a35;
+  --color-papier: #f4f6f5;
+  --color-trait: #d5ddd9;
+  --color-vernis: #1b5e4f;
+  --color-vernis-soft: #e8f1ee;
+
+  /* Ancien nom de la couleur de marque, utilisé dans les composants. */
+  --color-praxeo-700: #1b5e4f;
+  --color-praxeo-50: #e8f1ee;
+
+  /* Niveaux d'acquisition, du non acquis au dépassé. */
+  --color-niveau-nacq: #a8322a;
+  --color-niveau-encours: #a86512;
+  --color-niveau-acquis: #1b5e4f;
+  --color-niveau-depasse: #3a4a9b;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-papier);
+    color: var(--color-encre);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  h1 {
+    line-height: 1.15;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-vernis);
+    outline-offset: 2px;
+  }
+
+  input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]),
+  select,
+  textarea {
+    background-color: white;
+  }
+
+  dialog::backdrop {
+    background: rgb(29 42 53 / 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: dialog-in 160ms ease-out;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }

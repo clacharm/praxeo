@@ -17,10 +17,10 @@ export function TraceList({ traces, empty, show }: Props) {
       {traces.map((t) => {
         const image = t.files.find((f) => f.mime.startsWith("image/"));
         return (
-          <li key={t.uuid} className="flex gap-3 rounded border border-slate-200 p-3">
+          <li key={t.uuid} className="flex gap-3 rounded-md border border-trait bg-white p-3">
             {image && <img src={thumbUrl(image.sha256)} alt="" className="h-16 w-16 rounded object-cover" />}
             <div className="min-w-0">
-              <Link to={`/traces/${t.uuid}`} className="font-semibold text-praxeo-700 underline">
+              <Link to={`/traces/${t.uuid}`} className="font-semibold text-vernis underline decoration-trait underline-offset-2 hover:decoration-vernis">
                 {t.title}
               </Link>
               <p className="text-sm text-slate-700">

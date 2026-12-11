@@ -5,7 +5,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { SituationForm } from "../components/situations/SituationForm";
 import { AssessmentRoster } from "../components/assessment/AssessmentRoster";
 import { MySituationAssessment } from "../components/assessment/MySituationAssessment";
-import { TraceDepositForm } from "../components/traces/TraceDepositForm";
+import { TraceDepositButton } from "../components/traces/TraceDepositForm";
 import { TraceList } from "../components/traces/TraceList";
 import { useMe } from "../hooks/useMe";
 import { toPayload, type SituationFormValues } from "../lib/situationForm";
@@ -68,9 +68,12 @@ export default function SituationPage() {
           ← Toutes les situations
         </Link>
       </p>
-      <h1 id="titre-situation" className="text-2xl font-bold">
-        {s.title}
-      </h1>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <h1 id="titre-situation" className="max-w-3xl text-3xl font-bold">
+          {s.title}
+        </h1>
+        {me?.is_student && <TraceDepositButton situation={s.uuid} />}
+      </div>
       <p className="text-slate-700">
         {[KIND_LABELS[s.kind], s.semester_label, s.department, personal && s.owner ? `${s.owner.first_name} ${s.owner.last_name}` : null]
           .filter(Boolean)
@@ -165,7 +168,6 @@ export default function SituationPage() {
 
       {me?.is_student && <MySituationAssessment situation={s} student={me.uuid} />}
       {me && !me.is_student && <AssessmentRoster situation={s.uuid} />}
-      {me?.is_student && <TraceDepositForm situation={s.uuid} />}
       <section aria-labelledby="titre-traces" className="space-y-2">
         <h2 id="titre-traces" className="text-lg font-semibold">
           {me?.is_student ? "Mes traces de cette situation" : "Traces déposées"}
