@@ -27,3 +27,8 @@ export function formatSize(bytes: number): string {
 export function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("fr-FR");
 }
+
+/** Ce qu'une trace montre : AC (uuid), CE (id) et situations professionnelles (uuid). */
+export type TraceLinks = { outcomes: string[]; components: number[]; professional_situations: string[] };
+
+export const NO_LINKS: TraceLinks = { outcomes: [], components: [], professional_situations: [] };

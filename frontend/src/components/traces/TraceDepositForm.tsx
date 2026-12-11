@@ -4,6 +4,8 @@ import { useNavigate } from "react-router";
 
 import { getV1TracesListQueryKey, v1TracesCreate } from "../../lib/api/generated/endpoints/v1/v1";
 import { apiErrorMessages } from "../../lib/situations";
+import { NO_LINKS, type TraceLinks } from "../../lib/traces";
+import { TraceLinksPicker } from "./TraceLinksPicker";
 
 /** Dépôt d'une trace dans une situation : texte, lien, fichiers (photos, PDF, texte). */
 export function TraceDepositForm({ situation }: { situation: string }) {
@@ -16,11 +18,13 @@ export function TraceDepositForm({ situation }: { situation: string }) {
   const [body, setBody] = useState("");
   const [url, setUrl] = useState("");
   const [files, setFiles] = useState<File[]>([]);
+  const [links, setLinks] = useState<TraceLinks>(NO_LINKS);
+  const [showLinks, setShowLinks] = useState(false); // le référentiel n'est chargé qu'à l'ouverture
   const [localError, setLocalError] = useState("");
 
   const deposit = useMutation({
     mutationFn: () =>
-      v1TracesCreate({ situation, title: title.trim(), body, url: url.trim(), client_uuid: clientUuid, files }),
+      v1TracesCreate({ situation, title: title.trim(), body, url: url.trim(), client_uuid: clientUuid, files, ...links }),
     onSuccess: (trace) => {
       void queryClient.invalidateQueries({ queryKey: getV1TracesListQueryKey() });
       void navigate(`/traces/${trace.uuid}`);
@@ -66,6 +70,14 @@ export function TraceDepositForm({ situation }: { situation: string }) {
           onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
         />
       </div>
+      <details className="rounded border border-slate-200 p-2" onToggle={(e) => setShowLinks(e.currentTarget.open)}>
+        <summary className="cursor-pointer font-medium">Ce que cette trace montre (facultatif)</summary>
+        <p className="my-2 text-sm text-slate-600">
+          Cochez les AC, composantes essentielles et situations professionnelles de votre PAÉ que cette trace illustre. Vous
+          les retrouverez en construisant votre PAÉ.
+        </p>
+        {showLinks && <TraceLinksPicker value={links} onChange={setLinks} />}
+      </details>
       {errors.length > 0 && (
         <ul role="alert" className="list-inside list-disc text-red-800">
           {errors.map((e) => (

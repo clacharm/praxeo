@@ -7,10 +7,13 @@
  */
 import type { ContextStatusEnum } from './contextStatusEnum';
 import type { SituationRef } from './situationRef';
+import type { TraceComponent } from './traceComponent';
 import type { TraceContext } from './traceContext';
 import type { TraceFile } from './traceFile';
 import type { TraceKindEnum } from './traceKindEnum';
+import type { TraceOutcome } from './traceOutcome';
 import type { TraceOwner } from './traceOwner';
+import type { TraceProfessionalSituation } from './traceProfessionalSituation';
 import type { TraceUse } from './traceUse';
 
 /**
@@ -25,6 +28,9 @@ export interface Trace {
   readonly captured_at: string;
   readonly situation: SituationRef;
   readonly owner: TraceOwner;
+  readonly outcomes: readonly TraceOutcome[];
+  readonly components: readonly TraceComponent[];
+  readonly professional_situations: readonly TraceProfessionalSituation[];
   readonly files: readonly TraceFile[];
   readonly contextualization: TraceContext;
   readonly context_status: ContextStatusEnum;

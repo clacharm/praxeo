@@ -255,6 +255,16 @@ class ProofCreateSerializer(_ProofWriteMixin):
         model = Proof
         fields = ["portfolio", "trace", "outcomes", "components", "analysis"]
 
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        # Sans AC ni CE indiqués, la preuve reprend ceux de la trace qui relèvent de ce PAÉ.
+        portfolio, trace = attrs["portfolio"], attrs["trace"]
+        if "outcomes" not in attrs:
+            opened = open_outcomes(portfolio, student_level(portfolio.student))
+            attrs["outcomes"] = list(opened.filter(traces=trace))
+        if "components" not in attrs:
+            attrs["components"] = list(trace.components.filter(competence=portfolio.competence_id))
+        return super().validate(attrs)
+
     def create(self, validated_data: dict[str, Any]) -> Proof:
         portfolio = validated_data["portfolio"]
         last = portfolio.proofs.aggregate(m=Max("order"))["m"]

@@ -19,4 +19,7 @@ export interface TraceCreate {
   client_uuid?: string | null;
   /** @maxItems 10 */
   files?: (Blob | File)[];
+  outcomes?: string[];
+  components?: number[];
+  professional_situations?: string[];
 }
