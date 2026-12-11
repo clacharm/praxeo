@@ -3738,9 +3738,17 @@ components:
           title: Provenance
     PatchedProofUpdate:
       type: object
-      description: 'Modification : AC, CE, analyse et ordre. La trace et le PAÉ ne
-        changent pas.'
+      description: 'Modification : titre, traces, AC, CE, analyse et ordre. Le PAÉ
+        ne change pas.'
       properties:
+        title:
+          type: string
+          maxLength: 200
+        traces:
+          type: array
+          items:
+            type: string
+            format: uuid
         outcomes:
           type: array
           items:
@@ -4341,7 +4349,8 @@ components:
       - version
     Proof:
       type: object
-      description: Preuve telle qu'on la lit, avec sa trace.
+      description: Preuve telle qu'on la lit, avec ses traces et les SAÉ dont elle
+        est issue.
       properties:
         uuid:
           type: string
@@ -4355,9 +4364,23 @@ components:
           allOf:
           - $ref: '#/components/schemas/CompetenceRef'
           readOnly: true
-        trace:
+        student:
           allOf:
-          - $ref: '#/components/schemas/Trace'
+          - $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+          title: Titre
+        traces:
+          type: array
+          items:
+            $ref: '#/components/schemas/Trace'
+          readOnly: true
+        situations:
+          type: array
+          items:
+            $ref: '#/components/schemas/SituationRef'
           readOnly: true
         outcomes:
           type: array
@@ -4401,8 +4424,11 @@ components:
       - order
       - outcomes
       - portfolio
+      - situations
       - status
-      - trace
+      - student
+      - title
+      - traces
       - updated_at
       - uuid
     ProofAnalysis:
@@ -4424,14 +4450,20 @@ components:
           maxLength: 5000
     ProofCreate:
       type: object
-      description: 'Ajout d''une preuve : une de ses traces, dans un de ses PAÉ.'
+      description: 'Ajout d''une preuve : une ou plusieurs de ses traces, dans un
+        de ses PAÉ.'
       properties:
         portfolio:
           type: string
           format: uuid
-        trace:
+        title:
           type: string
-          format: uuid
+          maxLength: 200
+        traces:
+          type: array
+          items:
+            type: string
+            format: uuid
         outcomes:
           type: array
           items:
@@ -4445,7 +4477,7 @@ components:
           $ref: '#/components/schemas/ProofAnalysis'
       required:
       - portfolio
-      - trace
+      - traces
     ProofStatusEnum:
       enum:
       - incomplete

@@ -8,10 +8,11 @@ from rest_framework import serializers
 
 from apps.authz.scoping import scope_queryset
 from apps.referentials.models import Competence, EssentialComponent, LearningOutcome
+from apps.situations.models import Situation
 from apps.traces.models import Trace
-from apps.traces.serializers import TraceOwnerSerializer, TraceSerializer
+from apps.traces.serializers import SituationRefSerializer, TraceOwnerSerializer, TraceSerializer
 
-from .models import PROVE_QUESTIONS, Level, Portfolio, Positioning, Proof, RegressionDecision
+from .models import PROVE_QUESTIONS, Level, Portfolio, Positioning, Proof, ProofTrace, RegressionDecision
 from .services import open_outcomes, outcome_progress, student_level
 
 
@@ -72,7 +73,7 @@ class PortfolioSerializer(serializers.ModelSerializer[Portfolio]):
         read_only_fields = fields
 
     def _proofs(self, obj: Portfolio) -> list[Proof]:
-        return [p for p in obj.proofs.all() if p.trace.deleted_at is None]
+        return [p for p in obj.proofs.all() if p.alive_traces()]
 
     def get_level(self, obj: Portfolio) -> int:
         # Niveau ouvert de l'étudiant, calculé une fois par réponse (liste comprise).
@@ -202,7 +203,7 @@ class PortfolioDetailSerializer(PortfolioSerializer):
             .distinct()
             .order_by("-captured_at")
         )
-        used = {p.trace_id for p in self._proofs(obj)}
+        used = {t.pk for p in self._proofs(obj) for t in p.alive_traces()}
         wanted = set(outcome_ids)
         rows: dict[Any, list[dict[str, Any]]] = {}
         for trace in scope_queryset(request.user, qs):
@@ -226,11 +227,13 @@ class PortfolioDetailSerializer(PortfolioSerializer):
 
 
 class ProofSerializer(serializers.ModelSerializer[Proof]):
-    """Preuve telle qu'on la lit, avec sa trace."""
+    """Preuve telle qu'on la lit, avec ses traces et les SAÉ dont elle est issue."""
 
     portfolio = serializers.UUIDField(source="portfolio_id", read_only=True)
     competence = CompetenceRefSerializer(source="portfolio.competence", read_only=True)
-    trace = TraceSerializer(read_only=True)
+    student = TraceOwnerSerializer(source="portfolio.student", read_only=True)
+    traces = serializers.SerializerMethodField()
+    situations = serializers.SerializerMethodField()
     outcomes = OutcomeRefSerializer(many=True, read_only=True)
     components = ComponentRefSerializer(many=True, read_only=True)
     analysis = ProofAnalysisSerializer(read_only=True)
@@ -243,7 +246,10 @@ class ProofSerializer(serializers.ModelSerializer[Proof]):
             "uuid",
             "portfolio",
             "competence",
-            "trace",
+            "student",
+            "title",
+            "traces",
+            "situations",
             "outcomes",
             "components",
             "analysis",
@@ -255,12 +261,37 @@ class ProofSerializer(serializers.ModelSerializer[Proof]):
         ]
         read_only_fields = fields
 
+    @extend_schema_field(TraceSerializer(many=True))
+    def get_traces(self, obj: Proof) -> Any:
+        return TraceSerializer(obj.alive_traces(), many=True, context=self.context).data
+
+    @extend_schema_field(SituationRefSerializer(many=True))
+    def get_situations(self, obj: Proof) -> Any:
+        """SAÉ dont la preuve est issue, déduites de ses traces, dans l'ordre des traces."""
+        seen: dict[Any, Situation] = {}
+        for trace in obj.alive_traces():
+            seen.setdefault(trace.situation_id, trace.situation)
+        return SituationRefSerializer(list(seen.values()), many=True).data
+
     def get_can_edit(self, obj: Proof) -> bool:
         request = self.context.get("request")
         return bool(request and request.user.has_perm("pae.change_proof", obj))
 
 
+class _OwnTrace(serializers.SlugRelatedField[Trace]):
+    """Une trace visible de l'étudiant connecté, qui lui appartient."""
+
+    def __init__(self, **kwargs: Any) -> None:
+        super().__init__(slug_field="uuid", **kwargs)
+
+    def get_queryset(self) -> Any:
+        user = self.context["request"].user
+        return scope_queryset(user, Trace.objects.alive().filter(owner=user))
+
+
 class _ProofWriteMixin(serializers.ModelSerializer[Proof]):
+    title = serializers.CharField(max_length=200, required=False)
+    traces = _OwnTrace(many=True, required=False)
     analysis = ProofAnalysisSerializer(required=False)
     outcomes = serializers.SlugRelatedField[LearningOutcome](
         slug_field="uuid", many=True, required=False, queryset=LearningOutcome.objects.select_related("level")
@@ -271,6 +302,13 @@ class _ProofWriteMixin(serializers.ModelSerializer[Proof]):
 
     def _portfolio(self, attrs: dict[str, Any]) -> Portfolio:
         return cast(Portfolio, attrs.get("portfolio") or cast(Proof, self.instance).portfolio)
+
+    def validate_traces(self, value: list[Trace]) -> list[Trace]:
+        if not value:
+            raise serializers.ValidationError("Choisissez au moins une trace.")
+        if len({t.pk for t in value}) != len(value):
+            raise serializers.ValidationError("Chaque trace ne figure qu'une fois dans la preuve.")
+        return value
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         portfolio = self._portfolio(attrs)
@@ -284,8 +322,21 @@ class _ProofWriteMixin(serializers.ModelSerializer[Proof]):
             attrs["analysis"] = {q: attrs["analysis"].get(q, "").strip() for q in PROVE_QUESTIONS}
         return attrs
 
+    def _save_traces(self, proof: Proof, traces: list[Trace] | None) -> None:
+        if traces is None:
+            return
+        proof.links.all().delete()
+        ProofTrace.objects.bulk_create(ProofTrace(proof=proof, trace=t, order=i) for i, t in enumerate(traces))
+
+    def update(self, instance: Proof, validated_data: dict[str, Any]) -> Proof:
+        traces = validated_data.pop("traces", None)
+        proof = super().update(instance, validated_data)
+        self._save_traces(proof, traces)
+        return proof
+
     def to_representation(self, instance: Proof) -> dict[str, Any]:
-        return ProofSerializer(instance, context=self.context).data
+        fresh = Proof.objects.prefetch_related("links__trace__situation").get(pk=instance.pk)
+        return ProofSerializer(fresh, context=self.context).data
 
 
 class _OwnPortfolio(serializers.PrimaryKeyRelatedField[Portfolio]):
@@ -294,42 +345,42 @@ class _OwnPortfolio(serializers.PrimaryKeyRelatedField[Portfolio]):
         return Portfolio.objects.filter(student=user)
 
 
-class _OwnTrace(serializers.PrimaryKeyRelatedField[Trace]):
-    def get_queryset(self) -> Any:
-        user = self.context["request"].user
-        return scope_queryset(user, Trace.objects.filter(owner=user))
-
-
 class ProofCreateSerializer(_ProofWriteMixin):
-    """Ajout d'une preuve : une de ses traces, dans un de ses PAÉ."""
+    """Ajout d'une preuve : une ou plusieurs de ses traces, dans un de ses PAÉ."""
 
     portfolio = _OwnPortfolio()
-    trace = _OwnTrace()
+    traces = _OwnTrace(many=True)
 
     class Meta:
         model = Proof
-        fields = ["portfolio", "trace", "outcomes", "components", "analysis"]
+        fields = ["portfolio", "title", "traces", "outcomes", "components", "analysis"]
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
-        # Sans AC ni CE indiqués, la preuve reprend ceux de la trace qui relèvent de ce PAÉ.
-        portfolio, trace = attrs["portfolio"], attrs["trace"]
+        # Sans titre, celui de la première trace ; sans AC ni CE indiqués, ceux des traces qui relèvent de ce PAÉ.
+        portfolio, traces = attrs["portfolio"], attrs["traces"]
+        attrs.setdefault("title", traces[0].title)
         if "outcomes" not in attrs:
             opened = open_outcomes(portfolio, student_level(portfolio.student))
-            attrs["outcomes"] = list(opened.filter(traces=trace))
+            attrs["outcomes"] = list(opened.filter(traces__in=traces).distinct())
         if "components" not in attrs:
-            attrs["components"] = list(trace.components.filter(competence=portfolio.competence_id))
+            attrs["components"] = list(
+                EssentialComponent.objects.filter(traces__in=traces, competence=portfolio.competence_id).distinct()
+            )
         return super().validate(attrs)
 
     def create(self, validated_data: dict[str, Any]) -> Proof:
+        traces = validated_data.pop("traces")
         portfolio = validated_data["portfolio"]
         last = portfolio.proofs.aggregate(m=Max("order"))["m"]
         validated_data["order"] = 0 if last is None else last + 1
-        return super().create(validated_data)
+        proof = super().create(validated_data)
+        self._save_traces(proof, traces)
+        return proof
 
 
 class ProofUpdateSerializer(_ProofWriteMixin):
-    """Modification : AC, CE, analyse et ordre. La trace et le PAÉ ne changent pas."""
+    """Modification : titre, traces, AC, CE, analyse et ordre. Le PAÉ ne change pas."""
 
     class Meta:
         model = Proof
-        fields = ["outcomes", "components", "analysis", "order"]
+        fields = ["title", "traces", "outcomes", "components", "analysis", "order"]

@@ -111,7 +111,7 @@ def test_la_preuve_reprend_les_liens_de_la_trace(client, world: World):
     world.trace.outcomes.set([world.a1, world.b1])  # b1 : compétence Vérifier, hors de ce PAÉ
     world.trace.components.set([world.ce1, world.ce_verify])
     client.force_login(world.alice)
-    payload = {"portfolio": str(portfolio(world).pk), "trace": str(world.trace.pk)}
+    payload = {"portfolio": str(portfolio(world).pk), "traces": [str(world.trace.pk)]}
     response = client.post("/api/v1/proofs/", payload, content_type="application/json")
     assert response.status_code == 201, response.json()
     proof = Proof.objects.get(pk=response.json()["uuid"])
@@ -122,7 +122,7 @@ def test_la_preuve_reprend_les_liens_de_la_trace(client, world: World):
 def test_la_preuve_garde_les_ac_choisis(client, world: World):
     world.trace.outcomes.set([world.a1])
     client.force_login(world.alice)
-    payload = {"portfolio": str(portfolio(world).pk), "trace": str(world.trace.pk), "outcomes": [], "components": []}
+    payload = {"portfolio": str(portfolio(world).pk), "traces": [str(world.trace.pk)], "outcomes": [], "components": []}
     response = client.post("/api/v1/proofs/", payload, content_type="application/json")
     assert response.status_code == 201, response.json()
     assert Proof.objects.get(pk=response.json()["uuid"]).outcomes.count() == 0

@@ -58,7 +58,9 @@ Cinq étudiants ont déjà du travail. Pour un aperçu complet, ouvrir d'abord
   - 5 traces avec photos ou PDF (schéma, comparatif, plan de tests, courbe sur
     24 h, mise en service), reliées aux AC de niveau 2, aux CE et aux
     situations professionnelles ;
-  - 5 preuves dans 3 PAÉ (Concevoir, Vérifier, Implanter), dont une incomplète ;
+  - 5 preuves dans 3 PAÉ (Concevoir, Vérifier, Implanter), dont une incomplète.
+    La preuve « Vérifier la station » réunit deux traces de deux SAÉ : le plan
+    de tests (SAÉ 3.01) et la mise en service (SAÉ 3.02) ;
   - un carnet de suivi dans la SAÉ 3.01 (onglet « Mon carnet ») : 7 tâches
     réparties en à faire, en cours, fait, et une piste abandonnée (liaison LoRa) ;
   - 3 évaluations publiées (23 octobre, 27 novembre, 4 décembre) : AC21.01
@@ -160,6 +162,8 @@ l'évaluation publiée. Un étudiant du TD2 n'est pas visible par la référente
 ## 4. Points à faire remarquer
 
 - Une trace est un matériau : elle ne devient preuve qu'avec une analyse.
+- Une preuve peut réunir plusieurs traces, de plusieurs SAÉ : dans le PAÉ, on
+  coche les traces sous les AC, puis on compose la preuve.
 - Pas de note : quatre niveaux par AC, des axes obligatoires selon le niveau
   (2-3 / 2 / 1 / 0), réglables par département.
 - Une évaluation publiée est définitive ; une régression d'un AC déjà validé

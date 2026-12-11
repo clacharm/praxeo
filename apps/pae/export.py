@@ -52,15 +52,15 @@ def portfolio_document(portfolio: Portfolio) -> dict[str, Any]:
     outcomes = list(open_outcomes(portfolio, level))
     progress = outcome_progress(student.pk, [o.pk for o in outcomes])
     proofs = list(
-        Proof.objects.filter(portfolio=portfolio, trace__deleted_at__isnull=True)
-        .select_related("trace__situation")
-        .prefetch_related("outcomes", "components", "trace__files__stored_file")
+        Proof.objects.filter(portfolio=portfolio)
+        .prefetch_related("outcomes", "components", "links__trace__situation", "links__trace__files__stored_file")
         .order_by("order", "created_at")
     )
+    proofs = [p for p in proofs if p.alive_traces()]
     proven: dict[Any, list[str]] = {}
     for proof in proofs:
         for outcome in proof.outcomes.all():
-            proven.setdefault(outcome.pk, []).append(proof.trace.title)
+            proven.setdefault(outcome.pk, []).append(proof.title)
 
     def outcome_entry(outcome: Any) -> dict[str, Any]:
         state = progress[outcome.pk]
@@ -76,28 +76,34 @@ def portfolio_document(portfolio: Portfolio) -> dict[str, Any]:
             "proofs": proven.get(outcome.pk, []),
         }
 
-    def proof_entry(proof: Proof) -> dict[str, Any]:
-        trace: Trace = proof.trace
+    def trace_entry(trace: Trace) -> dict[str, Any]:
+        files = list(trace.files.all())
         return {
             "title": trace.title,
             "situation": trace.situation.title,
             "date": _day(trace.captured_at),
+            "context": [(label, (trace.context or {}).get(key, "").strip()) for key, label in CONTEXT_LABELS.items()],
+            "body": trace.body.strip(),
+            "url": trace.url,
+            "files": [_file_name(f, i) for i, f in enumerate(files, start=1)],
+            "images": [
+                {"src": _image_src(f), "caption": f.caption, "stored": f.stored_file}
+                for f in files
+                if f.stored_file.is_image
+            ],
+            "documents": [_file_name(f, i) for i, f in enumerate(files, start=1) if not f.stored_file.is_image],
+        }
+
+    def proof_entry(proof: Proof) -> dict[str, Any]:
+        traces = [trace_entry(t) for t in proof.alive_traces()]
+        return {
+            "title": proof.title,
+            "situations": list(dict.fromkeys(t["situation"] for t in traces)),
             "complete": proof.status == Proof.Status.COMPLETE,
             "outcomes": [{"code": o.code, "text": o.text} for o in proof.outcomes.all()],
             "components": [{"code": c.code, "text": c.text} for c in proof.components.all()],
             "analysis": [(label, (proof.analysis or {}).get(key, "").strip()) for key, label in PROVE_LABELS.items()],
-            "context": [(label, (trace.context or {}).get(key, "").strip()) for key, label in CONTEXT_LABELS.items()],
-            "body": trace.body.strip(),
-            "url": trace.url,
-            "files": [_file_name(f, i) for i, f in enumerate(trace.files.all(), start=1)],
-            "images": [
-                {"src": _image_src(f), "caption": f.caption, "stored": f.stored_file}
-                for f in trace.files.all()
-                if f.stored_file.is_image
-            ],
-            "documents": [
-                _file_name(f, i) for i, f in enumerate(trace.files.all(), start=1) if not f.stored_file.is_image
-            ],
+            "traces": traces,
         }
 
     competence = portfolio.competence
@@ -126,12 +132,12 @@ def _images(document: dict[str, Any]) -> list[Asset]:
     """Contenu des images des preuves, une seule fois chacune."""
     storage = protected_storage()
     assets: dict[str, Asset] = {}
-    for proof in document["proofs"]:
-        for image in proof["images"]:
-            if image["src"] not in assets:
-                stored = image["stored"]
-                with storage.open(stored.storage_key) as handle:
-                    assets[image["src"]] = (image["src"], handle.read(), stored.mime)
+    images = (i for proof in document["proofs"] for trace in proof["traces"] for i in trace["images"])
+    for image in images:
+        if image["src"] not in assets:
+            stored = image["stored"]
+            with storage.open(stored.storage_key) as handle:
+                assets[image["src"]] = (image["src"], handle.read(), stored.mime)
     return list(assets.values())
 
 

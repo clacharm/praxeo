@@ -8,9 +8,12 @@
 import type { ProofAnalysis } from './proofAnalysis';
 
 /**
- * Modification : AC, CE, analyse et ordre. La trace et le PAÉ ne changent pas.
+ * Modification : titre, traces, AC, CE, analyse et ordre. Le PAÉ ne change pas.
  */
 export interface PatchedProofUpdate {
+  /** @maxLength 200 */
+  title?: string;
+  traces?: string[];
   outcomes?: string[];
   components?: number[];
   analysis?: ProofAnalysis;

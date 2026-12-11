@@ -25,20 +25,25 @@ Aucun AC ouvert.
 {% for p in doc.proofs %}
 ### {{ forloop.counter }}. {{ p.title|md }} ({% if p.complete %}complète{% else %}incomplète{% endif %})
 
-*{{ p.situation|md }} · {{ p.date }}*
+*Issue de : {% for s in p.situations %}{{ s|md }}{% if not forloop.last %}, {% endif %}{% endfor %}*
 {% if p.outcomes %}
 **AC :** {% for o in p.outcomes %}{{ o.code|md }} {{ o.text|md }}{% if not forloop.last %} ; {% endif %}{% endfor %}
 {% endif %}{% if p.components %}
 **CE cités :** {% for c in p.components %}{{ c.code|md }}{% if not forloop.last %}, {% endif %}{% endfor %}
-{% endif %}{% if p.body %}
-{{ p.body|md_block }}
-{% endif %}{% if p.url %}
-Lien : {{ p.url|md }}
-{% endif %}{% if p.files %}
-Fichiers : {% for f in p.files %}{{ f|md }}{% if not forloop.last %}, {% endif %}{% endfor %}
-{% endif %}{% for label, text in p.context %}{% if text %}
+{% endif %}{% for t in p.traces %}
+#### {% if p.traces|length > 1 %}Trace {{ forloop.counter }} : {% endif %}{{ t.title|md }}
+
+*{{ t.situation|md }} · {{ t.date }}*
+{% if t.body %}
+{{ t.body|md_block }}
+{% endif %}{% if t.url %}
+Lien : {{ t.url|md }}
+{% endif %}{% if t.files %}
+Fichiers : {% for f in t.files %}{{ f|md }}{% if not forloop.last %}, {% endif %}{% endfor %}
+{% endif %}{% for label, text in t.context %}{% if text %}
 **{{ label }}** {{ text|md_block }}
-{% endif %}{% endfor %}{% for label, text in p.analysis %}
+{% endif %}{% endfor %}{% endfor %}
+{% for label, text in p.analysis %}
 **{{ label }}**  
 {% if text %}{{ text|md_block }}{% else %}*à rédiger*{% endif %}
 {% endfor %}{% empty %}

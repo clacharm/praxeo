@@ -184,7 +184,7 @@ export function AssessmentForm({ situation, student, me, draft, proofs, onSaved 
                   {proofs.map((p) => (
                     <label key={p.uuid} className="mr-4 inline-flex items-center gap-1">
                       <input type="checkbox" checked={line.proofs.includes(p.uuid)} onChange={() => set({ proofs: toggle(line.proofs, p.uuid) })} />
-                      {p.trace.title} ({p.competence.short_name})
+                      {p.title} ({p.competence.short_name})
                     </label>
                   ))}
                 </fieldset>

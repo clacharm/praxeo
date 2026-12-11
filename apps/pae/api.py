@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from typing import Any, cast
 
-from django.db.models import Count, F, Func, IntegerField, OuterRef, Prefetch, Q, QuerySet, Subquery
+from django.db.models import Count, Exists, F, Func, IntegerField, OuterRef, Prefetch, Q, QuerySet, Subquery
 from django.db.models.functions import Coalesce
 from django.http import HttpResponse
 from drf_spectacular.types import OpenApiTypes
@@ -48,6 +48,7 @@ from .models import (
     Portfolio,
     Positioning,
     Proof,
+    ProofTrace,
     RegressionDecision,
 )
 from .pdf import PdfUnavailable
@@ -64,7 +65,7 @@ from .services import ensure_portfolios
 def _proofs_prefetch() -> Prefetch[Any]:
     return Prefetch(
         "proofs",
-        queryset=Proof.objects.select_related("trace").prefetch_related("outcomes"),
+        queryset=Proof.objects.prefetch_related("outcomes", "links__trace"),
     )
 
 
@@ -175,18 +176,28 @@ class ProofViewSet(ScopedModelViewSet):
         return ProofSerializer
 
     def base_queryset(self) -> QuerySet[Any]:
-        qs = Proof.objects.select_related("portfolio__competence", "trace__situation", "trace__owner").prefetch_related(
-            "outcomes__level",
-            "components",
+        links = ProofTrace.objects.select_related("trace__situation", "trace__owner").prefetch_related(
             Prefetch("trace__files", queryset=TraceFile.objects.select_related("stored_file")),
+            "trace__outcomes",
+            "trace__components",
+            "trace__professional_situations",
+            "trace__proofs__portfolio__competence",
+        )
+        qs = Proof.objects.select_related("portfolio__competence", "portfolio__student").prefetch_related(
+            "outcomes__level", "components", Prefetch("links", queryset=links)
         )
         params = self.request.query_params
-        for name, field in (("portfolio", "portfolio"), ("trace", "trace"), ("situation", "trace__situation")):
+        filters = {"portfolio": "portfolio", "trace": "links__trace", "situation": "links__trace__situation"}
+        for name, field in filters.items():
             if value := params.get(name):
                 try:
-                    qs = qs.filter(**{field: uuid.UUID(value)})
+                    wanted = uuid.UUID(value)
                 except ValueError:  # identifiant mal formé : aucun résultat
                     return qs.none()
+                if name == "portfolio":
+                    qs = qs.filter(portfolio=wanted)
+                else:  # une des traces de la preuve
+                    qs = qs.filter(Exists(Proof.objects.filter(pk=OuterRef("pk"), **{field: wanted})))
         return qs
 
 
@@ -265,7 +276,12 @@ class AssessmentViewSet(ScopedModelViewSet):
             contextualized_count=_count(
                 Trace.objects.filter(situation=situation, owner=OuterRef("pk"), context_status=Trace.ContextStatus.DONE)
             ),
-            proof_count=_count(Proof.objects.filter(trace__situation=situation, trace__owner=OuterRef("pk"))),
+            proof_count=_count(
+                Proof.objects.filter(
+                    Exists(ProofTrace.objects.filter(proof=OuterRef("pk"), trace__situation=situation)),
+                    portfolio__student=OuterRef("pk"),
+                )
+            ),
             positioned_count=Subquery(
                 Positioning.objects.filter(situation=situation, student=OuterRef("pk"))
                 .order_by()

@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from apps.pae.models import Portfolio, Proof
+from apps.pae.models import Portfolio, Proof, ProofTrace
 from apps.referentials.models import Competence, EssentialComponent, LearningOutcome
 from apps.situations.models import Situation
 from apps.traces.models import Trace
@@ -76,9 +76,12 @@ def portfolio(world: World, student=None, competence=None) -> Portfolio:
     return Portfolio.objects.get_or_create(student=student or world.alice, competence=competence or world.design)[0]
 
 
-def proof(world: World, trace=None, outcomes=(), **kwargs) -> Proof:
-    p = Proof.objects.create(
-        portfolio=kwargs.pop("portfolio", None) or portfolio(world), trace=trace or world.trace, **kwargs
-    )
+def proof(world: World, trace=None, outcomes=(), traces=(), **kwargs) -> Proof:
+    """Preuve de la trace donnée (par défaut celle du monde), suivie des ``traces`` supplémentaires."""
+    used = [trace or world.trace, *traces]
+    kwargs.setdefault("title", used[0].title)
+    p = Proof.objects.create(portfolio=kwargs.pop("portfolio", None) or portfolio(world), **kwargs)
+    for i, t in enumerate(used):
+        ProofTrace.objects.create(proof=p, trace=t, order=i)
     p.outcomes.set(outcomes)
     return p

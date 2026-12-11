@@ -11,6 +11,7 @@ from django.utils import timezone
 from apps.authz.roles import Role
 from apps.pae.export import portfolio_document
 from apps.pae.models import Assessment, ImprovementAxis, OutcomeAssessment, Positioning
+from apps.situations.models import Situation
 from apps.traces.models import Trace, TraceFile
 from apps.traces.services.storage import store_upload
 from tests.factories import StudentFactory
@@ -62,7 +63,8 @@ def test_document(filled: World):
     [p] = doc["proofs"]
     assert p["complete"] is True
     assert p["components"] == [{"code": "CE1.01", "text": "en respectant les normes"}]
-    assert ("Qui ?", "seul") in p["context"]
+    assert ("Qui ?", "seul") in p["traces"][0]["context"]
+    assert p["situations"] == ["SAÉ 1.01"]
 
 
 def test_export_html(client, filled: World):
@@ -237,3 +239,19 @@ def test_pdf_non_configure(client, world: World, settings):
     response = client.get(url(world, "pdf"))
     assert response.status_code == 503
     assert response.json()["detail"] == "L'export PDF n'est pas activé sur ce serveur."
+
+
+def test_preuve_de_plusieurs_traces(client, world: World):
+    other = Situation.objects.create(
+        department=world.promo.geii, kind="sae", origin="institutional", semester=world.promo.s1, title="SAÉ 1.02"
+    )
+    mesures = Trace.objects.create(owner=world.alice, situation=other, title="Mesures", body="relevés")
+    proof(world, outcomes=[world.a1], traces=[mesures], title="Un prototype mesuré")
+    client.force_login(world.alice)
+    md = client.get(url(world, "markdown")).content.decode()
+    assert "### 1. Un prototype mesuré (incomplète)" in md
+    assert "*Issue de : SAÉ 1.01, SAÉ 1.02*" in md
+    assert "#### Trace 1 : Prototype" in md and "#### Trace 2 : Mesures" in md
+    html = client.get(url(world)).content.decode()
+    assert "<h4>Trace 2 : Mesures</h4>" in html
+    assert "Issue de : SAÉ 1.01, SAÉ 1.02" in html
