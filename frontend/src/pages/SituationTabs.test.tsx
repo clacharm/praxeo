@@ -93,9 +93,11 @@ const proof: Proof = {
 
 const page = (results: unknown[]) => ({ data: { count: results.length, next: null, previous: null, results } });
 
-function mockApi(me: Me, situation: Situation) {
+function mockApi(me: Me, situation: Situation, followed: string[] = []) {
   vi.spyOn(http, "request").mockImplementation(async (config: RequestConfig) => {
     switch (config.url) {
+      case "/api/v1/me/groups":
+        return { data: followed.map((name) => ({ uuid: name, kind: "tp", name, semester: "sem3", semester_label: "S3" })) };
       case "/api/v1/me":
         return { data: me };
       case "/api/v1/situations/x1/":
@@ -158,6 +160,20 @@ describe("onglets d'une situation", () => {
     expect(rows[1]).toHaveTextContent("3 / 4");
     expect(rows[1]).toHaveTextContent("2 / 2");
     expect(rows[1]).toHaveTextContent("03/12/2026");
+  });
+
+  it("test_filtre_par_defaut_sur_mes_groupes", async () => {
+    const user = userEvent.setup();
+    mockApi(teacher, sae(), ["TP3B"]);
+    renderAt("/situations/x1?onglet=suivi");
+    const panel = await screen.findByRole("tabpanel", { name: "Suivi" });
+    expect(await within(panel).findByRole("option", { name: "Mes groupes (TP3B)" })).toBeInTheDocument();
+    expect(within(panel).getByLabelText("Groupe")).toHaveValue("mes-groupes");
+    expect(within(panel).getByRole("status")).toHaveTextContent("1 sur 2 étudiants");
+    expect(within(panel).getByRole("link", { name: "Changer mes groupes" })).toHaveAttribute("href", "/mes-groupes");
+    await user.selectOptions(within(panel).getByLabelText("Groupe"), "");
+    expect(within(panel).getByLabelText("Groupe")).toHaveValue("");
+    expect(within(panel).getByRole("status")).toHaveTextContent("2 étudiants");
   });
 
   it("test_derniers_depots_avec_ou_sans_traces", async () => {

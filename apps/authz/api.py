@@ -22,6 +22,7 @@ UNSCOPED_VIEWS_ALLOWED: dict[str, str] = {
     "apps.traces.api.ThumbnailView": "accès vérifié fichier par fichier par can_read_file (référents de fichiers)",
     "apps.organization.api.StudentImportView": "ne sert aucun modèle ; réservée au directeur des études du département",
     "apps.organization.api.StudentImportTemplateView": "modèle vide à remplir ; réservé au directeur des études",
+    "apps.organization.api.MyGroupsView": "ne sert que les groupes suivis par l'utilisateur connecté lui-même",
 }
 
 

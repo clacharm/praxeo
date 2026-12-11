@@ -27,6 +27,8 @@ import type {
   ComponentEdit,
   Connector,
   Enrollment,
+  FollowedGroup,
+  FollowedGroupsWrite,
   Health,
   ImportReport,
   LevelEdit,
@@ -1956,6 +1958,192 @@ export function useV1MeRetrieve<TData = Awaited<ReturnType<typeof v1MeRetrieve>>
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1MeRetrieveQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Groupes de TD ou de TP que l'enseignant connecté suit. Il les coche lui-même ; cela ne donne aucun droit.
+ */
+export const v1MeGroupsList = (
+
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<FollowedGroup[]>(
+      {url: `/api/v1/me/groups`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1MeGroupsListQueryKey = () => {
+    return [
+    `/api/v1/me/groups`
+    ] as const;
+    }
+
+
+export const getV1MeGroupsListQueryOptions = <TData = Awaited<ReturnType<typeof v1MeGroupsList>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1MeGroupsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1MeGroupsListQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1MeGroupsList>>> = ({ signal }) => v1MeGroupsList(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1MeGroupsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1MeGroupsListQueryResult = NonNullable<Awaited<ReturnType<typeof v1MeGroupsList>>>
+export type V1MeGroupsListQueryError = ErrorType<unknown>
+
+
+/** Groupes de TD ou de TP que l'enseignant connecté suit. Il les coche lui-même ; cela ne donne aucun droit. */
+export function useV1MeGroupsList<TData = Awaited<ReturnType<typeof v1MeGroupsList>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1MeGroupsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1MeGroupsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1MeGroupsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Groupes de TD ou de TP que l'enseignant connecté suit. Il les coche lui-même ; cela ne donne aucun droit. */
+export function useV1MeGroupsList<TData = Awaited<ReturnType<typeof v1MeGroupsList>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1MeGroupsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1MeGroupsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1MeGroupsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Groupes de TD ou de TP que l'enseignant connecté suit. Il les coche lui-même ; cela ne donne aucun droit. */
+export function useV1MeGroupsList<TData = Awaited<ReturnType<typeof v1MeGroupsList>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1MeGroupsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Groupes de TD ou de TP que l'enseignant connecté suit. Il les coche lui-même ; cela ne donne aucun droit. */
+export function useV1MeGroupsList<TData = Awaited<ReturnType<typeof v1MeGroupsList>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1MeGroupsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1MeGroupsListQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Remplace la liste. Seuls les groupes des départements où l'enseignant a un rôle sont acceptés.
+ */
+export const v1MeGroupsUpdate = (
+    followedGroupsWrite: FollowedGroupsWrite,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<FollowedGroup[]>(
+      {url: `/api/v1/me/groups`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: followedGroupsWrite, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1MeGroupsUpdateQueryKey = (followedGroupsWrite?: FollowedGroupsWrite,) => {
+    return [
+    'PUT', `/api/v1/me/groups`, followedGroupsWrite
+    ] as const;
+    }
+
+
+export const getV1MeGroupsUpdateQueryOptions = <TData = Awaited<ReturnType<typeof v1MeGroupsUpdate>>, TError = ErrorType<unknown>>(followedGroupsWrite: FollowedGroupsWrite, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1MeGroupsUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1MeGroupsUpdateQueryKey(followedGroupsWrite);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1MeGroupsUpdate>>> = ({ signal }) => v1MeGroupsUpdate(followedGroupsWrite, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1MeGroupsUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1MeGroupsUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof v1MeGroupsUpdate>>>
+export type V1MeGroupsUpdateQueryError = ErrorType<unknown>
+
+
+/** Remplace la liste. Seuls les groupes des départements où l'enseignant a un rôle sont acceptés. */
+export function useV1MeGroupsUpdate<TData = Awaited<ReturnType<typeof v1MeGroupsUpdate>>, TError = ErrorType<unknown>>(
+ followedGroupsWrite: FollowedGroupsWrite, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1MeGroupsUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1MeGroupsUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1MeGroupsUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Remplace la liste. Seuls les groupes des départements où l'enseignant a un rôle sont acceptés. */
+export function useV1MeGroupsUpdate<TData = Awaited<ReturnType<typeof v1MeGroupsUpdate>>, TError = ErrorType<unknown>>(
+ followedGroupsWrite: FollowedGroupsWrite, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1MeGroupsUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1MeGroupsUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1MeGroupsUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Remplace la liste. Seuls les groupes des départements où l'enseignant a un rôle sont acceptés. */
+export function useV1MeGroupsUpdate<TData = Awaited<ReturnType<typeof v1MeGroupsUpdate>>, TError = ErrorType<unknown>>(
+ followedGroupsWrite: FollowedGroupsWrite, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1MeGroupsUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Remplace la liste. Seuls les groupes des départements où l'enseignant a un rôle sont acceptés. */
+export function useV1MeGroupsUpdate<TData = Awaited<ReturnType<typeof v1MeGroupsUpdate>>, TError = ErrorType<unknown>>(
+ followedGroupsWrite: FollowedGroupsWrite, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1MeGroupsUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1MeGroupsUpdateQueryOptions(followedGroupsWrite,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

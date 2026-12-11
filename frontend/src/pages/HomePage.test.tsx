@@ -113,7 +113,7 @@ describe("accueil", () => {
     renderAt("/");
     expect(await screen.findByRole("heading", { level: 1, name: "Bonjour Claire" })).toBeInTheDocument();
     const spaces = screen.getByRole("navigation", { name: "Mes espaces" });
-    expect(within(spaces).getAllByRole("link").map((a) => a.textContent)).toEqual(["Situations", "Étudiants", "Référentiel"]);
+    expect(within(spaces).getAllByRole("link").map((a) => a.textContent)).toEqual(["Situations", "Étudiants", "Mes groupes", "Référentiel"]);
     expect(screen.queryByRole("button", { name: "Déposer une trace" })).not.toBeInTheDocument();
     expect(await screen.findByText("État de l'API : disponible")).toBeInTheDocument();
   });

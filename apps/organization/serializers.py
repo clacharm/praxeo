@@ -78,3 +78,23 @@ class ImportReportSerializer(serializers.Serializer[ImportReport]):
     semesters_created = serializers.IntegerField()
     groups_created = serializers.IntegerField()
     rejected = RejectedLineSerializer(many=True)
+
+
+class FollowedGroupSerializer(serializers.ModelSerializer[Group]):
+    """Groupe suivi, avec son semestre pour le regrouper à l'affichage."""
+
+    semester = serializers.SlugRelatedField[Group](slug_field="uuid", read_only=True)
+    semester_label = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Group
+        fields = ["uuid", "kind", "name", "semester", "semester_label"]
+        read_only_fields = fields
+
+    def get_semester_label(self, group: Group) -> str:
+        s = group.semester
+        return f"S{s.number} · {s.academic_year.label} · {s.department.code}"
+
+
+class FollowedGroupsWriteSerializer(serializers.Serializer[dict[str, object]]):
+    groups = serializers.ListField(child=serializers.UUIDField(), allow_empty=True, max_length=200)

@@ -3,15 +3,26 @@ import { Link } from "react-router";
 
 import { useV1ProofsList, useV1TracesList } from "../../lib/api/generated/endpoints/v1/v1";
 import type { Proof, RosterEntry, Situation, Trace } from "../../lib/api/generated/model";
-import { matches, rosterGroups, type StudentFilter } from "../../lib/roster";
+import { matches, MINE, rosterGroups, type StudentFilter } from "../../lib/roster";
 import { formatDate } from "../../lib/traces";
 import { INPUT } from "../../lib/ui";
 
 /** Filtre commun aux onglets de l'équipe : limiter la vue à un groupe ou à quelques noms. */
-export function StudentFilterBar({ roster, value, onChange }: { roster: readonly RosterEntry[]; value: StudentFilter; onChange: (f: StudentFilter) => void }) {
+export function StudentFilterBar({
+  roster,
+  mine,
+  value,
+  onChange,
+}: {
+  roster: readonly RosterEntry[];
+  /** Groupes que l'enseignant suit, dans le semestre de la situation. */
+  mine: readonly string[];
+  value: StudentFilter;
+  onChange: (f: StudentFilter) => void;
+}) {
   const id = useId();
   const groups = rosterGroups(roster);
-  const shown = roster.filter((r) => matches(r, value)).length;
+  const shown = roster.filter((r) => matches(r, value, mine)).length;
   return (
     <div role="search" aria-label="Filtrer les étudiants" className="flex flex-wrap items-end gap-4 rounded-md border border-trait bg-white p-3">
       {groups.length > 0 && (
@@ -21,6 +32,7 @@ export function StudentFilterBar({ roster, value, onChange }: { roster: readonly
           </label>
           <select id={`${id}-groupe`} className={INPUT} value={value.group} onChange={(e) => onChange({ ...value, group: e.target.value })}>
             <option value="">Tous</option>
+            {mine.length > 0 && <option value={MINE}>Mes groupes ({mine.join(", ")})</option>}
             {groups.map((g) => (
               <option key={g} value={g}>
                 {g}
@@ -38,6 +50,9 @@ export function StudentFilterBar({ roster, value, onChange }: { roster: readonly
       <p role="status" className="pb-2 text-sm text-slate-600">
         {shown === roster.length ? `${roster.length} étudiant${roster.length > 1 ? "s" : ""}` : `${shown} sur ${roster.length} étudiants`}
       </p>
+      <Link to="/mes-groupes" className="ml-auto pb-2 text-sm text-vernis underline underline-offset-2">
+        {mine.length > 0 ? "Changer mes groupes" : "Choisir mes groupes"}
+      </Link>
     </div>
   );
 }
