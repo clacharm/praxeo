@@ -159,6 +159,16 @@ ayant un rôle actif dans un département de l'étudiant ; la liste est réserv�
 directeur. Seul le premier la tranche, une fois (maintenue, ou annulée avec un motif) ;
 les autres reçoivent 403, et 404 hors périmètre.
 
+## Connecteurs ScoDoc (`apps/integrations`)
+
+| Qui | Voit | Lance une synchronisation |
+|---|---|---|
+| Directeur des études | les connecteurs et l'historique des synchronisations de son département | oui (`POST /connectors/<uuid>/sync/`) |
+| Autres rôles, étudiants | rien (liste vide, 404 sur un connecteur) | non |
+
+Les identifiants ScoDoc ne sont jamais servis ni stockés en base : l'API dit seulement s'ils
+sont présents dans l'environnement (`credentials_present`). Les rapports ne contiennent aucun NIP.
+
 ## Vues dispensées
 
 Seules quelques vues de `/api/v1/` ne servent aucun modèle filtrable. Elles

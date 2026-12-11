@@ -23,6 +23,7 @@ import type {
 import type {
   Assessment,
   AssessmentWrite,
+  Connector,
   Enrollment,
   Health,
   ImportReport,
@@ -36,6 +37,7 @@ import type {
   PaginatedRegressionList,
   PaginatedSemesterList,
   PaginatedSituationList,
+  PaginatedSyncRunList,
   PaginatedTraceList,
   PatchedAssessmentWrite,
   PatchedProofUpdate,
@@ -53,6 +55,8 @@ import type {
   Semester,
   Situation,
   StudentImportRequest,
+  SyncRequest,
+  SyncRun,
   Trace,
   TraceCreate,
   TraceOwner,
@@ -67,6 +71,7 @@ import type {
   V1RegressionsListParams,
   V1SemestersListParams,
   V1SituationsListParams,
+  V1SyncRunsListParams,
   V1TracesListParams
 } from '../../model';
 
@@ -884,6 +889,291 @@ export function useV1AssessmentsRosterList<TData = Awaited<ReturnType<typeof v1A
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1AssessmentsRosterListQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Connecteurs ScoDoc des départements dirigés. Lancer une synchronisation : directeur des études.
+ */
+export const v1ConnectorsList = (
+
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Connector[]>(
+      {url: `/api/v1/connectors/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ConnectorsListQueryKey = () => {
+    return [
+    `/api/v1/connectors/`
+    ] as const;
+    }
+
+
+export const getV1ConnectorsListQueryOptions = <TData = Awaited<ReturnType<typeof v1ConnectorsList>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ConnectorsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ConnectorsListQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ConnectorsList>>> = ({ signal }) => v1ConnectorsList(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ConnectorsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ConnectorsListQueryResult = NonNullable<Awaited<ReturnType<typeof v1ConnectorsList>>>
+export type V1ConnectorsListQueryError = ErrorType<unknown>
+
+
+/** Connecteurs ScoDoc des départements dirigés. Lancer une synchronisation : directeur des études. */
+export function useV1ConnectorsList<TData = Awaited<ReturnType<typeof v1ConnectorsList>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ConnectorsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ConnectorsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1ConnectorsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Connecteurs ScoDoc des départements dirigés. Lancer une synchronisation : directeur des études. */
+export function useV1ConnectorsList<TData = Awaited<ReturnType<typeof v1ConnectorsList>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ConnectorsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ConnectorsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1ConnectorsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Connecteurs ScoDoc des départements dirigés. Lancer une synchronisation : directeur des études. */
+export function useV1ConnectorsList<TData = Awaited<ReturnType<typeof v1ConnectorsList>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ConnectorsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Connecteurs ScoDoc des départements dirigés. Lancer une synchronisation : directeur des études. */
+export function useV1ConnectorsList<TData = Awaited<ReturnType<typeof v1ConnectorsList>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ConnectorsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ConnectorsListQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Connecteurs ScoDoc des départements dirigés. Lancer une synchronisation : directeur des études.
+ */
+export const v1ConnectorsRetrieve = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Connector>(
+      {url: `/api/v1/connectors/${uuid}/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ConnectorsRetrieveQueryKey = (uuid: string,) => {
+    return [
+    `/api/v1/connectors/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1ConnectorsRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1ConnectorsRetrieve>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ConnectorsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ConnectorsRetrieveQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ConnectorsRetrieve>>> = ({ signal }) => v1ConnectorsRetrieve(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ConnectorsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ConnectorsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1ConnectorsRetrieve>>>
+export type V1ConnectorsRetrieveQueryError = ErrorType<unknown>
+
+
+/** Connecteurs ScoDoc des départements dirigés. Lancer une synchronisation : directeur des études. */
+export function useV1ConnectorsRetrieve<TData = Awaited<ReturnType<typeof v1ConnectorsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ConnectorsRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ConnectorsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1ConnectorsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Connecteurs ScoDoc des départements dirigés. Lancer une synchronisation : directeur des études. */
+export function useV1ConnectorsRetrieve<TData = Awaited<ReturnType<typeof v1ConnectorsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ConnectorsRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ConnectorsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1ConnectorsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Connecteurs ScoDoc des départements dirigés. Lancer une synchronisation : directeur des études. */
+export function useV1ConnectorsRetrieve<TData = Awaited<ReturnType<typeof v1ConnectorsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ConnectorsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Connecteurs ScoDoc des départements dirigés. Lancer une synchronisation : directeur des études. */
+export function useV1ConnectorsRetrieve<TData = Awaited<ReturnType<typeof v1ConnectorsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ConnectorsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ConnectorsRetrieveQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Connecteurs ScoDoc des départements dirigés. Lancer une synchronisation : directeur des études.
+ */
+export const v1ConnectorsSyncCreate = (
+    uuid: string,
+    syncRequest?: SyncRequest,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<SyncRun>(
+      {url: `/api/v1/connectors/${uuid}/sync/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: syncRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ConnectorsSyncCreateQueryKey = (uuid: string,
+    syncRequest?: SyncRequest,) => {
+    return [
+    'POST', `/api/v1/connectors/${uuid}/sync/`, syncRequest
+    ] as const;
+    }
+
+
+export const getV1ConnectorsSyncCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1ConnectorsSyncCreate>>, TError = ErrorType<unknown>>(uuid: string,
+    syncRequest?: SyncRequest, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ConnectorsSyncCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ConnectorsSyncCreateQueryKey(uuid,syncRequest);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ConnectorsSyncCreate>>> = ({ signal }) => v1ConnectorsSyncCreate(uuid,syncRequest, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ConnectorsSyncCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ConnectorsSyncCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1ConnectorsSyncCreate>>>
+export type V1ConnectorsSyncCreateQueryError = ErrorType<unknown>
+
+
+/** Connecteurs ScoDoc des départements dirigés. Lancer une synchronisation : directeur des études. */
+export function useV1ConnectorsSyncCreate<TData = Awaited<ReturnType<typeof v1ConnectorsSyncCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    syncRequest: undefined |  SyncRequest, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ConnectorsSyncCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ConnectorsSyncCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ConnectorsSyncCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Connecteurs ScoDoc des départements dirigés. Lancer une synchronisation : directeur des études. */
+export function useV1ConnectorsSyncCreate<TData = Awaited<ReturnType<typeof v1ConnectorsSyncCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    syncRequest?: SyncRequest, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ConnectorsSyncCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ConnectorsSyncCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ConnectorsSyncCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Connecteurs ScoDoc des départements dirigés. Lancer une synchronisation : directeur des études. */
+export function useV1ConnectorsSyncCreate<TData = Awaited<ReturnType<typeof v1ConnectorsSyncCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    syncRequest?: SyncRequest, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ConnectorsSyncCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Connecteurs ScoDoc des départements dirigés. Lancer une synchronisation : directeur des études. */
+export function useV1ConnectorsSyncCreate<TData = Awaited<ReturnType<typeof v1ConnectorsSyncCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    syncRequest?: SyncRequest, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ConnectorsSyncCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ConnectorsSyncCreateQueryOptions(uuid,syncRequest,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -3724,6 +4014,191 @@ export function useV1SituationsDestroy<TData = Awaited<ReturnType<typeof v1Situa
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1SituationsDestroyQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Historique des synchronisations (lecture seule).
+ */
+export const v1SyncRunsList = (
+    params?: V1SyncRunsListParams,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<PaginatedSyncRunList>(
+      {url: `/api/v1/sync-runs/`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1SyncRunsListQueryKey = (params?: V1SyncRunsListParams,) => {
+    return [
+    `/api/v1/sync-runs/`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getV1SyncRunsListQueryOptions = <TData = Awaited<ReturnType<typeof v1SyncRunsList>>, TError = ErrorType<unknown>>(params?: V1SyncRunsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SyncRunsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1SyncRunsListQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1SyncRunsList>>> = ({ signal }) => v1SyncRunsList(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1SyncRunsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1SyncRunsListQueryResult = NonNullable<Awaited<ReturnType<typeof v1SyncRunsList>>>
+export type V1SyncRunsListQueryError = ErrorType<unknown>
+
+
+/** Historique des synchronisations (lecture seule). */
+export function useV1SyncRunsList<TData = Awaited<ReturnType<typeof v1SyncRunsList>>, TError = ErrorType<unknown>>(
+ params: undefined |  V1SyncRunsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SyncRunsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SyncRunsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1SyncRunsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Historique des synchronisations (lecture seule). */
+export function useV1SyncRunsList<TData = Awaited<ReturnType<typeof v1SyncRunsList>>, TError = ErrorType<unknown>>(
+ params?: V1SyncRunsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SyncRunsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SyncRunsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1SyncRunsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Historique des synchronisations (lecture seule). */
+export function useV1SyncRunsList<TData = Awaited<ReturnType<typeof v1SyncRunsList>>, TError = ErrorType<unknown>>(
+ params?: V1SyncRunsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SyncRunsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Historique des synchronisations (lecture seule). */
+export function useV1SyncRunsList<TData = Awaited<ReturnType<typeof v1SyncRunsList>>, TError = ErrorType<unknown>>(
+ params?: V1SyncRunsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SyncRunsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1SyncRunsListQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Historique des synchronisations (lecture seule).
+ */
+export const v1SyncRunsRetrieve = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<SyncRun>(
+      {url: `/api/v1/sync-runs/${uuid}/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1SyncRunsRetrieveQueryKey = (uuid: string,) => {
+    return [
+    `/api/v1/sync-runs/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1SyncRunsRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1SyncRunsRetrieve>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SyncRunsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1SyncRunsRetrieveQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1SyncRunsRetrieve>>> = ({ signal }) => v1SyncRunsRetrieve(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1SyncRunsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1SyncRunsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1SyncRunsRetrieve>>>
+export type V1SyncRunsRetrieveQueryError = ErrorType<unknown>
+
+
+/** Historique des synchronisations (lecture seule). */
+export function useV1SyncRunsRetrieve<TData = Awaited<ReturnType<typeof v1SyncRunsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SyncRunsRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SyncRunsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1SyncRunsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Historique des synchronisations (lecture seule). */
+export function useV1SyncRunsRetrieve<TData = Awaited<ReturnType<typeof v1SyncRunsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SyncRunsRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1SyncRunsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1SyncRunsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Historique des synchronisations (lecture seule). */
+export function useV1SyncRunsRetrieve<TData = Awaited<ReturnType<typeof v1SyncRunsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SyncRunsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Historique des synchronisations (lecture seule). */
+export function useV1SyncRunsRetrieve<TData = Awaited<ReturnType<typeof v1SyncRunsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1SyncRunsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1SyncRunsRetrieveQueryOptions(uuid,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
