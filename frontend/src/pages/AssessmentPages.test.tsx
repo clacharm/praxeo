@@ -37,6 +37,7 @@ const sae: Situation = {
     { uuid: "o1", code: "AC12.01", text: "Appliquer une procédure d'essais" },
     { uuid: "o2", code: "AC12.02", text: "Compléter un PV d'essais" },
   ],
+  audience: null,
   can_edit: true,
 };
 

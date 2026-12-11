@@ -41,7 +41,7 @@ active ne peut pas créer de situation personnelle.
 
 | Qui | Voit | Peut |
 |---|---|---|
-| Étudiant | les situations institutionnelles de ses semestres (inscription active) ; ses situations personnelles | créer, modifier et supprimer ses situations personnelles |
+| Étudiant | les situations institutionnelles de ses semestres (inscription active), dans leur public s'il est choisi (story J2-13a) ; ses situations personnelles | créer, modifier et supprimer ses situations personnelles |
 | Directeur des études | tout le département, y compris les situations personnelles | créer, modifier et supprimer les situations institutionnelles |
 | Responsable de situation (`situation_lead`) | les situations institutionnelles du département | modifier **sa** situation |
 | Référent PAÉ | les situations institutionnelles du département ; les situations personnelles de **ses** étudiants (son périmètre d'inscriptions) | rien de plus |

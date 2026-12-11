@@ -12,6 +12,8 @@ export const situationSchema = z
     ends_on: z.string(),
     targeted_outcomes: z.array(z.string()),
     professional_situations: z.array(z.string()),
+    audience_groups: z.array(z.string()),
+    audience_students: z.array(z.string()),
   })
   .refine((v) => v.kind === "personal" || v.semester !== "", {
     path: ["semester"],
@@ -35,5 +37,8 @@ export function toPayload(values: SituationFormValues) {
     ends_on: values.ends_on || null,
     targeted_outcomes: values.targeted_outcomes,
     professional_situations: values.professional_situations,
+    // Une situation personnelle n'a pas de public.
+    audience_groups: values.kind === "personal" ? [] : values.audience_groups,
+    audience_students: values.kind === "personal" ? [] : values.audience_students,
   };
 }

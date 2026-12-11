@@ -2049,6 +2049,36 @@ components:
             $ref: '#/components/schemas/AxisWrite'
       required:
       - student
+    Audience:
+      type: object
+      properties:
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/AudienceGroup'
+          readOnly: true
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/Owner'
+          readOnly: true
+      required:
+      - groups
+      - students
+    AudienceGroup:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+          title: Nom
+      required:
+      - name
+      - uuid
     Axis:
       type: object
       properties:
@@ -3387,6 +3417,25 @@ components:
           items:
             type: string
             format: uuid
+        audience_groups:
+          type: array
+          items:
+            type: string
+            format: uuid
+            writeOnly: true
+          writeOnly: true
+        audience_students:
+          type: array
+          items:
+            type: string
+            format: uuid
+            writeOnly: true
+          writeOnly: true
+        audience:
+          allOf:
+          - $ref: '#/components/schemas/Audience'
+          nullable: true
+          readOnly: true
         can_edit:
           type: boolean
           readOnly: true
@@ -4221,10 +4270,30 @@ components:
           items:
             type: string
             format: uuid
+        audience_groups:
+          type: array
+          items:
+            type: string
+            format: uuid
+            writeOnly: true
+          writeOnly: true
+        audience_students:
+          type: array
+          items:
+            type: string
+            format: uuid
+            writeOnly: true
+          writeOnly: true
+        audience:
+          allOf:
+          - $ref: '#/components/schemas/Audience'
+          nullable: true
+          readOnly: true
         can_edit:
           type: boolean
           readOnly: true
       required:
+      - audience
       - can_edit
       - department
       - kind

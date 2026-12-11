@@ -103,8 +103,10 @@ Le NIP n'est jamais servi par l'API.
 
 | Situation | Qui la voit | Qui la modifie |
 |---|---|---|
-| Institutionnelle (SAÉ, projet, jeu) | tout rôle du département ; les étudiants inscrits (actifs) au semestre | le directeur (création, suppression) ; le `situation_lead` de **cette** situation (modification) |
+| Institutionnelle (SAÉ, projet, jeu) | tout rôle du département ; les étudiants inscrits (actifs) au semestre et, si un public est choisi, membres d'un de ses groupes ou cités dans sa liste (`reaching`) ; seuls ceux-là y déposent des traces | le directeur (création, suppression) ; le `situation_lead` de **cette** situation (modification) |
 | Personnelle | l'étudiant ; le directeur du département ; le `pae_referent` qui suit l'étudiant | l'étudiant seul |
+
+Le public choisi (`audience`) n'est jamais servi à un étudiant.
 
 `ScopedViewSet` revérifie la règle `change_…` **après** une modification :
 déplacer une SAÉ vers le semestre d'un département que l'on ne dirige pas
