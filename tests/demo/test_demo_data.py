@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+from datetime import date
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -102,7 +103,7 @@ def test_base_complete_et_rejouable(debug):
     # Le carnet de Nathan : les quatre colonnes du Kanban, avec les dates réelles.
     tasks = Task.objects.filter(owner=nathan_of())
     assert sorted({t.status for t in tasks}) == ["abandoned", "doing", "done", "todo"]
-    assert tasks.get(title="Choisir le microcontrôleur").done_on.isoformat() == "2026-10-06"
+    assert tasks.get(title="Choisir le microcontrôleur").done_on == date(2026, 10, 6)
     assert [t.title for t in tasks.get(title="Valider la mesure sur 24 h").traces.all()] == [
         "Validation sur 24 h : courbe de température"
     ]
