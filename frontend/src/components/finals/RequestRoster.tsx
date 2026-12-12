@@ -3,7 +3,7 @@ import { Link } from "react-router";
 
 import { useV1FinalRequestsRosterList, v1FinalRequestsUnlockCreate } from "../../lib/api/generated/endpoints/v1/v1";
 import type { FinalRequest } from "../../lib/api/generated/model";
-import { STATE_LABELS, formatDeadline } from "../../lib/finals";
+import { STATE_LABELS, TEMPLATES_LABELS, formatDeadline } from "../../lib/finals";
 import { UnlockForm } from "./UnlockForm";
 
 /** Une demande de PAÉ final, et où en sont les étudiants que le lecteur suit. */
@@ -20,7 +20,7 @@ export function RequestRoster({ request }: { request: FinalRequest }) {
         </h2>
         <p className="text-sm text-slate-700">
           Échéance le {formatDeadline(request.due_at)}. Compétences demandées :{" "}
-          {request.competence_details.map((c) => `${c.number}. ${c.short_name}`).join(", ")}.
+          {request.competence_details.map((c) => `${c.number}. ${c.short_name}`).join(", ")}. {TEMPLATES_LABELS[request.templates ?? "guided"]}.
         </p>
       </header>
       {roster.isError && <p role="alert">Impossible de charger les étudiants.</p>}

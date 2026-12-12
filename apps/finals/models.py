@@ -16,8 +16,20 @@ from django.utils import timezone
 from apps.referentials.models import Competence
 
 
+class Template(models.TextChoices):
+    """Trame de sortie : la même matière (les blocs), mise en forme autrement."""
+
+    GUIDED = "guided", "Document guidé"
+    FREE = "free", "Document libre"
+
+
 class FinalRequest(models.Model):
     """Demande de PAÉ final faite à un semestre : les compétences demandées et l'échéance."""
+
+    class Templates(models.TextChoices):
+        GUIDED = "guided", "Document guidé imposé"
+        FREE = "free", "Document libre imposé"
+        CHOICE = "choice", "Au choix de l'étudiant"
 
     uuid = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     department = models.ForeignKey("core.Department", on_delete=models.PROTECT, related_name="final_requests")
@@ -28,6 +40,7 @@ class FinalRequest(models.Model):
         Competence, related_name="final_requests", verbose_name="compétences demandées"
     )
     due_at = models.DateTimeField("échéance")
+    templates = models.CharField("trames", max_length=10, choices=Templates.choices, default=Templates.GUIDED)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
     )
@@ -54,6 +67,7 @@ class FinalPortfolio(models.Model):
     request = models.ForeignKey(FinalRequest, on_delete=models.CASCADE, related_name="finals", verbose_name="demande")
     student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="finals")
     state = models.CharField("état", max_length=10, choices=State.choices, default=State.DRAFT)
+    template = models.CharField("trame", max_length=10, choices=Template.choices, default=Template.GUIDED)
     submitted_at = models.DateTimeField("remis le", null=True, blank=True)
     extended_until = models.DateTimeField(
         "débloqué jusqu'au", null=True, blank=True, help_text="Échéance propre à l'étudiant, après un déblocage."
@@ -88,7 +102,6 @@ class FinalPart(models.Model):
     final = models.ForeignKey(FinalPortfolio, on_delete=models.CASCADE, related_name="parts")
     competence = models.ForeignKey(Competence, on_delete=models.PROTECT, related_name="+")
     order = models.PositiveSmallIntegerField("ordre", default=0)
-    text = models.TextField("texte", blank=True, max_length=50000)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -98,6 +111,53 @@ class FinalPart(models.Model):
 
     def __str__(self) -> str:
         return f"{self.final} · {self.competence}"
+
+
+class FinalBlock(models.Model):
+    """Bloc d'une partie : titre, texte, citation, réponse à un critère, preuve, trace ou image."""
+
+    class Kind(models.TextChoices):
+        HEADING = "heading", "Titre"
+        TEXT = "text", "Texte"
+        QUOTE = "quote", "Citation"
+        CRITERION = "criterion", "Critère"
+        PROOF = "proof", "Preuve"
+        TRACE = "trace", "Trace"
+        IMAGE = "image", "Image"
+
+    class Criterion(models.TextChoices):
+        """Les 5 critères d'évaluation du PAÉ final (PN)."""
+
+        RESULT = "result", "Résultat"
+        APPROACH = "approach", "Démarche"
+        JUSTIFICATION = "justification", "Justification"
+        CRITICAL = "critical", "Retour critique"
+        ADAPTATION = "adaptation", "Capacité d'adaptation"
+
+    part = models.ForeignKey(FinalPart, on_delete=models.CASCADE, related_name="blocks")
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    order = models.PositiveIntegerField("ordre", default=0)
+    text = models.TextField("texte", blank=True, max_length=20000)
+    criterion = models.CharField("critère", max_length=15, choices=Criterion.choices, blank=True)
+    proof = models.ForeignKey("pae.Proof", on_delete=models.CASCADE, null=True, blank=True, related_name="+")
+    trace = models.ForeignKey("traces.Trace", on_delete=models.CASCADE, null=True, blank=True, related_name="+")
+    stored_file = models.ForeignKey(
+        "traces.StoredFile", on_delete=models.PROTECT, null=True, blank=True, related_name="final_blocks"
+    )
+    caption = models.CharField("légende", max_length=255, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "bloc du PAÉ final"
+        ordering = ["order", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["part", "criterion"], condition=~models.Q(criterion=""), name="finals_one_answer_per_criterion"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.get_kind_display()} · {self.part}"
 
 
 class FinalEvent(models.Model):

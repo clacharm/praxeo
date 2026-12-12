@@ -9,6 +9,7 @@ import type { FinalEvent } from './finalEvent';
 import type { FinalPart } from './finalPart';
 import type { FinalPortfolioStateEnum } from './finalPortfolioStateEnum';
 import type { FinalRequestRef } from './finalRequestRef';
+import type { TemplateEnum } from './templateEnum';
 import type { TraceOwner } from './traceOwner';
 
 export interface FinalPortfolio {
@@ -25,6 +26,8 @@ export interface FinalPortfolio {
   readonly extended_until: string | null;
   readonly deadline: string;
   readonly is_open: boolean;
+  readonly template: TemplateEnum;
+  readonly templates: string;
   readonly parts: readonly FinalPart[];
   readonly events: readonly FinalEvent[];
   readonly can_edit: boolean;

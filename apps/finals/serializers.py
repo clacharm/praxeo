@@ -6,12 +6,18 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.core.models import User
+from apps.core.serializers import UploadField
 from apps.organization.models import Semester
-from apps.referentials.models import Competence
-from apps.traces.serializers import TraceOwnerSerializer
+from apps.pae.models import Proof
+from apps.pae.serializers import ProofAnalysisSerializer
+from apps.pae.services import open_level, outcome_progress
+from apps.referentials.models import Competence, LearningOutcome
+from apps.traces.models import StoredFile, Trace
+from apps.traces.serializers import TraceFileSerializer, TraceOwnerSerializer
 
 from .access import can_unlock
-from .models import FinalEvent, FinalPart, FinalPortfolio, FinalRequest
+from .models import FinalBlock, FinalEvent, FinalPart, FinalPortfolio, FinalRequest, Template
+from .services import enrollment_for
 
 
 def semester_label(semester: Semester) -> str:
@@ -49,6 +55,7 @@ class FinalRequestSerializer(serializers.ModelSerializer[FinalRequest]):
             "competences",
             "competence_details",
             "due_at",
+            "templates",
             "can_edit",
             "created_at",
         ]
@@ -98,13 +105,117 @@ class FinalRequestRefSerializer(serializers.ModelSerializer[FinalRequest]):
         read_only_fields = fields
 
 
+class BlockTraceSerializer(serializers.ModelSerializer[Trace]):
+    situation = serializers.CharField(source="situation.title", read_only=True)
+    files = TraceFileSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Trace
+        fields = ["uuid", "title", "kind", "body", "url", "captured_at", "situation", "files"]
+        read_only_fields = fields
+
+
+class BlockProofSerializer(serializers.ModelSerializer[Proof]):
+    analysis = ProofAnalysisSerializer(read_only=True)
+    outcomes = serializers.SlugRelatedField[LearningOutcome](slug_field="code", many=True, read_only=True)
+    traces = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Proof
+        fields = ["uuid", "title", "state", "analysis", "outcomes", "traces"]
+        read_only_fields = fields
+
+    @extend_schema_field(BlockTraceSerializer(many=True))
+    def get_traces(self, proof: Proof) -> list[dict[str, Any]]:
+        return list(BlockTraceSerializer(proof.alive_traces(), many=True).data)
+
+
+class BlockImageSerializer(serializers.ModelSerializer[StoredFile]):
+    class Meta:
+        model = StoredFile
+        fields = ["sha256", "width", "height"]
+        read_only_fields = fields
+
+
+class FinalBlockSerializer(serializers.ModelSerializer[FinalBlock]):
+    criterion = serializers.ChoiceField(choices=FinalBlock.Criterion.choices, allow_blank=True, read_only=True)
+    proof = BlockProofSerializer(read_only=True, allow_null=True)
+    trace = serializers.SerializerMethodField()
+    image = BlockImageSerializer(source="stored_file", read_only=True, allow_null=True)
+
+    class Meta:
+        model = FinalBlock
+        fields = ["id", "kind", "order", "text", "criterion", "caption", "proof", "trace", "image"]
+        read_only_fields = fields
+
+    @extend_schema_field(BlockTraceSerializer(allow_null=True))
+    def get_trace(self, block: FinalBlock) -> dict[str, Any] | None:
+        if block.trace is None or block.trace.deleted_at is not None:
+            return None  # une trace supprimée depuis disparaît du document en cours
+        return dict(BlockTraceSerializer(block.trace).data)
+
+
+class PartOutcomeSerializer(serializers.Serializer[dict[str, Any]]):
+    uuid = serializers.UUIDField()
+    code = serializers.CharField()
+    text = serializers.CharField()
+    level = serializers.IntegerField(help_text="Niveau de compétence de l'AC.")
+    current = serializers.CharField(allow_blank=True, help_text="Dernier état publié (niveau d'acquisition).")
+
+
+class AvailableProofSerializer(serializers.ModelSerializer[Proof]):
+    class Meta:
+        model = Proof
+        fields = ["uuid", "title", "state"]
+        read_only_fields = fields
+
+
 class FinalPartSerializer(serializers.ModelSerializer[FinalPart]):
+    """Une partie : sa compétence, ses AC (niveau ouvert), ses blocs ; pour l'étudiant, ses preuves à insérer."""
+
     competence = FinalCompetenceSerializer(read_only=True)
+    blocks = FinalBlockSerializer(many=True, read_only=True)
+    outcomes = serializers.SerializerMethodField()
+    available_proofs = serializers.SerializerMethodField()
 
     class Meta:
         model = FinalPart
-        fields = ["competence", "order", "text", "updated_at"]
+        fields = ["id", "competence", "order", "outcomes", "blocks", "available_proofs"]
         read_only_fields = fields
+
+    @extend_schema_field(PartOutcomeSerializer(many=True))
+    def get_outcomes(self, part: FinalPart) -> list[dict[str, Any]]:
+        final = self.context["final"]
+        level = open_level(enrollment_for(final.request, final.student))
+        outcomes = list(
+            LearningOutcome.objects.filter(level__competence=part.competence_id, level__number__lte=level)
+            .select_related("level")
+            .order_by("level__number", "order", "code")
+        )
+        progress = outcome_progress(final.student_id, [o.pk for o in outcomes])
+        rows = []
+        for o in outcomes:
+            current = progress[o.pk]["current"]
+            rows.append(
+                {
+                    "uuid": o.uuid,
+                    "code": o.code,
+                    "text": o.text,
+                    "level": o.level.number,
+                    "current": current["level"] if current else "",
+                }
+            )
+        return list(PartOutcomeSerializer(rows, many=True).data)  # type: ignore[arg-type]
+
+    @extend_schema_field(AvailableProofSerializer(many=True))
+    def get_available_proofs(self, part: FinalPart) -> list[dict[str, Any]]:
+        """Preuves de l'étudiant pour la compétence ; seules les validées peuvent être insérées."""
+        final = self.context["final"]
+        request = self.context.get("request")
+        if request is None or request.user.pk != final.student_id or not final.is_open:
+            return []
+        proofs = Proof.objects.filter(portfolio__student=final.student_id, portfolio__competence=part.competence_id)
+        return list(AvailableProofSerializer(proofs, many=True).data)
 
 
 class FinalEventSerializer(serializers.ModelSerializer[FinalEvent]):
@@ -121,7 +232,8 @@ class FinalPortfolioSerializer(serializers.ModelSerializer[FinalPortfolio]):
     student = TraceOwnerSerializer(read_only=True)
     deadline = serializers.DateTimeField(read_only=True)
     is_open = serializers.BooleanField(read_only=True)
-    parts = FinalPartSerializer(many=True, read_only=True)
+    parts = serializers.SerializerMethodField()
+    templates = serializers.CharField(source="request.templates", read_only=True)
     events = FinalEventSerializer(many=True, read_only=True)
     can_edit = serializers.SerializerMethodField()
     can_unlock = serializers.SerializerMethodField()
@@ -137,6 +249,8 @@ class FinalPortfolioSerializer(serializers.ModelSerializer[FinalPortfolio]):
             "extended_until",
             "deadline",
             "is_open",
+            "template",
+            "templates",
             "parts",
             "events",
             "can_edit",
@@ -148,6 +262,11 @@ class FinalPortfolioSerializer(serializers.ModelSerializer[FinalPortfolio]):
     def _user(self) -> User:
         return cast(User, self.context["request"].user)
 
+    @extend_schema_field(FinalPartSerializer(many=True))
+    def get_parts(self, final: FinalPortfolio) -> list[dict[str, Any]]:
+        context = {**self.context, "final": final}
+        return list(FinalPartSerializer(final.parts.all(), many=True, context=context).data)
+
     def get_can_edit(self, final: FinalPortfolio) -> bool:
         return final.is_open and bool(self._user.has_perm("finals.change_finalportfolio", final))
 
@@ -155,9 +274,50 @@ class FinalPortfolioSerializer(serializers.ModelSerializer[FinalPortfolio]):
         return can_unlock(self._user, final)
 
 
-class SavePartSerializer(serializers.Serializer[dict[str, Any]]):
-    competence = serializers.UUIDField()
-    text = serializers.CharField(allow_blank=True, max_length=50000, trim_whitespace=False)
+class AddBlockSerializer(serializers.Serializer[dict[str, Any]]):
+    part = serializers.IntegerField()
+    kind = serializers.ChoiceField(
+        choices=[
+            FinalBlock.Kind.HEADING,
+            FinalBlock.Kind.TEXT,
+            FinalBlock.Kind.QUOTE,
+            FinalBlock.Kind.PROOF,
+            FinalBlock.Kind.TRACE,
+        ]
+    )
+    text = serializers.CharField(required=False, allow_blank=True, max_length=20000)
+    proof = serializers.UUIDField(required=False)
+    trace = serializers.UUIDField(required=False)
+
+
+class SetCriterionSerializer(serializers.Serializer[dict[str, Any]]):
+    part = serializers.IntegerField()
+    criterion = serializers.ChoiceField(choices=FinalBlock.Criterion.choices)
+    text = serializers.CharField(allow_blank=True, max_length=20000, trim_whitespace=False)
+
+
+class AddImageSerializer(serializers.Serializer[dict[str, Any]]):
+    part = serializers.IntegerField()
+    file = UploadField()
+    caption = serializers.CharField(required=False, allow_blank=True, max_length=255, default="")
+
+
+class UpdateBlockSerializer(serializers.Serializer[dict[str, Any]]):
+    block = serializers.IntegerField()
+    text = serializers.CharField(required=False, max_length=20000, trim_whitespace=False)
+    caption = serializers.CharField(required=False, allow_blank=True, max_length=255)
+
+
+class BlockRefSerializer(serializers.Serializer[dict[str, Any]]):
+    block = serializers.IntegerField()
+
+
+class MoveBlockSerializer(BlockRefSerializer):
+    position = serializers.IntegerField(min_value=0)
+
+
+class SetTemplateSerializer(serializers.Serializer[dict[str, Any]]):
+    template = serializers.ChoiceField(choices=Template.choices)
 
 
 class UnlockSerializer(serializers.Serializer[dict[str, Any]]):

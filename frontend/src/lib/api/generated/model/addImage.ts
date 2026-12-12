@@ -6,8 +6,9 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export interface SavePart {
-  competence: string;
-  /** @maxLength 50000 */
-  text: string;
+export interface AddImage {
+  part: number;
+  file: Blob | File;
+  /** @maxLength 255 */
+  caption?: string;
 }

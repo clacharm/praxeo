@@ -10,6 +10,7 @@ from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema
 from rest_framework import mixins
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -21,19 +22,33 @@ from apps.core.models import User
 from apps.organization.models import Enrollment, Semester
 from apps.organization.scopes import followed_enrollments
 
+from . import services
 from .access import can_unlock
-from .models import FinalPart, FinalPortfolio, FinalRequest
+from .models import FinalBlock, FinalPart, FinalPortfolio, FinalRequest
 from .serializers import (
+    AddBlockSerializer,
+    AddImageSerializer,
+    BlockRefSerializer,
     FinalPortfolioSerializer,
     FinalRequestSerializer,
     FinalRosterEntrySerializer,
     FinalTargetSerializer,
-    SavePartSerializer,
+    MoveBlockSerializer,
+    SetCriterionSerializer,
+    SetTemplateSerializer,
     UnlockSerializer,
     UnlockStudentSerializer,
+    UpdateBlockSerializer,
     semester_label,
 )
-from .services import ensure_final, ensure_finals, save_part, submit, unlock
+from .services import ensure_final, ensure_finals, submit, unlock
+
+BLOCKS = FinalBlock.objects.select_related("stored_file", "trace__situation", "proof").prefetch_related(
+    "trace__files__stored_file",
+    "proof__outcomes",
+    "proof__links__trace__situation",
+    "proof__links__trace__files__stored_file",
+)
 
 
 class FinalRequestViewSet(ScopedModelViewSet):
@@ -138,7 +153,9 @@ class FinalPortfolioViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, Sc
 
     def base_queryset(self) -> QuerySet[Any]:
         qs = FinalPortfolio.objects.select_related("request", "student").prefetch_related(
-            Prefetch("parts", queryset=FinalPart.objects.select_related("competence__track")), "events__author"
+            Prefetch("parts", queryset=FinalPart.objects.select_related("competence__track")),
+            Prefetch("parts__blocks", queryset=BLOCKS),
+            "events__author",
         )
         if value := self.request.query_params.get("request"):
             try:
@@ -156,14 +173,64 @@ class FinalPortfolioViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, Sc
         fresh = self.base_queryset().get(pk=final.pk)
         return dict(FinalPortfolioSerializer(fresh, context=self.get_serializer_context()).data)
 
-    @extend_schema(request=SavePartSerializer, responses=FinalPortfolioSerializer)
-    @action(detail=True, methods=["post"], url_path="save-part")
-    def save_part(self, request: Request, uuid: str | None = None) -> Response:
-        """L'étudiant enregistre le texte d'une partie, tant que son PAÉ final est ouvert."""
+    def _payload(self, serializer_class: type[Any]) -> tuple[FinalPortfolio, dict[str, Any]]:
         final = self.get_object()
-        payload = SavePartSerializer(data=request.data)
+        payload = serializer_class(data=self.request.data)
         payload.is_valid(raise_exception=True)
-        save_part(final, payload.validated_data["competence"], payload.validated_data["text"])
+        return final, payload.validated_data
+
+    @extend_schema(request=AddBlockSerializer, responses=FinalPortfolioSerializer)
+    @action(detail=True, methods=["post"], url_path="add-block")
+    def add_block(self, request: Request, uuid: str | None = None) -> Response:
+        """Ajoute en fin de partie un titre, un texte, une citation, une preuve validée ou une trace."""
+        final, data = self._payload(AddBlockSerializer)
+        services.add_block(final, services.part_of(final, data["part"]), data["kind"], data)
+        return Response(self._data(final))
+
+    @extend_schema(request=SetCriterionSerializer, responses=FinalPortfolioSerializer)
+    @action(detail=True, methods=["post"], url_path="set-criterion")
+    def set_criterion(self, request: Request, uuid: str | None = None) -> Response:
+        """Réponse à l'un des 5 critères pour une compétence ; vide, elle est retirée."""
+        final, data = self._payload(SetCriterionSerializer)
+        services.set_criterion(final, services.part_of(final, data["part"]), data["criterion"], data["text"])
+        return Response(self._data(final))
+
+    @extend_schema(request={"multipart/form-data": AddImageSerializer}, responses=FinalPortfolioSerializer)
+    @action(detail=True, methods=["post"], url_path="add-image", parser_classes=[MultiPartParser])
+    def add_image(self, request: Request, uuid: str | None = None) -> Response:
+        final, data = self._payload(AddImageSerializer)
+        part = services.part_of(final, data["part"])
+        services.add_image(final, part, data["file"], data["caption"], cast(User, request.user))
+        return Response(self._data(final))
+
+    @extend_schema(request=UpdateBlockSerializer, responses=FinalPortfolioSerializer)
+    @action(detail=True, methods=["post"], url_path="update-block")
+    def update_block(self, request: Request, uuid: str | None = None) -> Response:
+        final, data = self._payload(UpdateBlockSerializer)
+        services.update_block(final, services.block_of(final, data["block"]), data)
+        return Response(self._data(final))
+
+    @extend_schema(request=BlockRefSerializer, responses=FinalPortfolioSerializer)
+    @action(detail=True, methods=["post"], url_path="remove-block")
+    def remove_block(self, request: Request, uuid: str | None = None) -> Response:
+        final, data = self._payload(BlockRefSerializer)
+        services.remove_block(final, services.block_of(final, data["block"]))
+        return Response(self._data(final))
+
+    @extend_schema(request=MoveBlockSerializer, responses=FinalPortfolioSerializer)
+    @action(detail=True, methods=["post"], url_path="move-block")
+    def move_block(self, request: Request, uuid: str | None = None) -> Response:
+        """Place un bloc à un rang de sa partie (trame libre)."""
+        final, data = self._payload(MoveBlockSerializer)
+        services.move_block(final, services.block_of(final, data["block"]), data["position"])
+        return Response(self._data(final))
+
+    @extend_schema(request=SetTemplateSerializer, responses=FinalPortfolioSerializer)
+    @action(detail=True, methods=["post"], url_path="set-template")
+    def set_template(self, request: Request, uuid: str | None = None) -> Response:
+        """Change de trame quand la demande la laisse au choix : rien n'est perdu."""
+        final, data = self._payload(SetTemplateSerializer)
+        services.set_template(final, data["template"])
         return Response(self._data(final))
 
     @extend_schema(request=None, responses=FinalPortfolioSerializer)

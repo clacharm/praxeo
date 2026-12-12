@@ -2,7 +2,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 
 import { useV1FinalRequestsTargetsList, v1FinalRequestsCreate } from "../../lib/api/generated/endpoints/v1/v1";
-import { endOfDay } from "../../lib/finals";
+import type { TemplatesEnum } from "../../lib/api/generated/model";
+import { TEMPLATES_LABELS, endOfDay } from "../../lib/finals";
 import { apiErrorMessages } from "../../lib/situations";
 import { BUTTON_PRIMARY, INPUT } from "../../lib/ui";
 
@@ -16,8 +17,9 @@ export function NewRequest() {
   const [day, setDay] = useState("");
   const [title, setTitle] = useState("PAÉ final");
   const [instructions, setInstructions] = useState("");
+  const [templates, setTemplates] = useState<TemplatesEnum>("guided");
   const create = useMutation({
-    mutationFn: () => v1FinalRequestsCreate({ semester, competences, due_at: endOfDay(day), title, instructions }),
+    mutationFn: () => v1FinalRequestsCreate({ semester, competences, due_at: endOfDay(day), title, instructions, templates }),
     onSuccess: () => {
       setSemester("");
       setCompetences([]);
@@ -96,6 +98,16 @@ export function NewRequest() {
           </div>
         </fieldset>
       )}
+      <label className="flex flex-col text-sm" htmlFor={`${id}-trames`}>
+        Trame du document
+        <select id={`${id}-trames`} className={`${INPUT} max-w-xs`} value={templates} onChange={(e) => setTemplates(e.target.value as TemplatesEnum)}>
+          {(Object.keys(TEMPLATES_LABELS) as TemplatesEnum[]).map((t) => (
+            <option key={t} value={t}>
+              {TEMPLATES_LABELS[t]}
+            </option>
+          ))}
+        </select>
+      </label>
       <label className="flex flex-col text-sm" htmlFor={`${id}-consignes`}>
         Consignes (facultatives)
         <textarea id={`${id}-consignes`} rows={3} className={INPUT} value={instructions} onChange={(e) => setInstructions(e.target.value)} />
