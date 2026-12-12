@@ -480,6 +480,274 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/v1/grid-versions/{uuid}/:
+    get:
+      operationId: v1_grid_versions_retrieve
+      description: 'Une version de grille : on la lit (historique) ; un brouillon
+        se modifie, se publie ou s''abandonne.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) version de grille.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GridVersion'
+          description: ''
+    patch:
+      operationId: v1_grid_versions_partial_update
+      description: 'Une version de grille : on la lit (historique) ; un brouillon
+        se modifie, se publie ou s''abandonne.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) version de grille.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedGridVersion'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedGridVersion'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedGridVersion'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GridVersion'
+          description: ''
+    delete:
+      operationId: v1_grid_versions_destroy
+      description: 'Une version de grille : on la lit (historique) ; un brouillon
+        se modifie, se publie ou s''abandonne.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) version de grille.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/grid-versions/{uuid}/publish/:
+    post:
+      operationId: v1_grid_versions_publish_create
+      description: 'Publier fige la version : elle ne changera plus, et pourra servir
+        aux évaluations.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) version de grille.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GridVersion'
+          description: ''
+  /api/v1/grids/:
+    get:
+      operationId: v1_grids_list
+      description: 'Grilles d''évaluation : celles du département et celles dérivées
+        pour une SAÉ, avec l''historique des versions.'
+      parameters:
+      - in: query
+        name: department
+        schema:
+          type: string
+          format: uuid
+        description: Département
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - department
+          - situation
+        description: Grilles du département, ou de SAÉ
+      - in: query
+        name: situation
+        schema:
+          type: string
+          format: uuid
+        description: Grilles dérivées pour cette SAÉ
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Grid'
+          description: ''
+    post:
+      operationId: v1_grids_create
+      description: 'Grilles d''évaluation : celles du département et celles dérivées
+        pour une SAÉ, avec l''historique des versions.'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Grid'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Grid'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Grid'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Grid'
+          description: ''
+  /api/v1/grids/{uuid}/:
+    get:
+      operationId: v1_grids_retrieve
+      description: 'Grilles d''évaluation : celles du département et celles dérivées
+        pour une SAÉ, avec l''historique des versions.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) grille.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Grid'
+          description: ''
+    patch:
+      operationId: v1_grids_partial_update
+      description: 'Grilles d''évaluation : celles du département et celles dérivées
+        pour une SAÉ, avec l''historique des versions.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) grille.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedGrid'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedGrid'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedGrid'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Grid'
+          description: ''
+    delete:
+      operationId: v1_grids_destroy
+      description: 'Grilles d''évaluation : celles du département et celles dérivées
+        pour une SAÉ, avec l''historique des versions.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) grille.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/grids/{uuid}/new-version/:
+    post:
+      operationId: v1_grids_new_version_create
+      description: 'Un brouillon de nouvelle version, recopié de la dernière : la
+        version publiée, elle, ne change plus.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) grille.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GridVersion'
+          description: ''
   /api/v1/health:
     get:
       operationId: v1_health_retrieve
@@ -3071,6 +3339,408 @@ components:
           format: uuid
       required:
       - situation
+    Grid:
+      type: object
+      description: |-
+        Une grille, avec l'historique de ses versions. À la création : son département, ou la SAÉ pour laquelle on la
+        dérive, et la version publiée dont elle part (``from_version``), sinon elle part vide.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        department:
+          type: string
+          format: uuid
+        situation:
+          type: string
+          format: uuid
+          nullable: true
+        situation_detail:
+          allOf:
+          - $ref: '#/components/schemas/SituationRef'
+          readOnly: true
+          nullable: true
+        from_version:
+          type: string
+          format: uuid
+          writeOnly: true
+          description: Version publiée dont la nouvelle grille recopie le contenu.
+        title:
+          type: string
+          title: Titre
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 2000
+        author:
+          allOf:
+          - $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+          nullable: true
+        is_default:
+          type: boolean
+          readOnly: true
+          title: Grille par défaut du département
+        derived_from:
+          allOf:
+          - $ref: '#/components/schemas/GridDerivedFrom'
+          nullable: true
+          readOnly: true
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/GridVersionSummary'
+          readOnly: true
+        current_version:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+          description: Dernière version publiée.
+        draft_version:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+          description: Version en brouillon, s'il y en a une.
+        can_edit:
+          type: boolean
+          readOnly: true
+        can_delete:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - author
+      - can_delete
+      - can_edit
+      - created_at
+      - current_version
+      - derived_from
+      - draft_version
+      - is_default
+      - situation_detail
+      - title
+      - updated_at
+      - uuid
+      - versions
+    GridBlockEnum:
+      enum:
+      - transversal
+      - specific
+      type: string
+      description: |-
+        * `transversal` - Critère transversal
+        * `specific` - Critère propre à la SAÉ
+    GridContent:
+      type: object
+      properties:
+        criteria:
+          type: array
+          items:
+            $ref: '#/components/schemas/GridCriterion'
+        dimensions:
+          type: array
+          items:
+            $ref: '#/components/schemas/GridDimension'
+        observables:
+          type: array
+          items:
+            $ref: '#/components/schemas/GridOutcomeObservables'
+    GridCriterion:
+      type: object
+      properties:
+        key:
+          type: string
+          maxLength: 40
+        label:
+          type: string
+          maxLength: 120
+        mode:
+          allOf:
+          - $ref: '#/components/schemas/GridModeEnum'
+          default: levels
+        descriptors:
+          $ref: '#/components/schemas/GridDescriptors'
+        scale:
+          allOf:
+          - $ref: '#/components/schemas/GridScale'
+          nullable: true
+        question:
+          type: string
+          default: ''
+          maxLength: 300
+        block:
+          allOf:
+          - $ref: '#/components/schemas/GridBlockEnum'
+          default: transversal
+        expected:
+          $ref: '#/components/schemas/GridExpected'
+      required:
+      - key
+      - label
+    GridDerivedFrom:
+      type: object
+      properties:
+        grid:
+          type: string
+          format: uuid
+        title:
+          type: string
+        version:
+          type: string
+          format: uuid
+        number:
+          type: integer
+      required:
+      - grid
+      - number
+      - title
+      - version
+    GridDescriptors:
+      type: object
+      description: Ce qu'on observe à chacun des 4 niveaux (facultatif, niveau par
+        niveau).
+      properties:
+        nacq:
+          type: string
+          default: ''
+          maxLength: 1000
+        in_progress:
+          type: string
+          default: ''
+          maxLength: 1000
+        acquired:
+          type: string
+          default: ''
+          maxLength: 1000
+        exceeded:
+          type: string
+          default: ''
+          maxLength: 1000
+    GridDimension:
+      type: object
+      properties:
+        key:
+          type: string
+          maxLength: 40
+        label:
+          type: string
+          maxLength: 120
+        question:
+          type: string
+          default: ''
+          maxLength: 300
+        descriptors:
+          $ref: '#/components/schemas/GridDescriptors'
+      required:
+      - key
+      - label
+    GridExpected:
+      type: object
+      description: Attendu « acquis » selon le niveau de compétence (1, 2, 3).
+      properties:
+        level_1:
+          type: string
+          default: ''
+          maxLength: 500
+        level_2:
+          type: string
+          default: ''
+          maxLength: 500
+        level_3:
+          type: string
+          default: ''
+          maxLength: 500
+    GridModeEnum:
+      enum:
+      - binary
+      - levels
+      - scale
+      type: string
+      description: |-
+        * `binary` - Observé ou non
+        * `levels` - Les 4 niveaux
+        * `scale` - Curseur
+    GridObservable:
+      type: object
+      properties:
+        key:
+          type: string
+          maxLength: 40
+        label:
+          type: string
+          maxLength: 120
+        mode:
+          allOf:
+          - $ref: '#/components/schemas/GridModeEnum'
+          default: levels
+        descriptors:
+          $ref: '#/components/schemas/GridDescriptors'
+        scale:
+          allOf:
+          - $ref: '#/components/schemas/GridScale'
+          nullable: true
+      required:
+      - key
+      - label
+    GridOutcomeObservables:
+      type: object
+      properties:
+        outcome:
+          type: string
+          description: Code de l'AC, par exemple AC11.01.
+          maxLength: 20
+        criteria:
+          type: array
+          items:
+            $ref: '#/components/schemas/GridObservable'
+      required:
+      - criteria
+      - outcome
+    GridScale:
+      type: object
+      description: 'Curseur sur une droite : ses bornes et les libellés de ses extrémités.'
+      properties:
+        min:
+          type: integer
+          maximum: 1000
+          minimum: 0
+          default: 0
+        max:
+          type: integer
+          maximum: 1000
+          minimum: 1
+          default: 10
+        min_label:
+          type: string
+          maxLength: 120
+        max_label:
+          type: string
+          maxLength: 120
+      required:
+      - max_label
+      - min_label
+    GridVersion:
+      type: object
+      description: 'Une version, avec tout son contenu : un brouillon se modifie,
+        une version publiée se lit.'
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        grid:
+          type: string
+          format: uuid
+          readOnly: true
+        grid_title:
+          type: string
+          readOnly: true
+        number:
+          type: integer
+          readOnly: true
+          title: Numéro
+        content:
+          $ref: '#/components/schemas/GridContent'
+        note:
+          type: string
+          title: Ce qui change
+          maxLength: 2000
+        created_by:
+          allOf:
+          - $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Publiée le
+        published_by:
+          allOf:
+          - $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+          nullable: true
+        previous:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+          description: Version précédente, pour lire ce qui change.
+        can_edit:
+          type: boolean
+          readOnly: true
+      required:
+      - can_edit
+      - content
+      - created_at
+      - created_by
+      - grid
+      - grid_title
+      - number
+      - previous
+      - published_at
+      - published_by
+      - uuid
+    GridVersionSummary:
+      type: object
+      description: 'Une ligne de l''historique : numéro, état, dates, auteurs, ce
+        qui change.'
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: integer
+          readOnly: true
+          title: Numéro
+        note:
+          type: string
+          readOnly: true
+          title: Ce qui change
+        created_by:
+          allOf:
+          - $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Publiée le
+        published_by:
+          allOf:
+          - $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - created_by
+      - note
+      - number
+      - published_at
+      - published_by
+      - uuid
     Group:
       type: object
       properties:
@@ -3852,6 +4522,140 @@ components:
           - $ref: '#/components/schemas/SourceEnum'
           readOnly: true
           title: Provenance
+    PatchedGrid:
+      type: object
+      description: |-
+        Une grille, avec l'historique de ses versions. À la création : son département, ou la SAÉ pour laquelle on la
+        dérive, et la version publiée dont elle part (``from_version``), sinon elle part vide.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        department:
+          type: string
+          format: uuid
+        situation:
+          type: string
+          format: uuid
+          nullable: true
+        situation_detail:
+          allOf:
+          - $ref: '#/components/schemas/SituationRef'
+          readOnly: true
+          nullable: true
+        from_version:
+          type: string
+          format: uuid
+          writeOnly: true
+          description: Version publiée dont la nouvelle grille recopie le contenu.
+        title:
+          type: string
+          title: Titre
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 2000
+        author:
+          allOf:
+          - $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+          nullable: true
+        is_default:
+          type: boolean
+          readOnly: true
+          title: Grille par défaut du département
+        derived_from:
+          allOf:
+          - $ref: '#/components/schemas/GridDerivedFrom'
+          nullable: true
+          readOnly: true
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/GridVersionSummary'
+          readOnly: true
+        current_version:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+          description: Dernière version publiée.
+        draft_version:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+          description: Version en brouillon, s'il y en a une.
+        can_edit:
+          type: boolean
+          readOnly: true
+        can_delete:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedGridVersion:
+      type: object
+      description: 'Une version, avec tout son contenu : un brouillon se modifie,
+        une version publiée se lit.'
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        grid:
+          type: string
+          format: uuid
+          readOnly: true
+        grid_title:
+          type: string
+          readOnly: true
+        number:
+          type: integer
+          readOnly: true
+          title: Numéro
+        content:
+          $ref: '#/components/schemas/GridContent'
+        note:
+          type: string
+          title: Ce qui change
+          maxLength: 2000
+        created_by:
+          allOf:
+          - $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Publiée le
+        published_by:
+          allOf:
+          - $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+          nullable: true
+        previous:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+          description: Version précédente, pour lire ce qui change.
+        can_edit:
+          type: boolean
+          readOnly: true
     PatchedLevelEdit:
       type: object
       description: |-
