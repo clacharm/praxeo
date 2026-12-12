@@ -35,6 +35,7 @@ export * from './enrollmentStatusEnum';
 export * from './essentialComponent';
 export * from './followedGroup';
 export * from './followedGroupsWrite';
+export * from './freezePlan';
 export * from './group';
 export * from './groupKindEnum';
 export * from './health';

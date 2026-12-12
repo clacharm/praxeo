@@ -1,7 +1,15 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState, type DragEvent, type FormEvent } from "react";
 
-import { getV1TasksListQueryKey, useV1TasksList, useV1TracesList, v1TasksCreate, v1TasksDestroy, v1TasksPartialUpdate } from "../../lib/api/generated/endpoints/v1/v1";
+import {
+  getV1TasksListQueryKey,
+  useV1TasksList,
+  useV1TracesList,
+  v1TasksCreate,
+  v1TasksDestroy,
+  v1TasksFreezeCreate,
+  v1TasksPartialUpdate,
+} from "../../lib/api/generated/endpoints/v1/v1";
 import type { PatchedTask, Task, TaskStatusEnum } from "../../lib/api/generated/model";
 import { COLUMNS, column, moves, nextOrder, statusOf } from "../../lib/logbook";
 import { apiErrorMessages } from "../../lib/situations";
@@ -62,6 +70,14 @@ export function LogbookBoard({
     onSuccess: replace,
   });
 
+  const freeze = useMutation({
+    mutationFn: () => v1TasksFreezeCreate({ situation }),
+    onSuccess: (frozen) => {
+      const byId = new Map(frozen.map((t) => [t.uuid, t]));
+      queryClient.setQueryData<Task[]>(key, (old) => old?.map((t) => byId.get(t.uuid) ?? t));
+    },
+  });
+
   if (tasks.isError) return <p role="alert">Impossible de charger le carnet.</p>;
   if (!tasks.data) return <p role="status">Chargement du carnet…</p>;
   const all = tasks.data;
@@ -115,6 +131,9 @@ export function LogbookBoard({
             editable={editable}
             onOpen={setEditing}
             onPlan={(t, start, end) => patch.mutate({ uuid: t.uuid, planned_start: start, planned_end: end })}
+            onFreeze={editable ? () => freeze.mutate() : undefined}
+            freezing={freeze.isPending}
+            freezeErrors={freeze.isError ? apiErrorMessages(freeze.error) : []}
           />
         </div>
       ) : view === "kanban" ? (

@@ -43,13 +43,26 @@ class TaskSerializer(serializers.ModelSerializer[Task]):
             "planned_end",
             "started_on",
             "done_on",
+            "baseline_start",
+            "baseline_end",
+            "baseline_frozen_at",
             "traces",
             "trace_details",
             "can_edit",
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["uuid", "owner", "trace_details", "can_edit", "created_at", "updated_at"]
+        read_only_fields = [
+            "uuid",
+            "owner",
+            "baseline_start",
+            "baseline_end",
+            "baseline_frozen_at",
+            "trace_details",
+            "can_edit",
+            "created_at",
+            "updated_at",
+        ]
 
     def get_can_edit(self, task: Task) -> bool:
         return bool(self.context["request"].user.has_perm("logbook.change_task", task))
@@ -114,3 +127,12 @@ class TaskSerializer(serializers.ModelSerializer[Task]):
     def create(self, validated_data: dict[str, Any]) -> Task:
         validated_data["owner"] = self.context["request"].user
         return super().create(validated_data)
+
+
+class FreezePlanSerializer(serializers.Serializer[dict[str, Any]]):
+    situation = serializers.SlugRelatedField[Situation](slug_field="uuid", queryset=Situation.objects.all())
+
+    def validate_situation(self, situation: Situation) -> Situation:
+        if not can_deposit(cast(User, self.context["request"].user), situation):
+            raise serializers.ValidationError("Vous ne suivez pas cette situation.")
+        return situation

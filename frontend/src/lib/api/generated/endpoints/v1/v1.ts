@@ -29,6 +29,7 @@ import type {
   Enrollment,
   FollowedGroup,
   FollowedGroupsWrite,
+  FreezePlan,
   Health,
   ImportReport,
   LevelEdit,
@@ -7857,6 +7858,100 @@ export function useV1TasksDestroy<TData = Awaited<ReturnType<typeof v1TasksDestr
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1TasksDestroyQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * L'étudiant fige son planning initial dans la situation : le prévu de chaque tâche est recopié, une fois.
+ */
+export const v1TasksFreezeCreate = (
+    freezePlan: FreezePlan,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Task[]>(
+      {url: `/api/v1/tasks/freeze/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: freezePlan, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1TasksFreezeCreateQueryKey = (freezePlan?: FreezePlan,) => {
+    return [
+    'POST', `/api/v1/tasks/freeze/`, freezePlan
+    ] as const;
+    }
+
+
+export const getV1TasksFreezeCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1TasksFreezeCreate>>, TError = ErrorType<unknown>>(freezePlan: FreezePlan, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksFreezeCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1TasksFreezeCreateQueryKey(freezePlan);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1TasksFreezeCreate>>> = ({ signal }) => v1TasksFreezeCreate(freezePlan, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1TasksFreezeCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1TasksFreezeCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1TasksFreezeCreate>>>
+export type V1TasksFreezeCreateQueryError = ErrorType<unknown>
+
+
+/** L'étudiant fige son planning initial dans la situation : le prévu de chaque tâche est recopié, une fois. */
+export function useV1TasksFreezeCreate<TData = Awaited<ReturnType<typeof v1TasksFreezeCreate>>, TError = ErrorType<unknown>>(
+ freezePlan: FreezePlan, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksFreezeCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TasksFreezeCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1TasksFreezeCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** L'étudiant fige son planning initial dans la situation : le prévu de chaque tâche est recopié, une fois. */
+export function useV1TasksFreezeCreate<TData = Awaited<ReturnType<typeof v1TasksFreezeCreate>>, TError = ErrorType<unknown>>(
+ freezePlan: FreezePlan, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksFreezeCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TasksFreezeCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1TasksFreezeCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** L'étudiant fige son planning initial dans la situation : le prévu de chaque tâche est recopié, une fois. */
+export function useV1TasksFreezeCreate<TData = Awaited<ReturnType<typeof v1TasksFreezeCreate>>, TError = ErrorType<unknown>>(
+ freezePlan: FreezePlan, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksFreezeCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** L'étudiant fige son planning initial dans la situation : le prévu de chaque tâche est recopié, une fois. */
+export function useV1TasksFreezeCreate<TData = Awaited<ReturnType<typeof v1TasksFreezeCreate>>, TError = ErrorType<unknown>>(
+ freezePlan: FreezePlan, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksFreezeCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1TasksFreezeCreateQueryOptions(freezePlan,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

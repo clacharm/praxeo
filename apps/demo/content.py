@@ -681,7 +681,12 @@ class TaskData:
     traces: tuple[str, ...] = ()  # clés de traces
     notes: str = ""
     started: date | None = None  # début réel
+    baseline: tuple[date, date] | None = None  # planning initial, s'il diffère du prévu actuel
+    added_later: bool = False  # ajoutée après le planning initial
 
+
+# Nathan fige son planning initial de la SAÉ 3.01 au début de la SAÉ.
+PLAN_FROZEN = (NATHAN, "sae301", datetime(2026, 9, 22, 18, 0))
 
 TASKS = [
     TaskData(
@@ -727,6 +732,7 @@ TASKS = [
         date(2026, 10, 23),  # trois jours de retard : le Gantt le montre
         ("plan-tests",),
         started=date(2026, 10, 12),
+        baseline=(date(2026, 10, 13), date(2026, 10, 16)),  # replanifiée : une semaine de glissement
     ),
     TaskData(
         NATHAN,
@@ -737,8 +743,17 @@ TASKS = [
         date(2026, 12, 11),
         traces=("courbe",),
         started=date(2026, 12, 1),
+        baseline=(date(2026, 11, 23), date(2026, 12, 4)),
     ),
-    TaskData(NATHAN, "sae301", "Mesurer l'autonomie sur batterie", "todo", date(2026, 12, 14), date(2026, 12, 18)),
+    TaskData(
+        NATHAN,
+        "sae301",
+        "Mesurer l'autonomie sur batterie",
+        "todo",
+        date(2026, 12, 14),
+        date(2026, 12, 18),
+        added_later=True,
+    ),
     TaskData(NATHAN, "sae301", "Préparer la soutenance", "todo", date(2027, 1, 4), date(2027, 1, 15)),
 ]
 

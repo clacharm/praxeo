@@ -24,6 +24,9 @@ function task(uuid: string, title: string, status: Task["status"], extra: Partia
     started_on: null,
     done_on: null,
     traces: [],
+    baseline_start: null,
+    baseline_end: null,
+    baseline_frozen_at: null,
     trace_details: [],
     can_edit: true,
     created_at: "2026-10-01T10:00:00Z",
@@ -39,6 +42,10 @@ function mockApi(initial: Task[]) {
     calls.push(config);
     const method = (config.method ?? "GET").toUpperCase();
     if (config.url === "/api/v1/tasks/" && method === "GET") return { data: tasks };
+    if (config.url === "/api/v1/tasks/freeze/" && method === "POST") {
+      tasks = tasks.map((t) => ({ ...t, baseline_start: t.planned_start ?? null, baseline_end: t.planned_end ?? null, baseline_frozen_at: "2026-12-12T08:00:00Z" }));
+      return { data: tasks };
+    }
     if (config.url === "/api/v1/tasks/" && method === "POST") {
       const created = task("new", (config.data as Task).title, "todo");
       tasks = [...tasks, created];
@@ -217,5 +224,46 @@ describe("carnet de suivi", () => {
     expect(within(dialog).queryByRole("group", { name: "Dates réelles" })).not.toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Enregistrer" }));
     await vi.waitFor(() => expect(calls.find((c) => c.method?.toUpperCase() === "PATCH")?.data).not.toHaveProperty("started_on"));
+  });
+
+  it("test_figer_le_planning_initial", async () => {
+    const user = userEvent.setup();
+    const calls = mockApi([
+      task("t1", "Écrire le plan de tests", "todo", { planned_start: "2026-10-13", planned_end: "2026-10-20" }),
+    ]);
+    renderBoard(true);
+    await user.click(await screen.findByRole("button", { name: "Gantt" }));
+    await user.click(screen.getByRole("button", { name: "Figer le planning initial" }));
+    expect(screen.getByText(/ne pourra plus être modifié/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Oui, figer" }));
+    expect(await screen.findByText(/Planning initial figé le 12\/12\/2026/)).toBeInTheDocument();
+    expect(calls.find((c) => c.url === "/api/v1/tasks/freeze/")?.data).toEqual({ situation: "x1" });
+    expect(screen.queryByRole("button", { name: "Figer le planning initial" })).not.toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Légende du Gantt" })).toHaveTextContent("Planning initial");
+    expect(screen.getByText(/planning initial du 13 octobre au 20 octobre ; prévu du 13 octobre au 20 octobre/)).toBeInTheDocument();
+    expect(screen.getByTitle("Planning initial : 13 octobre → 20 octobre")).toBeInTheDocument();
+  });
+
+  it("test_planning_initial_vu_de_l_equipe", async () => {
+    mockApi([
+      task("t1", "Écrire le plan de tests", "done", {
+        can_edit: false,
+        baseline_start: "2026-10-13",
+        baseline_end: "2026-10-16",
+        baseline_frozen_at: "2026-09-22T16:00:00Z",
+        planned_start: "2026-10-13",
+        planned_end: "2026-10-20",
+        started_on: "2026-10-12",
+        done_on: "2026-10-23",
+      }),
+      task("t2", "Mesurer l'autonomie", "todo", { can_edit: false, planned_start: "2026-12-14", planned_end: "2026-12-18" }),
+    ]);
+    const user = userEvent.setup();
+    renderBoard(false, "s1");
+    await user.click(await screen.findByRole("button", { name: "Gantt" }));
+    expect(screen.getByText(/Planning initial figé le 22\/09\/2026/)).toBeInTheDocument();
+    expect(screen.getByText("+7 j")).toBeInTheDocument(); // mesuré sur le planning initial, pas sur le prévu
+    expect(screen.getByText(/ajoutée après le planning initial/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Figer le planning initial" })).not.toBeInTheDocument();
   });
 });

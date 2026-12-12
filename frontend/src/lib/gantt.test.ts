@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Task } from "./api/generated/model";
-import { actual, at, days, dragPlan, localDay, mondays, months, planOf, rows, slip, span, timeline, toDay, toIso } from "./gantt";
+import { actual, at, baselineOf, days, dragPlan, frozenAt, localDay, mondays, months, planOf, rows, slip, span, timeline, toDay, toIso } from "./gantt";
 
 function task(extra: Partial<Task>): Task {
   return {
@@ -10,6 +10,9 @@ function task(extra: Partial<Task>): Task {
     owner: "o",
     title: "Tâche",
     status: "todo",
+    baseline_start: null,
+    baseline_end: null,
+    baseline_frozen_at: null,
     trace_details: [],
     can_edit: true,
     created_at: "2026-10-01T10:00:00Z",
@@ -81,5 +84,18 @@ describe("gantt", () => {
     expect(planOf(task({ planned_end: "2026-10-20" }))).toEqual({ start: D("2026-10-20"), end: D("2026-10-20") });
     expect(planOf(task({ planned_start: "2026-10-13" }))).toEqual({ start: D("2026-10-13"), end: D("2026-10-13") });
     expect(planOf(task({}))).toBeNull();
+  });
+
+  it("test_planning_initial", () => {
+    const today = D("2026-12-12");
+    // Replanifiée de la semaine du 13 octobre à celle du 20, finie le 23 : une semaine de retard sur le planning initial.
+    const late = task({ status: "done", baseline_start: "2026-10-13", baseline_end: "2026-10-16", planned_end: "2026-10-20", done_on: "2026-10-23", baseline_frozen_at: "2026-09-22T16:00:00Z" });
+    expect(slip(late, today)).toBe(7);
+    expect(baselineOf(late)).toEqual({ start: D("2026-10-13"), end: D("2026-10-16") });
+    expect(baselineOf(task({}))).toBeNull();
+    expect(frozenAt([task({}), late, task({ baseline_frozen_at: "2026-09-23T08:00:00Z" })])).toBe("2026-09-22T16:00:00Z");
+    expect(frozenAt([task({})])).toBeNull();
+    // Le planning initial élargit l'échelle.
+    expect(toIso(timeline([task({ baseline_start: "2026-08-31" })], {}, today).start)).toBe("2026-08-31");
   });
 });
