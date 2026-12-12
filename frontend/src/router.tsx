@@ -23,6 +23,8 @@ const TracePage = lazy(() => import("./pages/TracePage"));
 const GridsPage = lazy(() => import("./pages/GridsPage"));
 const GridPage = lazy(() => import("./pages/GridPage"));
 const ProgressionPage = lazy(() => import("./pages/ProgressionPage"));
+const FinalsPage = lazy(() => import("./pages/FinalsPage"));
+const FinalPage = lazy(() => import("./pages/FinalPage"));
 
 export const routes: RouteObject[] = [
   {
@@ -38,6 +40,8 @@ export const routes: RouteObject[] = [
       { path: "pae", element: <PaePage /> },
       { path: "pae/:uuid", element: <PortfolioPage /> },
       { path: "progression", element: <ProgressionPage /> },
+      { path: "pae-final", element: <FinalsPage /> },
+      { path: "pae-final/:uuid", element: <FinalPage /> },
       { path: "preuves/:uuid", element: <ProofPage /> },
       { path: "preuves-a-examiner", element: <ProofReviewPage /> },
       { path: "situations/:uuid/evaluations/:student", element: <AssessmentPage /> },

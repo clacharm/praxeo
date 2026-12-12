@@ -76,9 +76,23 @@ export function AppShell() {
                   </NavLink>
                 </li>
               )}
+              {me?.is_student && (
+                <li>
+                  <NavLink to="/pae-final" className={NAV_LINK}>
+                    PAÉ final
+                  </NavLink>
+                </li>
+              )}
               {hasRole && (
                 <li>
                   <ProofsLink className={NAV_LINK} />
+                </li>
+              )}
+              {hasRole && (
+                <li>
+                  <NavLink to="/pae-final" className={NAV_LINK}>
+                    PAÉ finaux
+                  </NavLink>
                 </li>
               )}
               {writesGrids && (
