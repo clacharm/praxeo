@@ -28,6 +28,10 @@ import type {
   Connector,
   Enrollment,
   Film,
+  FinalPortfolio,
+  FinalRequest,
+  FinalRosterEntry,
+  FinalTarget,
   FollowedGroup,
   FollowedGroupsWrite,
   FreezePlan,
@@ -52,6 +56,7 @@ import type {
   PatchedAssessmentWrite,
   PatchedCompetenceEdit,
   PatchedComponentEdit,
+  PatchedFinalRequest,
   PatchedGrid,
   PatchedGridVersion,
   PatchedLevelEdit,
@@ -76,6 +81,7 @@ import type {
   Review,
   Revoke,
   RosterEntry,
+  SavePart,
   Semester,
   Situation,
   StudentImportRequest,
@@ -93,11 +99,14 @@ import type {
   TraceCreate,
   TraceOwner,
   TrackEdit,
+  Unlock,
+  UnlockStudent,
   V1AssessmentsAssessorsListParams,
   V1AssessmentsFilmRetrieveParams,
   V1AssessmentsListParams,
   V1AssessmentsRosterListParams,
   V1EnrollmentsListParams,
+  V1FinalsListParams,
   V1GridVersionsInEffectRetrieveParams,
   V1GridsListParams,
   V1PortfoliosExportRetrieve503,
@@ -1892,6 +1901,1241 @@ export function useV1FilesThumbRetrieve<TData = Awaited<ReturnType<typeof v1File
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1FilesThumbRetrieveQueryOptions(sha,size,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Demandes de PAÉ final : le directeur des études choisit le semestre, les compétences et l'échéance.
+ */
+export const v1FinalRequestsList = (
+
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<FinalRequest[]>(
+      {url: `/api/v1/final-requests/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1FinalRequestsListQueryKey = () => {
+    return [
+    `/api/v1/final-requests/`
+    ] as const;
+    }
+
+
+export const getV1FinalRequestsListQueryOptions = <TData = Awaited<ReturnType<typeof v1FinalRequestsList>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1FinalRequestsListQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1FinalRequestsList>>> = ({ signal }) => v1FinalRequestsList(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1FinalRequestsListQueryResult = NonNullable<Awaited<ReturnType<typeof v1FinalRequestsList>>>
+export type V1FinalRequestsListQueryError = ErrorType<unknown>
+
+
+/** Demandes de PAÉ final : le directeur des études choisit le semestre, les compétences et l'échéance. */
+export function useV1FinalRequestsList<TData = Awaited<ReturnType<typeof v1FinalRequestsList>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalRequestsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalRequestsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Demandes de PAÉ final : le directeur des études choisit le semestre, les compétences et l'échéance. */
+export function useV1FinalRequestsList<TData = Awaited<ReturnType<typeof v1FinalRequestsList>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalRequestsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalRequestsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Demandes de PAÉ final : le directeur des études choisit le semestre, les compétences et l'échéance. */
+export function useV1FinalRequestsList<TData = Awaited<ReturnType<typeof v1FinalRequestsList>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Demandes de PAÉ final : le directeur des études choisit le semestre, les compétences et l'échéance. */
+export function useV1FinalRequestsList<TData = Awaited<ReturnType<typeof v1FinalRequestsList>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1FinalRequestsListQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Demandes de PAÉ final : le directeur des études choisit le semestre, les compétences et l'échéance.
+ */
+export const v1FinalRequestsCreate = (
+    finalRequest: NonReadonly<FinalRequest>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<FinalRequest>(
+      {url: `/api/v1/final-requests/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: finalRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1FinalRequestsCreateQueryKey = (finalRequest?: NonReadonly<FinalRequest>,) => {
+    return [
+    'POST', `/api/v1/final-requests/`, finalRequest
+    ] as const;
+    }
+
+
+export const getV1FinalRequestsCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1FinalRequestsCreate>>, TError = ErrorType<unknown>>(finalRequest: NonReadonly<FinalRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1FinalRequestsCreateQueryKey(finalRequest);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1FinalRequestsCreate>>> = ({ signal }) => v1FinalRequestsCreate(finalRequest, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1FinalRequestsCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1FinalRequestsCreate>>>
+export type V1FinalRequestsCreateQueryError = ErrorType<unknown>
+
+
+/** Demandes de PAÉ final : le directeur des études choisit le semestre, les compétences et l'échéance. */
+export function useV1FinalRequestsCreate<TData = Awaited<ReturnType<typeof v1FinalRequestsCreate>>, TError = ErrorType<unknown>>(
+ finalRequest: NonReadonly<FinalRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalRequestsCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalRequestsCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Demandes de PAÉ final : le directeur des études choisit le semestre, les compétences et l'échéance. */
+export function useV1FinalRequestsCreate<TData = Awaited<ReturnType<typeof v1FinalRequestsCreate>>, TError = ErrorType<unknown>>(
+ finalRequest: NonReadonly<FinalRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalRequestsCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalRequestsCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Demandes de PAÉ final : le directeur des études choisit le semestre, les compétences et l'échéance. */
+export function useV1FinalRequestsCreate<TData = Awaited<ReturnType<typeof v1FinalRequestsCreate>>, TError = ErrorType<unknown>>(
+ finalRequest: NonReadonly<FinalRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Demandes de PAÉ final : le directeur des études choisit le semestre, les compétences et l'échéance. */
+export function useV1FinalRequestsCreate<TData = Awaited<ReturnType<typeof v1FinalRequestsCreate>>, TError = ErrorType<unknown>>(
+ finalRequest: NonReadonly<FinalRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1FinalRequestsCreateQueryOptions(finalRequest,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Demandes de PAÉ final : le directeur des études choisit le semestre, les compétences et l'échéance.
+ */
+export const v1FinalRequestsRetrieve = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<FinalRequest>(
+      {url: `/api/v1/final-requests/${uuid}/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1FinalRequestsRetrieveQueryKey = (uuid: string,) => {
+    return [
+    `/api/v1/final-requests/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1FinalRequestsRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1FinalRequestsRetrieve>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1FinalRequestsRetrieveQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1FinalRequestsRetrieve>>> = ({ signal }) => v1FinalRequestsRetrieve(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1FinalRequestsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1FinalRequestsRetrieve>>>
+export type V1FinalRequestsRetrieveQueryError = ErrorType<unknown>
+
+
+/** Demandes de PAÉ final : le directeur des études choisit le semestre, les compétences et l'échéance. */
+export function useV1FinalRequestsRetrieve<TData = Awaited<ReturnType<typeof v1FinalRequestsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalRequestsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalRequestsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Demandes de PAÉ final : le directeur des études choisit le semestre, les compétences et l'échéance. */
+export function useV1FinalRequestsRetrieve<TData = Awaited<ReturnType<typeof v1FinalRequestsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalRequestsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalRequestsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Demandes de PAÉ final : le directeur des études choisit le semestre, les compétences et l'échéance. */
+export function useV1FinalRequestsRetrieve<TData = Awaited<ReturnType<typeof v1FinalRequestsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Demandes de PAÉ final : le directeur des études choisit le semestre, les compétences et l'échéance. */
+export function useV1FinalRequestsRetrieve<TData = Awaited<ReturnType<typeof v1FinalRequestsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1FinalRequestsRetrieveQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Demandes de PAÉ final : le directeur des études choisit le semestre, les compétences et l'échéance.
+ */
+export const v1FinalRequestsPartialUpdate = (
+    uuid: string,
+    patchedFinalRequest?: NonReadonly<PatchedFinalRequest>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<FinalRequest>(
+      {url: `/api/v1/final-requests/${uuid}/`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: patchedFinalRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1FinalRequestsPartialUpdateQueryKey = (uuid: string,
+    patchedFinalRequest?: NonReadonly<PatchedFinalRequest>,) => {
+    return [
+    'PATCH', `/api/v1/final-requests/${uuid}/`, patchedFinalRequest
+    ] as const;
+    }
+
+
+export const getV1FinalRequestsPartialUpdateQueryOptions = <TData = Awaited<ReturnType<typeof v1FinalRequestsPartialUpdate>>, TError = ErrorType<unknown>>(uuid: string,
+    patchedFinalRequest?: NonReadonly<PatchedFinalRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1FinalRequestsPartialUpdateQueryKey(uuid,patchedFinalRequest);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1FinalRequestsPartialUpdate>>> = ({ signal }) => v1FinalRequestsPartialUpdate(uuid,patchedFinalRequest, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsPartialUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1FinalRequestsPartialUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof v1FinalRequestsPartialUpdate>>>
+export type V1FinalRequestsPartialUpdateQueryError = ErrorType<unknown>
+
+
+/** Demandes de PAÉ final : le directeur des études choisit le semestre, les compétences et l'échéance. */
+export function useV1FinalRequestsPartialUpdate<TData = Awaited<ReturnType<typeof v1FinalRequestsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedFinalRequest: undefined |  NonReadonly<PatchedFinalRequest>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsPartialUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalRequestsPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalRequestsPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Demandes de PAÉ final : le directeur des études choisit le semestre, les compétences et l'échéance. */
+export function useV1FinalRequestsPartialUpdate<TData = Awaited<ReturnType<typeof v1FinalRequestsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedFinalRequest?: NonReadonly<PatchedFinalRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsPartialUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalRequestsPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalRequestsPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Demandes de PAÉ final : le directeur des études choisit le semestre, les compétences et l'échéance. */
+export function useV1FinalRequestsPartialUpdate<TData = Awaited<ReturnType<typeof v1FinalRequestsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedFinalRequest?: NonReadonly<PatchedFinalRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Demandes de PAÉ final : le directeur des études choisit le semestre, les compétences et l'échéance. */
+export function useV1FinalRequestsPartialUpdate<TData = Awaited<ReturnType<typeof v1FinalRequestsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedFinalRequest?: NonReadonly<PatchedFinalRequest>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1FinalRequestsPartialUpdateQueryOptions(uuid,patchedFinalRequest,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Demandes de PAÉ final : le directeur des études choisit le semestre, les compétences et l'échéance.
+ */
+export const v1FinalRequestsDestroy = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<void>(
+      {url: `/api/v1/final-requests/${uuid}/`, method: 'DELETE', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1FinalRequestsDestroyQueryKey = (uuid: string,) => {
+    return [
+    'DELETE', `/api/v1/final-requests/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1FinalRequestsDestroyQueryOptions = <TData = Awaited<ReturnType<typeof v1FinalRequestsDestroy>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1FinalRequestsDestroyQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1FinalRequestsDestroy>>> = ({ signal }) => v1FinalRequestsDestroy(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsDestroy>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1FinalRequestsDestroyQueryResult = NonNullable<Awaited<ReturnType<typeof v1FinalRequestsDestroy>>>
+export type V1FinalRequestsDestroyQueryError = ErrorType<unknown>
+
+
+/** Demandes de PAÉ final : le directeur des études choisit le semestre, les compétences et l'échéance. */
+export function useV1FinalRequestsDestroy<TData = Awaited<ReturnType<typeof v1FinalRequestsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsDestroy>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalRequestsDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalRequestsDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Demandes de PAÉ final : le directeur des études choisit le semestre, les compétences et l'échéance. */
+export function useV1FinalRequestsDestroy<TData = Awaited<ReturnType<typeof v1FinalRequestsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsDestroy>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalRequestsDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalRequestsDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Demandes de PAÉ final : le directeur des études choisit le semestre, les compétences et l'échéance. */
+export function useV1FinalRequestsDestroy<TData = Awaited<ReturnType<typeof v1FinalRequestsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Demandes de PAÉ final : le directeur des études choisit le semestre, les compétences et l'échéance. */
+export function useV1FinalRequestsDestroy<TData = Awaited<ReturnType<typeof v1FinalRequestsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1FinalRequestsDestroyQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Étudiants du semestre que le lecteur suit, et où en est leur PAÉ final.
+ */
+export const v1FinalRequestsRosterList = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<FinalRosterEntry[]>(
+      {url: `/api/v1/final-requests/${uuid}/roster/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1FinalRequestsRosterListQueryKey = (uuid: string,) => {
+    return [
+    `/api/v1/final-requests/${uuid}/roster/`
+    ] as const;
+    }
+
+
+export const getV1FinalRequestsRosterListQueryOptions = <TData = Awaited<ReturnType<typeof v1FinalRequestsRosterList>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsRosterList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1FinalRequestsRosterListQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1FinalRequestsRosterList>>> = ({ signal }) => v1FinalRequestsRosterList(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsRosterList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1FinalRequestsRosterListQueryResult = NonNullable<Awaited<ReturnType<typeof v1FinalRequestsRosterList>>>
+export type V1FinalRequestsRosterListQueryError = ErrorType<unknown>
+
+
+/** Étudiants du semestre que le lecteur suit, et où en est leur PAÉ final. */
+export function useV1FinalRequestsRosterList<TData = Awaited<ReturnType<typeof v1FinalRequestsRosterList>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsRosterList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalRequestsRosterList>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalRequestsRosterList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Étudiants du semestre que le lecteur suit, et où en est leur PAÉ final. */
+export function useV1FinalRequestsRosterList<TData = Awaited<ReturnType<typeof v1FinalRequestsRosterList>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsRosterList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalRequestsRosterList>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalRequestsRosterList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Étudiants du semestre que le lecteur suit, et où en est leur PAÉ final. */
+export function useV1FinalRequestsRosterList<TData = Awaited<ReturnType<typeof v1FinalRequestsRosterList>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsRosterList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Étudiants du semestre que le lecteur suit, et où en est leur PAÉ final. */
+export function useV1FinalRequestsRosterList<TData = Awaited<ReturnType<typeof v1FinalRequestsRosterList>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsRosterList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1FinalRequestsRosterListQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Débloque le PAÉ final d'un étudiant, même pas commencé : il reçoit sa propre échéance.
+ */
+export const v1FinalRequestsUnlockCreate = (
+    uuid: string,
+    unlockStudent: UnlockStudent,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<FinalPortfolio>(
+      {url: `/api/v1/final-requests/${uuid}/unlock/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: unlockStudent, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1FinalRequestsUnlockCreateQueryKey = (uuid: string,
+    unlockStudent?: UnlockStudent,) => {
+    return [
+    'POST', `/api/v1/final-requests/${uuid}/unlock/`, unlockStudent
+    ] as const;
+    }
+
+
+export const getV1FinalRequestsUnlockCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1FinalRequestsUnlockCreate>>, TError = ErrorType<unknown>>(uuid: string,
+    unlockStudent: UnlockStudent, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsUnlockCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1FinalRequestsUnlockCreateQueryKey(uuid,unlockStudent);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1FinalRequestsUnlockCreate>>> = ({ signal }) => v1FinalRequestsUnlockCreate(uuid,unlockStudent, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsUnlockCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1FinalRequestsUnlockCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1FinalRequestsUnlockCreate>>>
+export type V1FinalRequestsUnlockCreateQueryError = ErrorType<unknown>
+
+
+/** Débloque le PAÉ final d'un étudiant, même pas commencé : il reçoit sa propre échéance. */
+export function useV1FinalRequestsUnlockCreate<TData = Awaited<ReturnType<typeof v1FinalRequestsUnlockCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    unlockStudent: UnlockStudent, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsUnlockCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalRequestsUnlockCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalRequestsUnlockCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Débloque le PAÉ final d'un étudiant, même pas commencé : il reçoit sa propre échéance. */
+export function useV1FinalRequestsUnlockCreate<TData = Awaited<ReturnType<typeof v1FinalRequestsUnlockCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    unlockStudent: UnlockStudent, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsUnlockCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalRequestsUnlockCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalRequestsUnlockCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Débloque le PAÉ final d'un étudiant, même pas commencé : il reçoit sa propre échéance. */
+export function useV1FinalRequestsUnlockCreate<TData = Awaited<ReturnType<typeof v1FinalRequestsUnlockCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    unlockStudent: UnlockStudent, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsUnlockCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Débloque le PAÉ final d'un étudiant, même pas commencé : il reçoit sa propre échéance. */
+export function useV1FinalRequestsUnlockCreate<TData = Awaited<ReturnType<typeof v1FinalRequestsUnlockCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    unlockStudent: UnlockStudent, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsUnlockCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1FinalRequestsUnlockCreateQueryOptions(uuid,unlockStudent,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Semestres où le lecteur peut demander un PAÉ final, avec les compétences de leur référentiel.
+ */
+export const v1FinalRequestsTargetsList = (
+
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<FinalTarget[]>(
+      {url: `/api/v1/final-requests/targets/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1FinalRequestsTargetsListQueryKey = () => {
+    return [
+    `/api/v1/final-requests/targets/`
+    ] as const;
+    }
+
+
+export const getV1FinalRequestsTargetsListQueryOptions = <TData = Awaited<ReturnType<typeof v1FinalRequestsTargetsList>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsTargetsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1FinalRequestsTargetsListQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1FinalRequestsTargetsList>>> = ({ signal }) => v1FinalRequestsTargetsList(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsTargetsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1FinalRequestsTargetsListQueryResult = NonNullable<Awaited<ReturnType<typeof v1FinalRequestsTargetsList>>>
+export type V1FinalRequestsTargetsListQueryError = ErrorType<unknown>
+
+
+/** Semestres où le lecteur peut demander un PAÉ final, avec les compétences de leur référentiel. */
+export function useV1FinalRequestsTargetsList<TData = Awaited<ReturnType<typeof v1FinalRequestsTargetsList>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsTargetsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalRequestsTargetsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalRequestsTargetsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Semestres où le lecteur peut demander un PAÉ final, avec les compétences de leur référentiel. */
+export function useV1FinalRequestsTargetsList<TData = Awaited<ReturnType<typeof v1FinalRequestsTargetsList>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsTargetsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalRequestsTargetsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalRequestsTargetsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Semestres où le lecteur peut demander un PAÉ final, avec les compétences de leur référentiel. */
+export function useV1FinalRequestsTargetsList<TData = Awaited<ReturnType<typeof v1FinalRequestsTargetsList>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsTargetsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Semestres où le lecteur peut demander un PAÉ final, avec les compétences de leur référentiel. */
+export function useV1FinalRequestsTargetsList<TData = Awaited<ReturnType<typeof v1FinalRequestsTargetsList>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalRequestsTargetsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1FinalRequestsTargetsListQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * PAÉ finaux : l'étudiant rédige le sien et le remet ; qui suit son PAÉ le lit et peut le débloquer.
+ */
+export const v1FinalsList = (
+    params?: V1FinalsListParams,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<FinalPortfolio[]>(
+      {url: `/api/v1/finals/`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1FinalsListQueryKey = (params?: V1FinalsListParams,) => {
+    return [
+    `/api/v1/finals/`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getV1FinalsListQueryOptions = <TData = Awaited<ReturnType<typeof v1FinalsList>>, TError = ErrorType<unknown>>(params?: V1FinalsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1FinalsListQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1FinalsList>>> = ({ signal }) => v1FinalsList(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1FinalsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1FinalsListQueryResult = NonNullable<Awaited<ReturnType<typeof v1FinalsList>>>
+export type V1FinalsListQueryError = ErrorType<unknown>
+
+
+/** PAÉ finaux : l'étudiant rédige le sien et le remet ; qui suit son PAÉ le lit et peut le débloquer. */
+export function useV1FinalsList<TData = Awaited<ReturnType<typeof v1FinalsList>>, TError = ErrorType<unknown>>(
+ params: undefined |  V1FinalsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** PAÉ finaux : l'étudiant rédige le sien et le remet ; qui suit son PAÉ le lit et peut le débloquer. */
+export function useV1FinalsList<TData = Awaited<ReturnType<typeof v1FinalsList>>, TError = ErrorType<unknown>>(
+ params?: V1FinalsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** PAÉ finaux : l'étudiant rédige le sien et le remet ; qui suit son PAÉ le lit et peut le débloquer. */
+export function useV1FinalsList<TData = Awaited<ReturnType<typeof v1FinalsList>>, TError = ErrorType<unknown>>(
+ params?: V1FinalsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** PAÉ finaux : l'étudiant rédige le sien et le remet ; qui suit son PAÉ le lit et peut le débloquer. */
+export function useV1FinalsList<TData = Awaited<ReturnType<typeof v1FinalsList>>, TError = ErrorType<unknown>>(
+ params?: V1FinalsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1FinalsListQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * PAÉ finaux : l'étudiant rédige le sien et le remet ; qui suit son PAÉ le lit et peut le débloquer.
+ */
+export const v1FinalsRetrieve = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<FinalPortfolio>(
+      {url: `/api/v1/finals/${uuid}/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1FinalsRetrieveQueryKey = (uuid: string,) => {
+    return [
+    `/api/v1/finals/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1FinalsRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1FinalsRetrieve>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1FinalsRetrieveQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1FinalsRetrieve>>> = ({ signal }) => v1FinalsRetrieve(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1FinalsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1FinalsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1FinalsRetrieve>>>
+export type V1FinalsRetrieveQueryError = ErrorType<unknown>
+
+
+/** PAÉ finaux : l'étudiant rédige le sien et le remet ; qui suit son PAÉ le lit et peut le débloquer. */
+export function useV1FinalsRetrieve<TData = Awaited<ReturnType<typeof v1FinalsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** PAÉ finaux : l'étudiant rédige le sien et le remet ; qui suit son PAÉ le lit et peut le débloquer. */
+export function useV1FinalsRetrieve<TData = Awaited<ReturnType<typeof v1FinalsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** PAÉ finaux : l'étudiant rédige le sien et le remet ; qui suit son PAÉ le lit et peut le débloquer. */
+export function useV1FinalsRetrieve<TData = Awaited<ReturnType<typeof v1FinalsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** PAÉ finaux : l'étudiant rédige le sien et le remet ; qui suit son PAÉ le lit et peut le débloquer. */
+export function useV1FinalsRetrieve<TData = Awaited<ReturnType<typeof v1FinalsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1FinalsRetrieveQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * L'étudiant enregistre le texte d'une partie, tant que son PAÉ final est ouvert.
+ */
+export const v1FinalsSavePartCreate = (
+    uuid: string,
+    savePart: SavePart,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<FinalPortfolio>(
+      {url: `/api/v1/finals/${uuid}/save-part/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: savePart, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1FinalsSavePartCreateQueryKey = (uuid: string,
+    savePart?: SavePart,) => {
+    return [
+    'POST', `/api/v1/finals/${uuid}/save-part/`, savePart
+    ] as const;
+    }
+
+
+export const getV1FinalsSavePartCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1FinalsSavePartCreate>>, TError = ErrorType<unknown>>(uuid: string,
+    savePart: SavePart, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsSavePartCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1FinalsSavePartCreateQueryKey(uuid,savePart);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1FinalsSavePartCreate>>> = ({ signal }) => v1FinalsSavePartCreate(uuid,savePart, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1FinalsSavePartCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1FinalsSavePartCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1FinalsSavePartCreate>>>
+export type V1FinalsSavePartCreateQueryError = ErrorType<unknown>
+
+
+/** L'étudiant enregistre le texte d'une partie, tant que son PAÉ final est ouvert. */
+export function useV1FinalsSavePartCreate<TData = Awaited<ReturnType<typeof v1FinalsSavePartCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    savePart: SavePart, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsSavePartCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalsSavePartCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalsSavePartCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** L'étudiant enregistre le texte d'une partie, tant que son PAÉ final est ouvert. */
+export function useV1FinalsSavePartCreate<TData = Awaited<ReturnType<typeof v1FinalsSavePartCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    savePart: SavePart, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsSavePartCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalsSavePartCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalsSavePartCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** L'étudiant enregistre le texte d'une partie, tant que son PAÉ final est ouvert. */
+export function useV1FinalsSavePartCreate<TData = Awaited<ReturnType<typeof v1FinalsSavePartCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    savePart: SavePart, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsSavePartCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** L'étudiant enregistre le texte d'une partie, tant que son PAÉ final est ouvert. */
+export function useV1FinalsSavePartCreate<TData = Awaited<ReturnType<typeof v1FinalsSavePartCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    savePart: SavePart, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsSavePartCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1FinalsSavePartCreateQueryOptions(uuid,savePart,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Remise : le document est figé (instantané), il ne se modifie plus sauf déblocage.
+ */
+export const v1FinalsSubmitCreate = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<FinalPortfolio>(
+      {url: `/api/v1/finals/${uuid}/submit/`, method: 'POST', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1FinalsSubmitCreateQueryKey = (uuid: string,) => {
+    return [
+    'POST', `/api/v1/finals/${uuid}/submit/`
+    ] as const;
+    }
+
+
+export const getV1FinalsSubmitCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1FinalsSubmitCreate>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsSubmitCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1FinalsSubmitCreateQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1FinalsSubmitCreate>>> = ({ signal }) => v1FinalsSubmitCreate(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1FinalsSubmitCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1FinalsSubmitCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1FinalsSubmitCreate>>>
+export type V1FinalsSubmitCreateQueryError = ErrorType<unknown>
+
+
+/** Remise : le document est figé (instantané), il ne se modifie plus sauf déblocage. */
+export function useV1FinalsSubmitCreate<TData = Awaited<ReturnType<typeof v1FinalsSubmitCreate>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsSubmitCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalsSubmitCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalsSubmitCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Remise : le document est figé (instantané), il ne se modifie plus sauf déblocage. */
+export function useV1FinalsSubmitCreate<TData = Awaited<ReturnType<typeof v1FinalsSubmitCreate>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsSubmitCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalsSubmitCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalsSubmitCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Remise : le document est figé (instantané), il ne se modifie plus sauf déblocage. */
+export function useV1FinalsSubmitCreate<TData = Awaited<ReturnType<typeof v1FinalsSubmitCreate>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsSubmitCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Remise : le document est figé (instantané), il ne se modifie plus sauf déblocage. */
+export function useV1FinalsSubmitCreate<TData = Awaited<ReturnType<typeof v1FinalsSubmitCreate>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsSubmitCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1FinalsSubmitCreateQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Le directeur des études ou le référent PAÉ de l'étudiant lui donne une nouvelle échéance.
+ */
+export const v1FinalsUnlockCreate = (
+    uuid: string,
+    unlock: Unlock,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<FinalPortfolio>(
+      {url: `/api/v1/finals/${uuid}/unlock/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: unlock, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1FinalsUnlockCreateQueryKey = (uuid: string,
+    unlock?: Unlock,) => {
+    return [
+    'POST', `/api/v1/finals/${uuid}/unlock/`, unlock
+    ] as const;
+    }
+
+
+export const getV1FinalsUnlockCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1FinalsUnlockCreate>>, TError = ErrorType<unknown>>(uuid: string,
+    unlock: Unlock, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsUnlockCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1FinalsUnlockCreateQueryKey(uuid,unlock);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1FinalsUnlockCreate>>> = ({ signal }) => v1FinalsUnlockCreate(uuid,unlock, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1FinalsUnlockCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1FinalsUnlockCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1FinalsUnlockCreate>>>
+export type V1FinalsUnlockCreateQueryError = ErrorType<unknown>
+
+
+/** Le directeur des études ou le référent PAÉ de l'étudiant lui donne une nouvelle échéance. */
+export function useV1FinalsUnlockCreate<TData = Awaited<ReturnType<typeof v1FinalsUnlockCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    unlock: Unlock, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsUnlockCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalsUnlockCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalsUnlockCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Le directeur des études ou le référent PAÉ de l'étudiant lui donne une nouvelle échéance. */
+export function useV1FinalsUnlockCreate<TData = Awaited<ReturnType<typeof v1FinalsUnlockCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    unlock: Unlock, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsUnlockCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1FinalsUnlockCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1FinalsUnlockCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Le directeur des études ou le référent PAÉ de l'étudiant lui donne une nouvelle échéance. */
+export function useV1FinalsUnlockCreate<TData = Awaited<ReturnType<typeof v1FinalsUnlockCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    unlock: Unlock, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsUnlockCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Le directeur des études ou le référent PAÉ de l'étudiant lui donne une nouvelle échéance. */
+export function useV1FinalsUnlockCreate<TData = Awaited<ReturnType<typeof v1FinalsUnlockCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    unlock: Unlock, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1FinalsUnlockCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1FinalsUnlockCreateQueryOptions(uuid,unlock,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

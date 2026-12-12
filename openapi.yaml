@@ -503,6 +503,353 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/v1/final-requests/:
+    get:
+      operationId: v1_final_requests_list
+      description: 'Demandes de PAÉ final : le directeur des études choisit le semestre,
+        les compétences et l''échéance.'
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FinalRequest'
+          description: ''
+    post:
+      operationId: v1_final_requests_create
+      description: 'Demandes de PAÉ final : le directeur des études choisit le semestre,
+        les compétences et l''échéance.'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinalRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FinalRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FinalRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinalRequest'
+          description: ''
+  /api/v1/final-requests/{uuid}/:
+    get:
+      operationId: v1_final_requests_retrieve
+      description: 'Demandes de PAÉ final : le directeur des études choisit le semestre,
+        les compétences et l''échéance.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) demande de PAÉ final.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinalRequest'
+          description: ''
+    patch:
+      operationId: v1_final_requests_partial_update
+      description: 'Demandes de PAÉ final : le directeur des études choisit le semestre,
+        les compétences et l''échéance.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) demande de PAÉ final.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedFinalRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedFinalRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedFinalRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinalRequest'
+          description: ''
+    delete:
+      operationId: v1_final_requests_destroy
+      description: 'Demandes de PAÉ final : le directeur des études choisit le semestre,
+        les compétences et l''échéance.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) demande de PAÉ final.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/final-requests/{uuid}/roster/:
+    get:
+      operationId: v1_final_requests_roster_list
+      description: Étudiants du semestre que le lecteur suit, et où en est leur PAÉ
+        final.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) demande de PAÉ final.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FinalRosterEntry'
+          description: ''
+  /api/v1/final-requests/{uuid}/unlock/:
+    post:
+      operationId: v1_final_requests_unlock_create
+      description: 'Débloque le PAÉ final d''un étudiant, même pas commencé : il reçoit
+        sa propre échéance.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) demande de PAÉ final.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UnlockStudent'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UnlockStudent'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UnlockStudent'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinalPortfolio'
+          description: ''
+  /api/v1/final-requests/targets/:
+    get:
+      operationId: v1_final_requests_targets_list
+      description: Semestres où le lecteur peut demander un PAÉ final, avec les compétences
+        de leur référentiel.
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FinalTarget'
+          description: ''
+  /api/v1/finals/:
+    get:
+      operationId: v1_finals_list
+      description: 'PAÉ finaux : l''étudiant rédige le sien et le remet ; qui suit
+        son PAÉ le lit et peut le débloquer.'
+      parameters:
+      - in: query
+        name: request
+        schema:
+          type: string
+          format: uuid
+        description: Demande
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FinalPortfolio'
+          description: ''
+  /api/v1/finals/{uuid}/:
+    get:
+      operationId: v1_finals_retrieve
+      description: 'PAÉ finaux : l''étudiant rédige le sien et le remet ; qui suit
+        son PAÉ le lit et peut le débloquer.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) PAÉ final.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinalPortfolio'
+          description: ''
+  /api/v1/finals/{uuid}/save-part/:
+    post:
+      operationId: v1_finals_save_part_create
+      description: L'étudiant enregistre le texte d'une partie, tant que son PAÉ final
+        est ouvert.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) PAÉ final.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SavePart'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SavePart'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SavePart'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinalPortfolio'
+          description: ''
+  /api/v1/finals/{uuid}/submit/:
+    post:
+      operationId: v1_finals_submit_create
+      description: 'Remise : le document est figé (instantané), il ne se modifie plus
+        sauf déblocage.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) PAÉ final.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinalPortfolio'
+          description: ''
+  /api/v1/finals/{uuid}/unlock/:
+    post:
+      operationId: v1_finals_unlock_create
+      description: Le directeur des études ou le référent PAÉ de l'étudiant lui donne
+        une nouvelle échéance.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) PAÉ final.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Unlock'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Unlock'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Unlock'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinalPortfolio'
+          description: ''
   /api/v1/grid-versions/{uuid}/:
     get:
       operationId: v1_grid_versions_retrieve
@@ -3812,6 +4159,310 @@ components:
       required:
       - level
       - outcome
+    FinalCompetence:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        number:
+          type: integer
+          readOnly: true
+          title: Numéro
+        short_name:
+          type: string
+          readOnly: true
+          title: Nom court
+        name:
+          type: string
+          readOnly: true
+          title: Intitulé
+        track:
+          type: string
+          readOnly: true
+          nullable: true
+      required:
+      - name
+      - number
+      - short_name
+      - track
+      - uuid
+    FinalEvent:
+      type: object
+      properties:
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/FinalEventKindEnum'
+          readOnly: true
+        author:
+          allOf:
+          - $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+          nullable: true
+        at:
+          type: string
+          format: date-time
+          readOnly: true
+        until:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Débloqué jusqu'au
+        comment:
+          type: string
+          readOnly: true
+      required:
+      - at
+      - author
+      - comment
+      - kind
+      - until
+    FinalEventKindEnum:
+      enum:
+      - submitted
+      - unlocked
+      type: string
+      description: |-
+        * `submitted` - Remis
+        * `unlocked` - Débloqué
+    FinalPart:
+      type: object
+      properties:
+        competence:
+          allOf:
+          - $ref: '#/components/schemas/FinalCompetence'
+          readOnly: true
+        order:
+          type: integer
+          readOnly: true
+          title: Ordre
+        text:
+          type: string
+          readOnly: true
+          title: Texte
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - competence
+      - order
+      - text
+      - updated_at
+    FinalPortfolio:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        request:
+          allOf:
+          - $ref: '#/components/schemas/FinalRequestRef'
+          readOnly: true
+        student:
+          allOf:
+          - $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+        state:
+          allOf:
+          - $ref: '#/components/schemas/FinalPortfolioStateEnum'
+          readOnly: true
+          title: État
+        submitted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Remis le
+        extended_until:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Débloqué jusqu'au
+          description: Échéance propre à l'étudiant, après un déblocage.
+        deadline:
+          type: string
+          format: date-time
+          readOnly: true
+        is_open:
+          type: boolean
+          readOnly: true
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinalPart'
+          readOnly: true
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinalEvent'
+          readOnly: true
+        can_edit:
+          type: boolean
+          readOnly: true
+        can_unlock:
+          type: boolean
+          readOnly: true
+      required:
+      - can_edit
+      - can_unlock
+      - deadline
+      - events
+      - extended_until
+      - is_open
+      - parts
+      - request
+      - state
+      - student
+      - submitted_at
+      - uuid
+    FinalPortfolioStateEnum:
+      enum:
+      - draft
+      - submitted
+      type: string
+      description: |-
+        * `draft` - En cours
+        * `submitted` - Remis
+    FinalRequest:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        semester:
+          type: string
+          format: uuid
+        semester_label:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          title: Titre
+          maxLength: 120
+        instructions:
+          type: string
+          title: Consignes
+          maxLength: 5000
+        competences:
+          type: array
+          items:
+            type: string
+            format: uuid
+            writeOnly: true
+          writeOnly: true
+        competence_details:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinalCompetence'
+          readOnly: true
+        due_at:
+          type: string
+          format: date-time
+          title: Échéance
+        can_edit:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - can_edit
+      - competence_details
+      - competences
+      - created_at
+      - due_at
+      - semester
+      - semester_label
+      - uuid
+    FinalRequestRef:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+          title: Titre
+        instructions:
+          type: string
+          readOnly: true
+          title: Consignes
+        due_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Échéance
+      required:
+      - due_at
+      - instructions
+      - title
+      - uuid
+    FinalRosterEntry:
+      type: object
+      properties:
+        student:
+          $ref: '#/components/schemas/TraceOwner'
+        final:
+          type: string
+          format: uuid
+          nullable: true
+        status:
+          $ref: '#/components/schemas/FinalRosterEntryStatusEnum'
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+        deadline:
+          type: string
+          format: date-time
+        late:
+          type: boolean
+          description: Échéance passée sans remise.
+        can_unlock:
+          type: boolean
+      required:
+      - can_unlock
+      - deadline
+      - final
+      - late
+      - status
+      - student
+      - submitted_at
+    FinalRosterEntryStatusEnum:
+      enum:
+      - not_started
+      - draft
+      - submitted
+      type: string
+      description: |-
+        * `not_started` - Pas commencé
+        * `draft` - En cours
+        * `submitted` - Remis
+    FinalTarget:
+      type: object
+      properties:
+        semester:
+          type: string
+          format: uuid
+        name:
+          type: string
+        competences:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinalCompetence'
+      required:
+      - competences
+      - name
+      - semester
     FollowedGroup:
       type: object
       description: Groupe suivi, avec son semestre pour le regrouper à l'affichage.
@@ -5103,6 +5754,50 @@ components:
           - $ref: '#/components/schemas/SourceEnum'
           readOnly: true
           title: Provenance
+    PatchedFinalRequest:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        semester:
+          type: string
+          format: uuid
+        semester_label:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          title: Titre
+          maxLength: 120
+        instructions:
+          type: string
+          title: Consignes
+          maxLength: 5000
+        competences:
+          type: array
+          items:
+            type: string
+            format: uuid
+            writeOnly: true
+          writeOnly: true
+        competence_details:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinalCompetence'
+          readOnly: true
+        due_at:
+          type: string
+          format: date-time
+          title: Échéance
+        can_edit:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
     PatchedGrid:
       type: object
       description: |-
@@ -6597,6 +7292,18 @@ components:
       - proof_count
       - student
       - trace_count
+    SavePart:
+      type: object
+      properties:
+        competence:
+          type: string
+          format: uuid
+        text:
+          type: string
+          maxLength: 50000
+      required:
+      - competence
+      - text
     ScopeTypeEnum:
       enum:
       - semester
@@ -7730,6 +8437,36 @@ components:
       - programme
       - source
       - uuid
+    Unlock:
+      type: object
+      properties:
+        until:
+          type: string
+          format: date-time
+          description: Nouvelle échéance, propre à l'étudiant.
+        comment:
+          type: string
+          default: ''
+          maxLength: 2000
+      required:
+      - until
+    UnlockStudent:
+      type: object
+      properties:
+        until:
+          type: string
+          format: date-time
+          description: Nouvelle échéance, propre à l'étudiant.
+        comment:
+          type: string
+          default: ''
+          maxLength: 2000
+        student:
+          type: string
+          format: uuid
+      required:
+      - student
+      - until
   securitySchemes:
     cookieAuth:
       type: apiKey

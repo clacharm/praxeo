@@ -1,0 +1,28 @@
+from django.contrib import admin
+
+from .models import FinalEvent, FinalPart, FinalPortfolio, FinalRequest
+
+
+@admin.register(FinalRequest)
+class FinalRequestAdmin(admin.ModelAdmin[FinalRequest]):
+    list_display = ["title", "semester", "due_at"]
+    filter_horizontal = ["competences"]
+
+
+class FinalPartInline(admin.StackedInline[FinalPart, FinalPortfolio]):
+    model = FinalPart
+    extra = 0
+
+
+class FinalEventInline(admin.TabularInline[FinalEvent, FinalPortfolio]):
+    model = FinalEvent
+    extra = 0
+    readonly_fields = ["kind", "author", "at", "until", "comment"]
+    exclude = ["snapshot"]
+
+
+@admin.register(FinalPortfolio)
+class FinalPortfolioAdmin(admin.ModelAdmin[FinalPortfolio]):
+    list_display = ["student", "request", "state", "submitted_at", "extended_until"]
+    list_filter = ["state"]
+    inlines = [FinalPartInline, FinalEventInline]
