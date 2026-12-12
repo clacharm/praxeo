@@ -1,11 +1,12 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { createEvent, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Task } from "../../lib/api/generated/model";
+import type { Task, TaskMove } from "../../lib/api/generated/model";
 import { http } from "../../lib/http";
+import { column as columnOf, place } from "../../lib/logbook";
 import { createQueryClient } from "../../lib/queryClient";
 import { httpError, type RequestConfig } from "../../test/http";
 import { LogbookBoard } from "./LogbookBoard";
@@ -51,6 +52,16 @@ function mockApi(initial: Task[]) {
       tasks = [...tasks, created];
       return { data: created };
     }
+    const moved = /^\/api\/v1\/tasks\/([^/]+)\/move\/$/.exec(config.url ?? "");
+    if (moved && method === "POST") {
+      // Comme le serveur : la carte est posée au rang demandé, la colonne d'arrivée est renumérotée.
+      const { status, position } = config.data as TaskMove;
+      const uuid = moved[1] ?? "";
+      tasks = place(tasks, uuid, status, position).map((t) =>
+        t.uuid === uuid && status === "done" ? { ...t, done_on: "2026-12-11" } : t,
+      );
+      return { data: columnOf(tasks, status) };
+    }
     const m = /^\/api\/v1\/tasks\/([^/]+)\/$/.exec(config.url ?? "");
     if (m && method === "PATCH") {
       const fields = config.data as Partial<Task>;
@@ -95,7 +106,10 @@ describe("carnet de suivi", () => {
     expect(await within(column(/^En cours \(1\)/)).findByText("Choisir le capteur")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Fait → : Choisir le capteur" }));
     expect(await within(column(/^Fait \(1\)/)).findByText("faite le 11/12/2026")).toBeInTheDocument();
-    expect(calls.filter((c) => c.method?.toUpperCase() === "PATCH").map((c) => (c.data as Task).status)).toEqual(["doing", "done"]);
+    expect(calls.filter((c) => c.url?.endsWith("/move/")).map((c) => c.data)).toEqual([
+      { status: "doing", position: 0 },
+      { status: "done", position: 0 },
+    ]);
 
     await user.click(screen.getByRole("button", { name: "Reprendre : Piste Bluetooth" }));
     expect(await within(column(/^À faire \(1\)/)).findByText("Piste Bluetooth")).toBeInTheDocument();
@@ -111,6 +125,49 @@ describe("carnet de suivi", () => {
     fireEvent.dragOver(column(/^Piste abandonnée/), { dataTransfer });
     fireEvent.drop(column(/^Piste abandonnée/), { dataTransfer });
     expect(await within(column(/^Piste abandonnée \(1\)/)).findByText("Choisir le capteur")).toBeInTheDocument();
+  });
+
+  it("test_reordonner_les_cartes", async () => {
+    const user = userEvent.setup();
+    const calls = mockApi([
+      task("t1", "Choisir le capteur", "todo", { order: 0 }),
+      task("t2", "Câbler la carte", "todo", { order: 1 }),
+      task("t3", "Écrire le firmware", "doing", { order: 0, started_on: "2026-12-01" }),
+    ]);
+    renderBoard();
+    const titles = (name: RegExp) =>
+      within(column(name))
+        .getAllByRole("listitem")
+        .map((li) => li.querySelector("button")?.textContent)
+        .filter(Boolean);
+    await screen.findByText("Câbler la carte");
+
+    // Glisser « Câbler la carte » sur la moitié haute de « Écrire le firmware » : elle se pose au-dessus.
+    const data = new Map<string, string>();
+    const dataTransfer = { setData: (k: string, v: string) => data.set(k, v), getData: (k: string) => data.get(k) ?? "", effectAllowed: "" };
+    fireEvent.dragStart(screen.getByText("Câbler la carte").closest("li") as HTMLElement, { dataTransfer });
+    const target = screen.getByText("Écrire le firmware").closest("li") as HTMLElement;
+    const over = createEvent.dragOver(target, { dataTransfer });
+    Object.defineProperty(over, "clientY", { value: -1 }); // jsdom n'a pas de DragEvent : pas de clientY
+    fireEvent(target, over);
+    expect(within(column(/^En cours/)).getAllByRole("listitem", { hidden: true })[0]).toHaveAttribute("aria-hidden", "true"); // ligne d'insertion
+    fireEvent.drop(target, { dataTransfer });
+    await vi.waitFor(() => expect(titles(/^En cours/)).toEqual(["Câbler la carte", "Écrire le firmware"]));
+    expect(calls.find((c) => c.url?.endsWith("/move/"))?.data).toEqual({ status: "doing", position: 0 });
+
+    // Au clavier : descendre puis monter ; pas de « Monter » pour la première carte.
+    expect(screen.queryByRole("button", { name: "Monter : Câbler la carte" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Descendre : Câbler la carte" }));
+    await vi.waitFor(() => expect(titles(/^En cours/)).toEqual(["Écrire le firmware", "Câbler la carte"]));
+    expect(screen.queryByRole("button", { name: "Descendre : Câbler la carte" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Monter : Câbler la carte" }));
+    await vi.waitFor(() => expect(titles(/^En cours/)).toEqual(["Câbler la carte", "Écrire le firmware"]));
+    expect(calls.filter((c) => c.url?.endsWith("/move/")).map((c) => (c.data as TaskMove).position)).toEqual([0, 1, 0]);
+
+    // Reposée à sa place : aucun appel.
+    fireEvent.dragStart(screen.getByText("Choisir le capteur").closest("li") as HTMLElement, { dataTransfer });
+    fireEvent.drop(column(/^À faire/), { dataTransfer });
+    expect(calls.filter((c) => c.url?.endsWith("/move/"))).toHaveLength(3);
   });
 
   it("test_ajouter_modifier_supprimer", async () => {

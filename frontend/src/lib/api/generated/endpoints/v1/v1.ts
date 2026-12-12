@@ -81,6 +81,7 @@ import type {
   SyncRequest,
   SyncRun,
   Task,
+  TaskMove,
   Teachers,
   TeachersWrite,
   Trace,
@@ -8993,6 +8994,125 @@ export function useV1TasksDestroy<TData = Awaited<ReturnType<typeof v1TasksDestr
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1TasksDestroyQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Pose la carte dans une colonne, à un rang donné ; renvoie la colonne d'arrivée renumérotée.
+ *
+ * Changer de colonne suit les règles des dates réelles d'une modification ordinaire.
+ */
+export const v1TasksMoveCreate = (
+    uuid: string,
+    taskMove: TaskMove,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Task[]>(
+      {url: `/api/v1/tasks/${uuid}/move/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: taskMove, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1TasksMoveCreateQueryKey = (uuid: string,
+    taskMove?: TaskMove,) => {
+    return [
+    'POST', `/api/v1/tasks/${uuid}/move/`, taskMove
+    ] as const;
+    }
+
+
+export const getV1TasksMoveCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1TasksMoveCreate>>, TError = ErrorType<unknown>>(uuid: string,
+    taskMove: TaskMove, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksMoveCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1TasksMoveCreateQueryKey(uuid,taskMove);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1TasksMoveCreate>>> = ({ signal }) => v1TasksMoveCreate(uuid,taskMove, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1TasksMoveCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1TasksMoveCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1TasksMoveCreate>>>
+export type V1TasksMoveCreateQueryError = ErrorType<unknown>
+
+
+/**
+ * Pose la carte dans une colonne, à un rang donné ; renvoie la colonne d'arrivée renumérotée.
+ *
+ * Changer de colonne suit les règles des dates réelles d'une modification ordinaire.
+ */
+export function useV1TasksMoveCreate<TData = Awaited<ReturnType<typeof v1TasksMoveCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    taskMove: TaskMove, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksMoveCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TasksMoveCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1TasksMoveCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Pose la carte dans une colonne, à un rang donné ; renvoie la colonne d'arrivée renumérotée.
+ *
+ * Changer de colonne suit les règles des dates réelles d'une modification ordinaire.
+ */
+export function useV1TasksMoveCreate<TData = Awaited<ReturnType<typeof v1TasksMoveCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    taskMove: TaskMove, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksMoveCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TasksMoveCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1TasksMoveCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Pose la carte dans une colonne, à un rang donné ; renvoie la colonne d'arrivée renumérotée.
+ *
+ * Changer de colonne suit les règles des dates réelles d'une modification ordinaire.
+ */
+export function useV1TasksMoveCreate<TData = Awaited<ReturnType<typeof v1TasksMoveCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    taskMove: TaskMove, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksMoveCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Pose la carte dans une colonne, à un rang donné ; renvoie la colonne d'arrivée renumérotée.
+ *
+ * Changer de colonne suit les règles des dates réelles d'une modification ordinaire.
+ */
+export function useV1TasksMoveCreate<TData = Awaited<ReturnType<typeof v1TasksMoveCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    taskMove: TaskMove, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksMoveCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1TasksMoveCreateQueryOptions(uuid,taskMove,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

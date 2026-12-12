@@ -43,3 +43,22 @@ export function moves(status: TaskStatusEnum): { to: TaskStatusEnum; label: stri
   if (status !== "done") out.push({ to: "abandoned", label: "Abandonner" });
   return out;
 }
+
+/**
+ * Le tableau après avoir posé une tâche au rang « position » d'une colonne (borné), comme le fera le serveur :
+ * la colonne d'arrivée est renumérotée ; les autres tâches ne bougent pas.
+ */
+export function place(tasks: readonly Task[], uuid: string, status: TaskStatusEnum, position: number): Task[] {
+  const task = tasks.find((t) => t.uuid === uuid);
+  if (!task) return [...tasks];
+  const target = column(tasks, status).filter((t) => t.uuid !== uuid);
+  target.splice(Math.max(0, Math.min(position, target.length)), 0, { ...task, status });
+  const ranks = new Map(target.map((t, rank) => [t.uuid, { ...t, order: rank }]));
+  return tasks.map((t) => ranks.get(t.uuid) ?? t);
+}
+
+/** Rang d'une tâche dans sa colonne, sans compter la tâche elle-même (pour « monter » et « descendre »). */
+export function rankOf(tasks: readonly Task[], task: Task): { rank: number; size: number } {
+  const items = column(tasks, statusOf(task));
+  return { rank: items.findIndex((t) => t.uuid === task.uuid), size: items.length };
+}

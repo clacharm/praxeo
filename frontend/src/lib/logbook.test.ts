@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Task } from "./api/generated/model";
-import { column, moves, nextOrder, STATUS_LABELS } from "./logbook";
+import { column, moves, nextOrder, place, rankOf, STATUS_LABELS } from "./logbook";
 
 function task(uuid: string, status: Task["status"], order: number, created = "2026-10-01T10:00:00Z"): Task {
   return {
@@ -35,5 +35,24 @@ describe("carnet", () => {
     expect(moves("doing").map((m) => m.label)).toEqual(["← À faire", "Fait →", "Abandonner"]);
     expect(moves("done").map((m) => m.to)).toEqual(["doing"]);
     expect(moves("abandoned")).toEqual([{ to: "todo", label: "Reprendre" }]);
+  });
+});
+
+describe("réordonner", () => {
+  const board = [task("a", "todo", 0), task("b", "todo", 1), task("c", "todo", 2), task("d", "doing", 5)];
+  const order = (tasks: Task[], status: Task["status"] & string) => column(tasks, status).map((t) => `${t.uuid}${t.order}`);
+
+  it("test_poser_une_carte_a_un_rang", () => {
+    expect(order(place(board, "c", "todo", 0), "todo")).toEqual(["c0", "a1", "b2"]);
+    expect(order(place(board, "a", "todo", 99), "todo")).toEqual(["b0", "c1", "a2"]);
+    const moved = place(board, "b", "doing", 0);
+    expect(order(moved, "doing")).toEqual(["b0", "d1"]);
+    expect(order(moved, "todo")).toEqual(["a0", "c2"]); // la colonne de départ garde ses rangs
+    expect(place(board, "zz", "todo", 0)).toEqual(board);
+  });
+
+  it("test_rang_dans_la_colonne", () => {
+    expect(rankOf(board, board[1] as Task)).toEqual({ rank: 1, size: 3 });
+    expect(rankOf(board, board[3] as Task)).toEqual({ rank: 0, size: 1 });
   });
 });

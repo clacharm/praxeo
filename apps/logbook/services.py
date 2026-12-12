@@ -29,3 +29,20 @@ def freeze_plan(user: User, situation: Situation) -> int:
     return tasks.update(
         baseline_start=F("planned_start"), baseline_end=F("planned_end"), baseline_frozen_at=timezone.now()
     )
+
+
+@transaction.atomic
+def place(task: Task, position: int) -> list[Task]:
+    """Pose la tâche au rang ``position`` de sa colonne (bornée), renumérote la colonne et la renvoie dans l'ordre."""
+    others = (
+        Task.objects.select_for_update()
+        .filter(situation=task.situation_id, owner=task.owner_id, status=task.status)
+        .exclude(pk=task.pk)
+        .order_by("order", "created_at")
+    )
+    column = list(others)
+    column.insert(max(0, min(position, len(column))), task)
+    for rank, item in enumerate(column):
+        item.order = rank
+    Task.objects.bulk_update(column, ["order"])
+    return column

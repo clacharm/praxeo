@@ -129,6 +129,13 @@ class TaskSerializer(serializers.ModelSerializer[Task]):
         return super().create(validated_data)
 
 
+class TaskMoveSerializer(serializers.Serializer[dict[str, Any]]):
+    """Déplacement d'une carte : sa colonne d'arrivée et son rang dans cette colonne (0 : en haut)."""
+
+    status = serializers.ChoiceField(choices=Task.Status.choices)
+    position = serializers.IntegerField(min_value=0)
+
+
 class FreezePlanSerializer(serializers.Serializer[dict[str, Any]]):
     situation = serializers.SlugRelatedField[Situation](slug_field="uuid", queryset=Situation.objects.all())
 
