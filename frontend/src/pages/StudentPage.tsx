@@ -97,6 +97,11 @@ export default function StudentPage() {
         <h2 id="titre-pae-etudiant" className="text-lg font-semibold">
           PAÉ
         </h2>
+        <p>
+          <Link to={`/etudiants/${uuid}/progression`} className="text-sm underline">
+            Film de la progression de {student.first_name} {student.last_name}
+          </Link>
+        </p>
         {portfolios.isError && <p>Impossible de charger les PAÉ.</p>}
         {portfolios.data && <PortfolioCards portfolios={portfolios.data.results} empty="Aucun PAÉ visible." />}
       </section>

@@ -27,6 +27,7 @@ import type {
   ComponentEdit,
   Connector,
   Enrollment,
+  Film,
   FollowedGroup,
   FollowedGroupsWrite,
   FreezePlan,
@@ -87,6 +88,7 @@ import type {
   TraceOwner,
   TrackEdit,
   V1AssessmentsAssessorsListParams,
+  V1AssessmentsFilmRetrieveParams,
   V1AssessmentsListParams,
   V1AssessmentsRosterListParams,
   V1EnrollmentsListParams,
@@ -827,6 +829,99 @@ export function useV1AssessmentsAssessorsList<TData = Awaited<ReturnType<typeof 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1AssessmentsAssessorsListQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Film de la progression : les évaluations publiées que l'on peut lire, rejouées dans l'ordre.
+ */
+export const v1AssessmentsFilmRetrieve = (
+    params?: V1AssessmentsFilmRetrieveParams,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Film>(
+      {url: `/api/v1/assessments/film/`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1AssessmentsFilmRetrieveQueryKey = (params?: V1AssessmentsFilmRetrieveParams,) => {
+    return [
+    `/api/v1/assessments/film/`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getV1AssessmentsFilmRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1AssessmentsFilmRetrieve>>, TError = ErrorType<unknown>>(params?: V1AssessmentsFilmRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsFilmRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1AssessmentsFilmRetrieveQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1AssessmentsFilmRetrieve>>> = ({ signal }) => v1AssessmentsFilmRetrieve(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsFilmRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1AssessmentsFilmRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1AssessmentsFilmRetrieve>>>
+export type V1AssessmentsFilmRetrieveQueryError = ErrorType<unknown>
+
+
+/** Film de la progression : les évaluations publiées que l'on peut lire, rejouées dans l'ordre. */
+export function useV1AssessmentsFilmRetrieve<TData = Awaited<ReturnType<typeof v1AssessmentsFilmRetrieve>>, TError = ErrorType<unknown>>(
+ params: undefined |  V1AssessmentsFilmRetrieveParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsFilmRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1AssessmentsFilmRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1AssessmentsFilmRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Film de la progression : les évaluations publiées que l'on peut lire, rejouées dans l'ordre. */
+export function useV1AssessmentsFilmRetrieve<TData = Awaited<ReturnType<typeof v1AssessmentsFilmRetrieve>>, TError = ErrorType<unknown>>(
+ params?: V1AssessmentsFilmRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsFilmRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1AssessmentsFilmRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1AssessmentsFilmRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Film de la progression : les évaluations publiées que l'on peut lire, rejouées dans l'ordre. */
+export function useV1AssessmentsFilmRetrieve<TData = Awaited<ReturnType<typeof v1AssessmentsFilmRetrieve>>, TError = ErrorType<unknown>>(
+ params?: V1AssessmentsFilmRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsFilmRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Film de la progression : les évaluations publiées que l'on peut lire, rejouées dans l'ordre. */
+export function useV1AssessmentsFilmRetrieve<TData = Awaited<ReturnType<typeof v1AssessmentsFilmRetrieve>>, TError = ErrorType<unknown>>(
+ params?: V1AssessmentsFilmRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1AssessmentsFilmRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1AssessmentsFilmRetrieveQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
