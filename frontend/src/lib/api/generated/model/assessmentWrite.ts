@@ -16,6 +16,8 @@ export interface AssessmentWrite {
   student: string;
   /** @nullable */
   situation?: string | null;
+  /** Version publiée de la grille ; par défaut, la grille en vigueur de la SAÉ. Ne change plus ensuite. */
+  grid_version?: string;
   assessors?: string[];
   comment?: string;
   outcomes?: OutcomeLineWrite[];

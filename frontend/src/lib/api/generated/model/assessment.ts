@@ -7,6 +7,7 @@
  */
 import type { Axis } from './axis';
 import type { CriterionLine } from './criterionLine';
+import type { GridVersionRef } from './gridVersionRef';
 import type { OutcomeLine } from './outcomeLine';
 import type { SituationRef } from './situationRef';
 import type { TraceOwner } from './traceOwner';
@@ -18,6 +19,7 @@ export interface Assessment {
   readonly uuid: string;
   readonly student: TraceOwner;
   readonly situation: SituationRef | null;
+  readonly grid_version: GridVersionRef | null;
   readonly assessors: readonly TraceOwner[];
   readonly comment: string;
   readonly outcomes: readonly OutcomeLine[];

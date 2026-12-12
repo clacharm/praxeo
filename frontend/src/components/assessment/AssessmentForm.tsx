@@ -7,34 +7,39 @@ import {
   v1AssessmentsPartialUpdate,
   v1AssessmentsPublishCreate,
 } from "../../lib/api/generated/endpoints/v1/v1";
-import type { Assessment, AssessmentLevelEnum, CriterionEnum, Proof, Situation } from "../../lib/api/generated/model";
-import { CRITERIA, DEFAULT_AXES, expectedAxes, LEVEL_LABELS, LEVELS } from "../../lib/assessment";
+import type { Assessment, AssessmentLevelEnum, GridVersion, Proof, Situation } from "../../lib/api/generated/model";
+import { DEFAULT_AXES, expectedAxes, isRated, LEVEL_LABELS, LEVELS, NO_RATING, type Rating } from "../../lib/assessment";
+import { contentOf } from "../../lib/grids";
 import { errorPayload } from "../../lib/http";
 import { apiErrorMessages } from "../../lib/situations";
+import { GridRating } from "./GridRating";
 
-type Line = { level: AssessmentLevelEnum | ""; comment: string; proofs: string[] };
+type Line = { level: AssessmentLevelEnum | ""; comment: string; proofs: string[]; observations: Record<string, Rating> };
 type AxisDraft = { text: string; outcomes: string[] };
-type CriterionDraft = { level: AssessmentLevelEnum | ""; comment: string };
 type Regression = { code: "regression"; outcomes: string[]; detail: string };
 
-const EMPTY_LINE: Line = { level: "", comment: "", proofs: [] };
+const EMPTY_LINE: Line = { level: "", comment: "", proofs: [], observations: {} };
+
+function asRating(r: { level?: string; observed?: boolean | null; value?: number | null }): Rating {
+  return { level: (r.level ?? "") as Rating["level"], observed: r.observed ?? null, value: r.value ?? null };
+}
 
 function initialLines(situation: Situation, draft?: Assessment): Record<string, Line> {
   return Object.fromEntries(
     situation.outcomes.map((o) => {
       const line = draft?.outcomes.find((l) => l.outcome.uuid === o.uuid);
-      return [o.uuid, { level: line?.level ?? "", comment: line?.comment ?? "", proofs: [...(line?.proofs ?? [])] }];
+      const observations = Object.fromEntries((line?.observations ?? []).map((x) => [x.key, asRating(x)]));
+      return [o.uuid, { level: line?.level ?? "", comment: line?.comment ?? "", proofs: [...(line?.proofs ?? [])], observations }];
     }),
   );
 }
 
-function initialCriteria(draft?: Assessment): Record<CriterionEnum, CriterionDraft> {
-  return Object.fromEntries(
-    CRITERIA.map((c) => {
-      const line = draft?.criteria.find((l) => l.criterion === c.key);
-      return [c.key, { level: line?.level ?? "", comment: line?.comment ?? "" }];
-    }),
-  ) as Record<CriterionEnum, CriterionDraft>;
+function initialCriteria(draft?: Assessment): Record<string, Rating> {
+  return Object.fromEntries((draft?.criteria ?? []).map((c) => [c.criterion, asRating(c)]));
+}
+
+function rated(ratings: Record<string, Rating>, keys: readonly string[]) {
+  return keys.filter((k) => ratings[k] && isRated(ratings[k])).map((k) => ({ key: k, ...(ratings[k] as Rating) }));
 }
 
 function toggle(list: readonly string[], value: string): string[] {
@@ -43,6 +48,8 @@ function toggle(list: readonly string[], value: string): string[] {
 
 type Props = {
   situation: Situation;
+  /** Version de la grille : celle du brouillon, ou la grille en vigueur de la SAÉ pour une nouvelle évaluation. */
+  grid: GridVersion;
   student: string;
   /** Utilisateur connecté : toujours co-évaluateur de ce qu'il enregistre. */
   me: string;
@@ -52,7 +59,7 @@ type Props = {
 };
 
 /** Évaluation d'un étudiant dans une SAÉ : AC visés, axes, critères formatifs ; brouillon puis publication. */
-export function AssessmentForm({ situation, student, me, draft, proofs, onSaved }: Props) {
+export function AssessmentForm({ situation, grid, student, me, draft, proofs, onSaved }: Props) {
   const id = useId();
   const colleagues = useV1AssessmentsAssessorsList({ student }, { query: { retry: false } });
   const [coAssessors, setCoAssessors] = useState<string[]>(
@@ -74,6 +81,8 @@ export function AssessmentForm({ situation, student, me, draft, proofs, onSaved 
     if (confirming) confirmButton.current?.focus();
   }, [confirming]);
 
+  const content = contentOf(grid.content);
+  const observablesOf = (code: string) => content.observables.find((g) => g.outcome === code)?.criteria ?? [];
   const lineOf = (outcome: string): Line => lines[outcome] ?? EMPTY_LINE;
   const evaluated = situation.outcomes.filter((o) => lineOf(o.uuid).level !== "");
   const payload = () => ({
@@ -84,12 +93,15 @@ export function AssessmentForm({ situation, student, me, draft, proofs, onSaved 
       level: lineOf(o.uuid).level as AssessmentLevelEnum,
       comment: lineOf(o.uuid).comment,
       proofs: lineOf(o.uuid).proofs,
+      observations: rated(
+        lineOf(o.uuid).observations,
+        observablesOf(o.code).map((c) => c.key),
+      ),
     })),
-    criteria: CRITERIA.filter((c) => criteria[c.key].level !== "").map((c) => ({
-      criterion: c.key,
-      level: criteria[c.key].level as AssessmentLevelEnum,
-      comment: criteria[c.key].comment,
-    })),
+    criteria: rated(
+      criteria,
+      content.criteria.map((c) => c.key),
+    ).map(({ key, ...rating }) => ({ criterion: key, ...rating })),
     axes: axes
       .filter((a) => a.text.trim() !== "")
       .map((a) => ({ text: a.text, outcomes: a.outcomes.filter((o) => lineOf(o).level) })),
@@ -98,7 +110,7 @@ export function AssessmentForm({ situation, student, me, draft, proofs, onSaved 
   const save = async (): Promise<Assessment> => {
     const saved = uuid
       ? await v1AssessmentsPartialUpdate(uuid, payload())
-      : await v1AssessmentsCreate({ student, situation: situation.uuid, ...payload() });
+      : await v1AssessmentsCreate({ student, situation: situation.uuid, grid_version: grid.uuid, ...payload() });
     setUuid(saved.uuid);
     return saved;
   };
@@ -174,6 +186,26 @@ export function AssessmentForm({ situation, student, me, draft, proofs, onSaved 
                   {line.level === "exceeded" && " · commentaire obligatoire"}
                 </p>
               )}
+              {observablesOf(o.code).length > 0 && (
+                <fieldset className="space-y-2 border-l-2 border-vernis pl-3">
+                  <legend className="text-sm font-medium">Critères observables de {o.code}</legend>
+                  <p className="text-xs text-slate-600">Ils éclairent le niveau de l'AC, sans le calculer.</p>
+                  {observablesOf(o.code).map((c) => (
+                    <div key={c.key} className="space-y-1">
+                      <p className="text-sm">{c.label}</p>
+                      <GridRating
+                        definition={c}
+                        name={`${o.code} : ${c.label}`}
+                        value={line.observations[c.key] ?? NO_RATING}
+                        onChange={(rating) => set({ observations: { ...line.observations, [c.key]: rating } })}
+                      />
+                    </div>
+                  ))}
+                  {line.level === "" && Object.values(line.observations).some(isRated) && (
+                    <p className="text-sm text-niveau-encours">Choisissez le niveau de {o.code} pour enregistrer ses observables.</p>
+                  )}
+                </fieldset>
+              )}
               <label className="flex flex-col">
                 <span className="text-sm">Commentaire {o.code}</span>
                 <textarea rows={2} className="rounded border border-slate-300 px-2 py-1" value={line.comment} onChange={(e) => set({ comment: e.target.value })} />
@@ -242,36 +274,32 @@ export function AssessmentForm({ situation, student, me, draft, proofs, onSaved 
         </button>
       </fieldset>
 
-      <fieldset className="space-y-2">
-        <legend className="text-lg font-semibold">Critères transversaux (formatif)</legend>
-        {CRITERIA.map((c) => (
-          <div key={c.key} className="flex flex-wrap items-center gap-3">
-            <label htmlFor={`${id}-${c.key}`} className="w-48 font-semibold">
-              {c.label}
-            </label>
-            <select
-              id={`${id}-${c.key}`}
-              aria-describedby={`${id}-${c.key}-aide`}
-              className="rounded border border-slate-300 px-2 py-1"
-              value={criteria[c.key].level}
-              onChange={(e) => {
-                setCriteria({ ...criteria, [c.key]: { ...criteria[c.key], level: e.target.value as AssessmentLevelEnum | "" } });
-                changed();
-              }}
-            >
-              <option value="">Non évalué</option>
-              {LEVELS.map((level) => (
-                <option key={level} value={level}>
-                  {LEVEL_LABELS[level]}
-                </option>
-              ))}
-            </select>
-            <span id={`${id}-${c.key}-aide`} className="text-sm text-slate-600">
-              Acquis : {c.hint}
-            </span>
-          </div>
-        ))}
-      </fieldset>
+      {content.criteria.length > 0 && (
+        <fieldset className="space-y-3">
+          <legend className="text-lg font-semibold">Critères de la grille (formatif)</legend>
+          <p className="text-sm text-slate-600">
+            Grille « {grid.grid_title} », version {grid.number}. L'évaluation garde cette version, même si la grille évolue.
+          </p>
+          {content.criteria.map((c) => (
+            <div key={c.key} className="space-y-1 rounded border border-slate-200 p-3">
+              <p>
+                <span className="font-semibold">{c.label}</span>
+                {c.block === "specific" && <span className="ml-2 text-xs text-slate-600">propre à la SAÉ</span>}
+                {c.question && <span className="block text-sm text-slate-600">{c.question}</span>}
+              </p>
+              <GridRating
+                definition={c}
+                name={c.label}
+                value={criteria[c.key] ?? NO_RATING}
+                onChange={(rating) => {
+                  setCriteria({ ...criteria, [c.key]: rating });
+                  changed();
+                }}
+              />
+            </div>
+          ))}
+        </fieldset>
+      )}
 
       <fieldset className="space-y-2">
         <legend className="text-lg font-semibold">Co-évaluateurs</legend>

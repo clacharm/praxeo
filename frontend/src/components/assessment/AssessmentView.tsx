@@ -1,16 +1,29 @@
+import { useV1GridVersionsRetrieve } from "../../lib/api/generated/endpoints/v1/v1";
 import type { Assessment } from "../../lib/api/generated/model";
-import { CRITERIA, LEVEL_LABELS, regressionStatus } from "../../lib/assessment";
+import { ratingText, regressionStatus } from "../../lib/assessment";
+import { contentOf } from "../../lib/grids";
 import { LevelGauge } from "../ui/LevelGauge";
 import { formatDate } from "../../lib/traces";
 
 /** Évaluation en lecture seule (publiée, ou brouillon sans droit de modifier). */
 export function AssessmentView({ assessment }: { assessment: Assessment }) {
   const a = assessment;
+  // Les libellés viennent de la version de grille de l'évaluation, telle qu'elle était.
+  const version = useV1GridVersionsRetrieve(a.grid_version?.uuid ?? "", { query: { enabled: a.grid_version !== null } });
+  const content = contentOf(version.data?.content);
+  const criterion = (key: string) => content.criteria.find((c) => c.key === key);
+  const observable = (code: string, key: string) =>
+    content.observables.find((g) => g.outcome === code)?.criteria.find((c) => c.key === key);
   return (
     <div className="space-y-4 rounded border border-slate-200 p-4">
       <p className="text-sm text-slate-700">
         {a.published_at ? `Publiée le ${formatDate(a.published_at)}` : "Brouillon"}
         {a.situation && ` · ${a.situation.title}`} · {a.assessors.map((p) => `${p.first_name} ${p.last_name}`).join(", ")}
+        {a.grid_version && (
+          <span className="block">
+            Grille « {a.grid_version.title} », version {a.grid_version.number}
+          </span>
+        )}
       </p>
       {a.outcomes.length > 0 && (
         <table className="w-full text-left text-sm">
@@ -37,7 +50,21 @@ export function AssessmentView({ assessment }: { assessment: Assessment }) {
                     </span>
                   )}
                 </td>
-                <td className="py-1 whitespace-pre-line">{o.comment || "—"}</td>
+                <td className="py-1">
+                  <span className="whitespace-pre-line">{o.comment || "—"}</span>
+                  {o.observations.length > 0 && (
+                    <ul aria-label={`Observables de ${o.outcome.code}`} className="mt-1 text-xs text-slate-700">
+                      {o.observations.map((x) => {
+                        const definition = observable(o.outcome.code, x.key);
+                        return (
+                          <li key={x.key}>
+                            {definition?.label ?? x.key} : {ratingText(definition, x)}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -57,12 +84,12 @@ export function AssessmentView({ assessment }: { assessment: Assessment }) {
       )}
       {a.criteria.length > 0 && (
         <div>
-          <h3 className="font-semibold">Critères (formatif)</h3>
+          <h3 className="font-semibold">Critères de la grille (formatif)</h3>
           <ul className="text-sm">
             {a.criteria.map((c) => (
               <li key={c.criterion}>
-                {CRITERIA.find((k) => k.key === c.criterion)?.label} : {LEVEL_LABELS[c.level]}
-                {c.comment && ` — ${c.comment}`}
+                {criterion(c.criterion)?.label ?? c.criterion} : {ratingText(criterion(c.criterion), c)}
+                {c.comment && ` (${c.comment})`}
               </li>
             ))}
           </ul>

@@ -10,12 +10,15 @@ from rest_framework.exceptions import PermissionDenied
 
 from apps.authz.scoping import scope_queryset
 from apps.core.models import User
+from apps.grids.models import GridVersion
+from apps.grids.services import version_in_effect
 from apps.referentials.models import LearningOutcome
 from apps.situations.models import Situation
 from apps.traces.scopes import can_deposit
 from apps.traces.serializers import SituationRefSerializer, TraceOwnerSerializer
 
 from .assessment import allowed_outcomes, can_assess, has_role_with, open_outcomes_for
+from .grading import RatingError, criteria_of, department_for, observables_of, rate
 from .models import (
     REGRESSION_VERDICTS,
     Assessment,
@@ -32,22 +35,54 @@ from .serializers import OutcomeRefSerializer
 # --- Lecture ----------------------------------------------------------------------------
 
 
+class ObservationSerializer(serializers.Serializer[dict[str, Any]]):
+    """Un observable de l'AC, noté selon son mode dans la grille : un seul des trois champs est rempli."""
+
+    key = serializers.CharField(max_length=40)
+    level = serializers.ChoiceField(choices=Level.choices, allow_blank=True, required=False, default="")
+    observed = serializers.BooleanField(allow_null=True, required=False, default=None)
+    value = serializers.IntegerField(allow_null=True, required=False, default=None)
+
+
+class GridVersionRefSerializer(serializers.ModelSerializer[GridVersion]):
+    grid = serializers.UUIDField(source="grid_id", read_only=True)
+    title = serializers.CharField(source="grid.title", read_only=True)
+
+    class Meta:
+        model = GridVersion
+        fields = ["uuid", "grid", "title", "number"]
+        read_only_fields = fields
+
+
 class OutcomeLineSerializer(serializers.ModelSerializer[OutcomeAssessment]):
     outcome = OutcomeRefSerializer(read_only=True)
+    observations = ObservationSerializer(many=True, read_only=True)
     proofs = serializers.SlugRelatedField[Proof](slug_field="uuid", many=True, read_only=True)
     # Vide hors régression : le schéma doit le dire.
     regression_decision = serializers.ChoiceField(choices=RegressionDecision.choices, allow_blank=True, read_only=True)
 
     class Meta:
         model = OutcomeAssessment
-        fields = ["outcome", "level", "comment", "proofs", "regression", "regression_decision", "regression_note"]
+        fields = [
+            "outcome",
+            "level",
+            "comment",
+            "proofs",
+            "observations",
+            "regression",
+            "regression_decision",
+            "regression_note",
+        ]
         read_only_fields = fields
 
 
 class CriterionLineSerializer(serializers.ModelSerializer[CriterionAssessment]):
+    level = serializers.ChoiceField(choices=Level.choices, allow_blank=True, read_only=True)
+
     class Meta:
         model = CriterionAssessment
-        fields = ["criterion", "level", "comment"]
+        fields = ["criterion", "level", "observed", "value", "comment"]
+        read_only_fields = fields
 
 
 class AxisSerializer(serializers.ModelSerializer[ImprovementAxis]):
@@ -64,6 +99,7 @@ class AssessmentSerializer(serializers.ModelSerializer[Assessment]):
 
     student = TraceOwnerSerializer(read_only=True)
     situation = SituationRefSerializer(read_only=True, allow_null=True)
+    grid_version = GridVersionRefSerializer(read_only=True, allow_null=True)
     assessors = TraceOwnerSerializer(many=True, read_only=True)
     outcomes = OutcomeLineSerializer(source="outcome_lines", many=True, read_only=True)
     criteria = CriterionLineSerializer(many=True, read_only=True)
@@ -77,6 +113,7 @@ class AssessmentSerializer(serializers.ModelSerializer[Assessment]):
             "uuid",
             "student",
             "situation",
+            "grid_version",
             "assessors",
             "comment",
             "outcomes",
@@ -115,11 +152,16 @@ class OutcomeLineWriteSerializer(serializers.Serializer[dict[str, Any]]):
     proofs = serializers.SlugRelatedField[Proof](
         slug_field="uuid", many=True, required=False, queryset=Proof.objects.select_related("portfolio")
     )
+    observations = ObservationSerializer(many=True, required=False, default=list)
 
 
 class CriterionLineWriteSerializer(serializers.Serializer[dict[str, Any]]):
-    criterion = serializers.ChoiceField(choices=CriterionAssessment.Criterion.choices)
-    level = serializers.ChoiceField(choices=Level.choices)
+    """Un critère de la grille, noté selon son mode : niveau, observé ou non, ou valeur sur le curseur."""
+
+    criterion = serializers.CharField(max_length=40)
+    level = serializers.ChoiceField(choices=Level.choices, allow_blank=True, required=False, default="")
+    observed = serializers.BooleanField(allow_null=True, required=False, default=None)
+    value = serializers.IntegerField(allow_null=True, required=False, default=None)
     comment = serializers.CharField(max_length=5000, allow_blank=True, required=False, default="")
 
 
@@ -142,6 +184,12 @@ class AssessmentWriteSerializer(serializers.ModelSerializer[Assessment]):
         slug_field="uuid", queryset=User.objects.filter(student_number__isnull=False, is_active=True)
     )
     situation = _VisibleSituation(slug_field="uuid", required=False, allow_null=True)
+    grid_version = serializers.SlugRelatedField[GridVersion](
+        slug_field="uuid",
+        queryset=GridVersion.objects.filter(published_at__isnull=False).select_related("grid"),
+        required=False,
+        help_text="Version publiée de la grille ; par défaut, la grille en vigueur de la SAÉ. Ne change plus ensuite.",
+    )
     assessors = serializers.SlugRelatedField[User](
         slug_field="uuid", many=True, required=False, queryset=User.objects.filter(is_active=True)
     )
@@ -151,14 +199,60 @@ class AssessmentWriteSerializer(serializers.ModelSerializer[Assessment]):
 
     class Meta:
         model = Assessment
-        fields = ["student", "situation", "assessors", "comment", "outcomes", "criteria", "axes"]
+        fields = ["student", "situation", "grid_version", "assessors", "comment", "outcomes", "criteria", "axes"]
 
     def get_fields(self) -> dict[str, Any]:
         fields = super().get_fields()
-        if self.instance is not None:  # l'étudiant et la situation d'une évaluation ne changent pas
-            fields["student"].read_only = True
-            fields["situation"].read_only = True
+        if self.instance is not None:  # l'étudiant, la situation et la grille d'une évaluation ne changent pas
+            for name in ("student", "situation", "grid_version"):
+                fields[name].read_only = True
         return fields
+
+    def _grid_version(self, attrs: dict[str, Any], student: User, situation: Situation | None) -> GridVersion | None:
+        instance: Assessment | None = self.instance
+        if instance is not None and instance.grid_version is not None:
+            return instance.grid_version
+        department = department_for(student, situation)
+        chosen: GridVersion | None = attrs.get("grid_version")
+        if chosen is not None:
+            visible = scope_queryset(self.context["request"].user, GridVersion.objects.filter(pk=chosen.pk))
+            if not visible.exists() or chosen.grid.department_id != getattr(department, "pk", None):
+                raise serializers.ValidationError({"grid_version": "Cette grille ne vaut pas pour cette évaluation."})
+            return chosen
+        version = version_in_effect(department, situation) if department is not None else None
+        attrs["grid_version"] = version  # une évaluation ancienne sans grille reçoit la grille en vigueur
+        return version
+
+    def _check_ratings(self, attrs: dict[str, Any], version: GridVersion | None) -> None:
+        """Les critères et les observables notés sont ceux de la grille, notés selon leur mode."""
+        if version is None:
+            return
+        errors: dict[str, str] = {}
+        known = criteria_of(version)
+        try:
+            for line in attrs.get("criteria") or []:
+                if line["criterion"] not in known:
+                    raise RatingError(f"Le critère « {line['criterion']} » n'est pas dans la grille.")
+                line.update(rate(known[line["criterion"]], line))
+        except RatingError as error:
+            errors["criteria"] = str(error)
+        try:
+            for line in attrs.get("outcomes") or []:
+                observables = observables_of(version, line["outcome"].code)
+                line.setdefault("observations", [])  # une modification partielle ne remplit pas les valeurs par défaut
+                keys = [o["key"] for o in line["observations"]]
+                if len(set(keys)) != len(keys):
+                    raise RatingError(f"{line['outcome'].code} : chaque observable n'apparaît qu'une fois.")
+                rated = []
+                for observation in line["observations"]:
+                    if observation["key"] not in observables:
+                        raise RatingError(f"{line['outcome'].code} : « {observation['key']} » n'est pas un observable.")
+                    rated.append({"key": observation["key"], **rate(observables[observation["key"]], observation)})
+                line["observations"] = rated
+        except RatingError as error:
+            errors["outcomes"] = str(error)
+        if errors:
+            raise serializers.ValidationError(errors)
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         user = cast(User, self.context["request"].user)
@@ -204,6 +298,7 @@ class AssessmentWriteSerializer(serializers.ModelSerializer[Assessment]):
         criteria = attrs.get("criteria")
         if criteria is not None and len({c["criterion"] for c in criteria}) != len(criteria):
             raise serializers.ValidationError({"criteria": "Chaque critère n'apparaît qu'une fois."})
+        self._check_ratings(attrs, self._grid_version(attrs, student, situation))
         axes = attrs.get("axes")
         if axes is not None and any(
             not a["outcomes"] or any(o.pk not in line_ids for o in a["outcomes"]) for a in axes
@@ -216,7 +311,11 @@ class AssessmentWriteSerializer(serializers.ModelSerializer[Assessment]):
             assessment.outcome_lines.all().delete()
             for line in lines:
                 line_row = OutcomeAssessment.objects.create(
-                    assessment=assessment, outcome=line["outcome"], level=line["level"], comment=line["comment"].strip()
+                    assessment=assessment,
+                    outcome=line["outcome"],
+                    level=line["level"],
+                    comment=line.get("comment", "").strip(),
+                    observations=line.get("observations", []),
                 )
                 line_row.proofs.set(line.get("proofs", []))
             if data.get("axes") is None:  # un axe ne garde que les AC encore évalués ; vide, il disparaît
@@ -228,7 +327,9 @@ class AssessmentWriteSerializer(serializers.ModelSerializer[Assessment]):
             assessment.criteria.all().delete()
             CriterionAssessment.objects.bulk_create(
                 CriterionAssessment(
-                    assessment=assessment, comment=c["comment"].strip(), **{k: c[k] for k in ("criterion", "level")}
+                    assessment=assessment,
+                    comment=c.get("comment", "").strip(),
+                    **{k: c[k] for k in ("criterion", "level", "observed", "value")},
                 )
                 for c in criteria
             )

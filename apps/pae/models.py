@@ -178,6 +178,15 @@ class Assessment(models.Model):
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", verbose_name="créée par"
     )
+    grid_version = models.ForeignKey(
+        "grids.GridVersion",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="assessments",
+        verbose_name="version de grille",
+        help_text="Version de la grille avec laquelle l'évaluation a été commencée ; elle ne change plus.",
+    )
     comment = models.TextField("commentaire général", blank=True)
     published_at = models.DateTimeField("publiée le", null=True, blank=True)
     published_by = models.ForeignKey(
@@ -244,6 +253,13 @@ class OutcomeAssessment(models.Model):
         verbose_name="décidée par",
     )
     regression_decided_at = models.DateTimeField("décidée le", null=True, blank=True)
+    observations = models.JSONField(
+        "critères observables",
+        default=list,
+        blank=True,
+        help_text="Observables de l'AC dans la grille de l'évaluation : [{key, level | observed | value}]. "
+        "Ils éclairent le niveau, sans jamais le calculer.",
+    )
 
     class Meta:
         verbose_name = "évaluation d'AC"
@@ -256,18 +272,14 @@ class OutcomeAssessment(models.Model):
 
 
 class CriterionAssessment(models.Model):
-    """Critère transversal, évalué en formatif (sans axe obligatoire)."""
-
-    class Criterion(models.TextChoices):
-        RESULT = "result", "Résultat"
-        APPROACH = "approach", "Démarche"
-        JUSTIFICATION = "justification", "Justification"
-        CRITICAL_REVIEW = "critical_review", "Retour critique"
-        ADAPTABILITY = "adaptability", "Capacité d'adaptation"
+    """Critère de la grille de l'évaluation, évalué en formatif, selon son mode : un niveau, observé ou non, ou une
+    valeur sur le curseur."""
 
     assessment = models.ForeignKey(Assessment, on_delete=models.CASCADE, related_name="criteria")
-    criterion = models.CharField("critère", max_length=16, choices=Criterion.choices)
-    level = models.CharField("niveau", max_length=12, choices=Level.choices)
+    criterion = models.CharField("critère", max_length=40, help_text="Clé du critère dans la version de grille.")
+    level = models.CharField("niveau", max_length=12, choices=Level.choices, blank=True)
+    observed = models.BooleanField("observé", null=True, blank=True)
+    value = models.SmallIntegerField("valeur", null=True, blank=True)
     comment = models.TextField("commentaire", blank=True)
 
     class Meta:
@@ -276,7 +288,11 @@ class CriterionAssessment(models.Model):
         constraints = [models.UniqueConstraint(fields=["assessment", "criterion"], name="pae_criterion_unique")]
 
     def __str__(self) -> str:
-        return f"{self.get_criterion_display()} : {self.get_level_display()}"
+        if self.level:
+            return f"{self.criterion} : {self.get_level_display()}"
+        if self.observed is not None:
+            return f"{self.criterion} : {'observé' if self.observed else 'non observé'}"
+        return f"{self.criterion} : {self.value}"
 
 
 class ImprovementAxis(models.Model):
