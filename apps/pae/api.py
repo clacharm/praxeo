@@ -35,6 +35,7 @@ from .assessment import decide_regression, has_role_with, publish
 from .assessment_serializers import (
     AssessmentSerializer,
     AssessmentWriteSerializer,
+    FilmSerializer,
     PositioningSerializer,
     PublishSerializer,
     RegressionDecisionSerializer,
@@ -42,6 +43,7 @@ from .assessment_serializers import (
     RosterEntrySerializer,
 )
 from .export import FORMATS, render_portfolio
+from .film import build_film
 from .models import (
     Assessment,
     ImprovementAxis,
@@ -305,6 +307,34 @@ class AssessmentViewSet(ScopedModelViewSet):
         if (published := params.get("published")) in ("true", "false"):
             qs = qs.filter(published_at__isnull=published == "false")
         return qs
+
+    @extend_schema(
+        parameters=[OpenApiParameter("student", OpenApiTypes.UUID, description="Étudiant ; par défaut, soi-même")],
+        responses=FilmSerializer,
+    )
+    @action(detail=False, methods=["get"], pagination_class=None)
+    def film(self, request: Request) -> Response:
+        """Film de la progression : les évaluations publiées que l'on peut lire, rejouées dans l'ordre."""
+        student = request.query_params.get("student") or str(cast(User, request.user).uuid)
+        try:
+            student_id = uuid.UUID(student)
+        except ValueError:
+            raise NotFound from None
+        assessments = (
+            scope_queryset(request.user, Assessment.objects.filter(student__uuid=student_id))
+            .filter(published_at__isnull=False)
+            .select_related("situation", "grid_version__grid")
+            .prefetch_related(
+                "assessors",
+                "criteria",
+                Prefetch(
+                    "outcome_lines",
+                    queryset=OutcomeAssessment.objects.select_related("outcome__level__competence"),
+                ),
+            )
+            .order_by("published_at", "pk")
+        )
+        return Response(FilmSerializer(build_film(assessments)).data)
 
     @extend_schema(
         parameters=[OpenApiParameter("situation", OpenApiTypes.UUID, required=True, description="Situation")],

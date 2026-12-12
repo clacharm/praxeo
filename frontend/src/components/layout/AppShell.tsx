@@ -62,6 +62,13 @@ export function AppShell() {
                   </NavLink>
                 </li>
               )}
+              {me?.is_student && (
+                <li>
+                  <NavLink to="/progression" className={NAV_LINK}>
+                    Ma progression
+                  </NavLink>
+                </li>
+              )}
               {hasRole && (
                 <li>
                   <NavLink to="/etudiants" className={NAV_LINK}>

@@ -209,6 +209,29 @@ paths:
                 items:
                   $ref: '#/components/schemas/TraceOwner'
           description: ''
+  /api/v1/assessments/film/:
+    get:
+      operationId: v1_assessments_film_retrieve
+      description: 'Film de la progression : les évaluations publiées que l''on peut
+        lire, rejouées dans l''ordre.'
+      parameters:
+      - in: query
+        name: student
+        schema:
+          type: string
+          format: uuid
+        description: Étudiant ; par défaut, soi-même
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Film'
+          description: ''
   /api/v1/assessments/roster/:
     get:
       operationId: v1_assessments_roster_list
@@ -3338,6 +3361,191 @@ components:
       - id
       - source
       - text
+    Film:
+      type: object
+      properties:
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/FilmOutcome'
+        frames:
+          type: array
+          items:
+            $ref: '#/components/schemas/FilmFrame'
+      required:
+      - frames
+      - outcomes
+    FilmChange:
+      type: object
+      properties:
+        outcome:
+          type: string
+          description: Code de l'AC
+        previous:
+          description: |-
+            Niveau avant cette image
+
+            * `nacq` - Non acquis
+            * `in_progress` - En cours d'acquisition
+            * `acquired` - Acquis
+            * `exceeded` - Dépassé
+          oneOf:
+          - $ref: '#/components/schemas/AssessmentLevelEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        level:
+          $ref: '#/components/schemas/AssessmentLevelEnum'
+        counted:
+          type: boolean
+          description: 'Faux pour une régression annulée : le niveau d''avant reste.'
+        regression:
+          type: boolean
+        regression_decision:
+          oneOf:
+          - $ref: '#/components/schemas/RegressionDecisionEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        comment:
+          type: string
+        observations:
+          type: array
+          items:
+            $ref: '#/components/schemas/FilmRating'
+      required:
+      - comment
+      - counted
+      - level
+      - observations
+      - outcome
+      - previous
+      - regression
+      - regression_decision
+    FilmFrame:
+      type: object
+      properties:
+        assessment:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date-time
+        situation:
+          allOf:
+          - $ref: '#/components/schemas/SituationRef'
+          nullable: true
+        assessors:
+          type: array
+          items:
+            $ref: '#/components/schemas/TraceOwner'
+        grid_version:
+          allOf:
+          - $ref: '#/components/schemas/GridVersionRef'
+          nullable: true
+        grid_changed:
+          type: boolean
+          description: La grille diffère de celle de l'image précédente.
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/FilmChange'
+        criteria:
+          type: array
+          items:
+            $ref: '#/components/schemas/FilmRating'
+        state:
+          type: array
+          items:
+            $ref: '#/components/schemas/FilmState'
+          description: Niveau de chaque AC après cette image.
+        comment:
+          type: string
+      required:
+      - assessment
+      - assessors
+      - changes
+      - comment
+      - criteria
+      - date
+      - grid_changed
+      - grid_version
+      - situation
+      - state
+    FilmOutcome:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+        text:
+          type: string
+          readOnly: true
+          title: Texte
+        competence:
+          type: string
+          readOnly: true
+        competence_number:
+          type: integer
+          readOnly: true
+        competence_level:
+          type: integer
+          readOnly: true
+      required:
+      - code
+      - competence
+      - competence_level
+      - competence_number
+      - text
+      - uuid
+    FilmRating:
+      type: object
+      description: Un critère ou un observable, noté, avec son libellé et son mode
+        dans la version de grille utilisée.
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        mode:
+          $ref: '#/components/schemas/GridModeEnum'
+        block:
+          oneOf:
+          - $ref: '#/components/schemas/GridBlockEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        scale:
+          allOf:
+          - $ref: '#/components/schemas/GridScale'
+          nullable: true
+        level:
+          oneOf:
+          - $ref: '#/components/schemas/AssessmentLevelEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        observed:
+          type: boolean
+          nullable: true
+        value:
+          type: integer
+          nullable: true
+      required:
+      - block
+      - key
+      - label
+      - level
+      - mode
+      - observed
+      - scale
+      - value
+    FilmState:
+      type: object
+      properties:
+        outcome:
+          type: string
+        level:
+          $ref: '#/components/schemas/AssessmentLevelEnum'
+      required:
+      - level
+      - outcome
     FollowedGroup:
       type: object
       description: Groupe suivi, avec son semestre pour le regrouper à l'affichage.

@@ -10,6 +10,7 @@ from rest_framework.exceptions import PermissionDenied
 
 from apps.authz.scoping import scope_queryset
 from apps.core.models import User
+from apps.grids.content import BLOCKS, MODES, GridScaleSerializer
 from apps.grids.models import GridVersion
 from apps.grids.services import version_in_effect
 from apps.referentials.models import LearningOutcome
@@ -460,3 +461,64 @@ class RegressionSerializer(serializers.ModelSerializer[OutcomeAssessment]):
 class RegressionDecisionSerializer(serializers.Serializer[dict[str, Any]]):
     decision = serializers.ChoiceField(choices=REGRESSION_VERDICTS)
     note = serializers.CharField(max_length=5000, required=False, allow_blank=True, default="")
+
+
+# --- Film de la progression -----------------------------------------------------------------
+
+
+class FilmOutcomeSerializer(serializers.ModelSerializer[LearningOutcome]):
+    competence = serializers.CharField(source="level.competence.short_name", read_only=True)
+    competence_number = serializers.IntegerField(source="level.competence.number", read_only=True)
+    competence_level = serializers.IntegerField(source="level.number", read_only=True)
+
+    class Meta:
+        model = LearningOutcome
+        fields = ["uuid", "code", "text", "competence", "competence_number", "competence_level"]
+        read_only_fields = fields
+
+
+class FilmRatingSerializer(serializers.Serializer[dict[str, Any]]):
+    """Un critère ou un observable, noté, avec son libellé et son mode dans la version de grille utilisée."""
+
+    key = serializers.CharField()
+    label = serializers.CharField()  # type: ignore[assignment]  # clé « label » du JSON, pas Field.label
+    mode = serializers.ChoiceField(choices=MODES)
+    block = serializers.ChoiceField(choices=BLOCKS, allow_blank=True)
+    scale = GridScaleSerializer(allow_null=True)
+    level = serializers.ChoiceField(choices=Level.choices, allow_blank=True)
+    observed = serializers.BooleanField(allow_null=True)
+    value = serializers.IntegerField(allow_null=True)
+
+
+class FilmChangeSerializer(serializers.Serializer[dict[str, Any]]):
+    outcome = serializers.CharField(help_text="Code de l'AC")
+    previous = serializers.ChoiceField(choices=Level.choices, allow_blank=True, help_text="Niveau avant cette image")
+    level = serializers.ChoiceField(choices=Level.choices)
+    counted = serializers.BooleanField(help_text="Faux pour une régression annulée : le niveau d'avant reste.")
+    regression = serializers.BooleanField()
+    regression_decision = serializers.ChoiceField(choices=RegressionDecision.choices, allow_blank=True)
+    comment = serializers.CharField(allow_blank=True)
+    observations = FilmRatingSerializer(many=True)
+
+
+class FilmStateSerializer(serializers.Serializer[dict[str, Any]]):
+    outcome = serializers.CharField()
+    level = serializers.ChoiceField(choices=Level.choices)
+
+
+class FilmFrameSerializer(serializers.Serializer[dict[str, Any]]):
+    assessment = serializers.UUIDField()
+    date = serializers.DateTimeField()
+    situation = SituationRefSerializer(allow_null=True)
+    assessors = TraceOwnerSerializer(many=True)
+    grid_version = GridVersionRefSerializer(allow_null=True)
+    grid_changed = serializers.BooleanField(help_text="La grille diffère de celle de l'image précédente.")
+    changes = FilmChangeSerializer(many=True)
+    criteria = FilmRatingSerializer(many=True)
+    state = FilmStateSerializer(many=True, help_text="Niveau de chaque AC après cette image.")
+    comment = serializers.CharField(allow_blank=True)
+
+
+class FilmSerializer(serializers.Serializer[dict[str, Any]]):
+    outcomes = FilmOutcomeSerializer(many=True)
+    frames = FilmFrameSerializer(many=True)
