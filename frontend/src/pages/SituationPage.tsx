@@ -79,7 +79,7 @@ export default function SituationPage() {
   if (me?.is_student) {
     tabs.push(
       { id: "traces", label: "Mes traces", content: () => <MyTraces situation={s.uuid} /> },
-      { id: "carnet", label: "Mon carnet", content: () => <LogbookBoard situation={s.uuid} editable /> },
+      { id: "carnet", label: "Mon carnet", content: () => <LogbookBoard situation={s.uuid} editable period={{ start: s.starts_on, end: s.ends_on }} /> },
       { id: "evaluation", label: "Mon évaluation", content: () => <MySituationAssessment situation={s} student={me.uuid} /> },
     );
   }

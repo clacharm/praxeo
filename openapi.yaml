@@ -4025,12 +4025,17 @@ components:
           format: date
           nullable: true
           title: Fin prévue
+        started_on:
+          type: string
+          format: date
+          nullable: true
+          title: Début réel
         done_on:
           type: string
           format: date
-          readOnly: true
           nullable: true
-          title: Faite le
+          title: Fin réelle
+          description: Faite ou abandonnée le.
         traces:
           type: array
           items:
@@ -5515,12 +5520,17 @@ components:
           format: date
           nullable: true
           title: Fin prévue
+        started_on:
+          type: string
+          format: date
+          nullable: true
+          title: Début réel
         done_on:
           type: string
           format: date
-          readOnly: true
           nullable: true
-          title: Faite le
+          title: Fin réelle
+          description: Faite ou abandonnée le.
         traces:
           type: array
           items:
@@ -5545,7 +5555,6 @@ components:
       required:
       - can_edit
       - created_at
-      - done_on
       - owner
       - situation
       - title
@@ -5575,7 +5584,13 @@ components:
           type: string
           readOnly: true
           title: Titre
+        captured_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Déposée le
       required:
+      - captured_at
       - title
       - uuid
     Teachers:

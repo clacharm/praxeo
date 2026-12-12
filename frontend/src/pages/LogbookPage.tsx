@@ -35,7 +35,7 @@ export default function LogbookPage() {
       <h1 id="titre-page-carnet" className="text-2xl font-bold">
         {title}
       </h1>
-      <LogbookBoard situation={s.uuid} student={student} editable={false} />
+      <LogbookBoard situation={s.uuid} student={student} editable={false} period={{ start: s.starts_on, end: s.ends_on }} />
     </article>
   );
 }

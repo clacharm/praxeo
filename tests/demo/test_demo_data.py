@@ -112,6 +112,13 @@ def test_base_complete_et_rejouable(debug):
     tasks = Task.objects.filter(owner=nathan_of())
     assert sorted({t.status for t in tasks}) == ["abandoned", "doing", "done", "todo"]
     assert tasks.get(title="Choisir le microcontrôleur").done_on == date(2026, 10, 6)
+    late = tasks.get(title="Écrire le plan de tests")  # en retard sur le prévu, pour le Gantt
+    assert (late.started_on, late.planned_end, late.done_on) == (
+        date(2026, 10, 12),
+        date(2026, 10, 20),
+        date(2026, 10, 23),
+    )
+    assert tasks.get(status="abandoned").done_on == date(2026, 10, 9)
     assert [t.title for t in tasks.get(title="Valider la mesure sur 24 h").traces.all()] == [
         "Validation sur 24 h : courbe de température"
     ]

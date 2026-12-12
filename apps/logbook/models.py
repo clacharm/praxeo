@@ -1,4 +1,4 @@
-"""Carnet de suivi d'une situation : les tâches de l'étudiant, en Kanban aujourd'hui, en Gantt demain."""
+"""Carnet de suivi d'une situation : les tâches de l'étudiant, en Kanban et en Gantt."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from django.db import models
 
 
 class Task(models.Model):
-    """Tâche que l'étudiant se donne dans une situation. Les dates prévues serviront au Gantt."""
+    """Tâche que l'étudiant se donne dans une situation : son prévu, puis son réel (Gantt)."""
 
     class Status(models.TextChoices):
         TODO = "todo", "À faire"
@@ -28,7 +28,9 @@ class Task(models.Model):
     order = models.PositiveIntegerField("ordre dans la colonne", default=0)
     planned_start = models.DateField("début prévu", null=True, blank=True)
     planned_end = models.DateField("fin prévue", null=True, blank=True)
-    done_on = models.DateField("faite le", null=True, blank=True)
+    # Dates réelles : posées au changement de colonne, corrigées puis validées par l'étudiant.
+    started_on = models.DateField("début réel", null=True, blank=True)
+    done_on = models.DateField("fin réelle", null=True, blank=True, help_text="Faite ou abandonnée le.")
     traces = models.ManyToManyField("traces.Trace", blank=True, related_name="tasks", verbose_name="traces")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -44,7 +46,14 @@ class Task(models.Model):
                 | models.Q(planned_end__gte=models.F("planned_start")),
                 name="logbook_task_plan_ordered",
                 violation_error_message="La fin prévue ne peut pas précéder le début prévu.",
-            )
+            ),
+            models.CheckConstraint(
+                condition=models.Q(started_on__isnull=True)
+                | models.Q(done_on__isnull=True)
+                | models.Q(done_on__gte=models.F("started_on")),
+                name="logbook_task_real_ordered",
+                violation_error_message="La fin réelle ne peut pas précéder le début réel.",
+            ),
         ]
 
     def __str__(self) -> str:

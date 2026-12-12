@@ -313,9 +313,11 @@ class _Builder:
             "planned_end": t.end.isoformat() if t.end else None,
             "traces": [str(self.traces[k].pk) for k in t.traces],
         }
-        body = self.api.as_user(student).call("post", "tasks/", payload, expected=(201,)).json()
-        if t.done:  # la date réelle, pas celle du chargement de la démo
-            Task.objects.filter(pk=body["uuid"]).update(done_on=t.done)
+        api = self.api.as_user(student)
+        body = api.call("post", "tasks/", payload, expected=(201,)).json()
+        if t.started or t.done:  # les dates réelles, pas celle du chargement de la démo
+            real = {"started_on": t.started and t.started.isoformat(), "done_on": t.done and t.done.isoformat()}
+            api.call("patch", f"tasks/{body['uuid']}/", real, expected=(200,))
         self.report.created["tâches"] += 1
 
     def _positioning(self, student: str, code: str, value: str, sae: str | None) -> None:

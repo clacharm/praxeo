@@ -21,6 +21,7 @@ function task(uuid: string, title: string, status: Task["status"], extra: Partia
     order: 0,
     planned_start: null,
     planned_end: null,
+    started_on: null,
     done_on: null,
     traces: [],
     trace_details: [],
@@ -46,7 +47,7 @@ function mockApi(initial: Task[]) {
     const m = /^\/api\/v1\/tasks\/([^/]+)\/$/.exec(config.url ?? "");
     if (m && method === "PATCH") {
       const fields = config.data as Partial<Task>;
-      tasks = tasks.map((t) => (t.uuid === m[1] ? { ...t, ...fields, done_on: fields.status === "done" ? "2026-12-11" : t.done_on } : t));
+      tasks = tasks.map((t) => (t.uuid === m[1] ? { ...t, ...fields, done_on: fields.status === "done" ? "2026-12-11" : "done_on" in fields ? fields.done_on : t.done_on } : t));
       return { data: tasks.find((t) => t.uuid === m[1]) };
     }
     if (m && method === "DELETE") {
@@ -86,7 +87,7 @@ describe("carnet de suivi", () => {
     await user.click(screen.getByRole("button", { name: "En cours → : Choisir le capteur" }));
     expect(await within(column(/^En cours \(1\)/)).findByText("Choisir le capteur")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Fait → : Choisir le capteur" }));
-    expect(await within(column(/^Fait \(1\)/)).findByText("fait le 11/12/2026")).toBeInTheDocument();
+    expect(await within(column(/^Fait \(1\)/)).findByText("faite le 11/12/2026")).toBeInTheDocument();
     expect(calls.filter((c) => c.method?.toUpperCase() === "PATCH").map((c) => (c.data as Task).status)).toEqual(["doing", "done"]);
 
     await user.click(screen.getByRole("button", { name: "Reprendre : Piste Bluetooth" }));
@@ -131,7 +132,7 @@ describe("carnet de suivi", () => {
 
   it("test_vue_liste_et_lecture_seule_pour_l_equipe", async () => {
     const user = userEvent.setup();
-    const calls = mockApi([task("t1", "Choisir le capteur", "doing", { can_edit: false, notes: "Voir le DS18B20.", trace_details: [{ uuid: "tr1", title: "Comparatif" }] })]);
+    const calls = mockApi([task("t1", "Choisir le capteur", "doing", { can_edit: false, notes: "Voir le DS18B20.", trace_details: [{ uuid: "tr1", title: "Comparatif", captured_at: "2026-10-02T09:00:00Z" }] })]);
     renderBoard(false, "s1");
     expect(await screen.findByText("Choisir le capteur")).toBeInTheDocument();
     expect(calls[0]?.params).toEqual({ situation: "x1", student: "s1" });
@@ -145,5 +146,76 @@ describe("carnet de suivi", () => {
     const dialog = await screen.findByRole("dialog", { name: "Tâche" });
     expect(dialog).toHaveTextContent("Voir le DS18B20.");
     expect(within(dialog).queryByRole("button", { name: "Enregistrer" })).not.toBeInTheDocument();
+  });
+
+  it("test_gantt_prevu_reel_et_traces", async () => {
+    const user = userEvent.setup();
+    const calls = mockApi([
+      task("t1", "Écrire le plan de tests", "done", {
+        planned_start: "2026-10-13",
+        planned_end: "2026-10-20",
+        started_on: "2026-10-12",
+        done_on: "2026-10-23",
+        trace_details: [{ uuid: "tr1", title: "Plan de tests", captured_at: "2026-10-20T09:00:00Z" }],
+      }),
+      task("t2", "Liaison LoRa", "abandoned", { planned_start: "2026-10-06", planned_end: "2026-10-13", started_on: "2026-10-07", done_on: "2026-10-09" }),
+      task("t3", "Préparer la soutenance", "todo"),
+    ]);
+    renderBoard(true);
+    await user.click(await screen.findByRole("button", { name: "Gantt" }));
+
+    // Les tâches datées par ordre de début, puis celles sans dates à part.
+    expect(screen.getAllByRole("button", { name: /Liaison LoRa|Écrire le plan de tests/ }).map((b) => b.textContent)).toEqual([
+      "Liaison LoRa",
+      "Écrire le plan de tests",
+    ]);
+    expect(screen.getByText(/prévu du 13 octobre au 20 octobre ; commencé le 12 octobre, fini le 23 octobre ; 3 jours de retard ; 1 trace/)).toBeInTheDocument();
+    expect(screen.getByText(/commencé le 7 octobre, abandonnée le 9 octobre/)).toBeInTheDocument();
+    expect(screen.getByText("+3 j")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Trace : Plan de tests, déposée le 20 octobre" })).toHaveAttribute("href", "/traces/tr1");
+    const undated = screen.getByRole("region", { name: /Sans dates/ });
+    expect(undated).toHaveTextContent("Préparer la soutenance");
+
+    // Glisser la barre prévue de deux jours (6 px par jour sans mise en page) la déplace d'autant.
+    const bar = screen.getByTitle("Prévu : 13 octobre → 20 octobre");
+    fireEvent.pointerDown(bar, { button: 0, clientX: 100, pointerId: 1 });
+    fireEvent.pointerMove(bar, { clientX: 112, pointerId: 1 });
+    expect(screen.getByText("15 octobre → 22 octobre")).toBeInTheDocument();
+    // Le lâcher fait foi, même sans dernier déplacement : trois jours.
+    fireEvent.pointerUp(bar, { clientX: 118, pointerId: 1 });
+    fireEvent.click(bar);
+    await vi.waitFor(() => expect(calls.find((c) => c.method?.toUpperCase() === "PATCH")?.data).toEqual({ planned_start: "2026-10-16", planned_end: "2026-10-23" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    // Une tâche sans dates s'ouvre pour être planifiée.
+    await user.click(within(undated).getByRole("button", { name: /Préparer la soutenance/ }));
+    expect(await screen.findByRole("dialog", { name: "Modifier la tâche" })).toBeInTheDocument();
+  });
+
+  it("test_dates_reelles_corrigees_dans_la_fenetre", async () => {
+    const user = userEvent.setup();
+    const calls = mockApi([task("t1", "Choisir le microcontrôleur", "done", { started_on: "2026-10-01", done_on: "2026-10-06" })]);
+    renderBoard(true);
+    await user.click(await screen.findByRole("button", { name: "Choisir le microcontrôleur" }));
+    const dialog = await screen.findByRole("dialog", { name: "Modifier la tâche" });
+    expect(within(dialog).getByRole("group", { name: "Dates réelles" })).toBeInTheDocument();
+    fireEvent.change(within(dialog).getByLabelText("Commencée le"), { target: { value: "2026-09-30" } });
+    fireEvent.change(within(dialog).getByLabelText("Faite le"), { target: { value: "2026-10-07" } });
+    await user.click(within(dialog).getByRole("button", { name: "Enregistrer" }));
+    await vi.waitFor(() =>
+      expect(calls.find((c) => c.method?.toUpperCase() === "PATCH")?.data).toMatchObject({ started_on: "2026-09-30", done_on: "2026-10-07" }),
+    );
+    expect(await screen.findByText(/faite le 07\/10\/2026/)).toBeInTheDocument();
+  });
+
+  it("test_tache_a_faire_sans_dates_reelles", async () => {
+    const user = userEvent.setup();
+    const calls = mockApi([task("t1", "Câbler la carte", "todo")]);
+    renderBoard(true);
+    await user.click(await screen.findByRole("button", { name: "Câbler la carte" }));
+    const dialog = await screen.findByRole("dialog", { name: "Modifier la tâche" });
+    expect(within(dialog).queryByRole("group", { name: "Dates réelles" })).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Enregistrer" }));
+    await vi.waitFor(() => expect(calls.find((c) => c.method?.toUpperCase() === "PATCH")?.data).not.toHaveProperty("started_on"));
   });
 });
