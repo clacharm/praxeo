@@ -30,6 +30,8 @@ import type {
   FollowedGroup,
   FollowedGroupsWrite,
   FreezePlan,
+  Grid,
+  GridVersion,
   Health,
   ImportReport,
   LevelEdit,
@@ -49,6 +51,8 @@ import type {
   PatchedAssessmentWrite,
   PatchedCompetenceEdit,
   PatchedComponentEdit,
+  PatchedGrid,
+  PatchedGridVersion,
   PatchedLevelEdit,
   PatchedOutcomeEdit,
   PatchedProfessionalSituationEdit,
@@ -86,6 +90,7 @@ import type {
   V1AssessmentsListParams,
   V1AssessmentsRosterListParams,
   V1EnrollmentsListParams,
+  V1GridsListParams,
   V1PortfoliosExportRetrieve503,
   V1PortfoliosExportRetrieveParams,
   V1PortfoliosListParams,
@@ -1783,6 +1788,947 @@ export function useV1FilesThumbRetrieve<TData = Awaited<ReturnType<typeof v1File
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1FilesThumbRetrieveQueryOptions(sha,size,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Une version de grille : on la lit (historique) ; un brouillon se modifie, se publie ou s'abandonne.
+ */
+export const v1GridVersionsRetrieve = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<GridVersion>(
+      {url: `/api/v1/grid-versions/${uuid}/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1GridVersionsRetrieveQueryKey = (uuid: string,) => {
+    return [
+    `/api/v1/grid-versions/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1GridVersionsRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1GridVersionsRetrieve>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1GridVersionsRetrieveQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1GridVersionsRetrieve>>> = ({ signal }) => v1GridVersionsRetrieve(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1GridVersionsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1GridVersionsRetrieve>>>
+export type V1GridVersionsRetrieveQueryError = ErrorType<unknown>
+
+
+/** Une version de grille : on la lit (historique) ; un brouillon se modifie, se publie ou s'abandonne. */
+export function useV1GridVersionsRetrieve<TData = Awaited<ReturnType<typeof v1GridVersionsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1GridVersionsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1GridVersionsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Une version de grille : on la lit (historique) ; un brouillon se modifie, se publie ou s'abandonne. */
+export function useV1GridVersionsRetrieve<TData = Awaited<ReturnType<typeof v1GridVersionsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1GridVersionsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1GridVersionsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Une version de grille : on la lit (historique) ; un brouillon se modifie, se publie ou s'abandonne. */
+export function useV1GridVersionsRetrieve<TData = Awaited<ReturnType<typeof v1GridVersionsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Une version de grille : on la lit (historique) ; un brouillon se modifie, se publie ou s'abandonne. */
+export function useV1GridVersionsRetrieve<TData = Awaited<ReturnType<typeof v1GridVersionsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1GridVersionsRetrieveQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Une version de grille : on la lit (historique) ; un brouillon se modifie, se publie ou s'abandonne.
+ */
+export const v1GridVersionsPartialUpdate = (
+    uuid: string,
+    patchedGridVersion?: NonReadonly<PatchedGridVersion>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<GridVersion>(
+      {url: `/api/v1/grid-versions/${uuid}/`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: patchedGridVersion, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1GridVersionsPartialUpdateQueryKey = (uuid: string,
+    patchedGridVersion?: NonReadonly<PatchedGridVersion>,) => {
+    return [
+    'PATCH', `/api/v1/grid-versions/${uuid}/`, patchedGridVersion
+    ] as const;
+    }
+
+
+export const getV1GridVersionsPartialUpdateQueryOptions = <TData = Awaited<ReturnType<typeof v1GridVersionsPartialUpdate>>, TError = ErrorType<unknown>>(uuid: string,
+    patchedGridVersion?: NonReadonly<PatchedGridVersion>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1GridVersionsPartialUpdateQueryKey(uuid,patchedGridVersion);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1GridVersionsPartialUpdate>>> = ({ signal }) => v1GridVersionsPartialUpdate(uuid,patchedGridVersion, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsPartialUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1GridVersionsPartialUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof v1GridVersionsPartialUpdate>>>
+export type V1GridVersionsPartialUpdateQueryError = ErrorType<unknown>
+
+
+/** Une version de grille : on la lit (historique) ; un brouillon se modifie, se publie ou s'abandonne. */
+export function useV1GridVersionsPartialUpdate<TData = Awaited<ReturnType<typeof v1GridVersionsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedGridVersion: undefined |  NonReadonly<PatchedGridVersion>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsPartialUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1GridVersionsPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1GridVersionsPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Une version de grille : on la lit (historique) ; un brouillon se modifie, se publie ou s'abandonne. */
+export function useV1GridVersionsPartialUpdate<TData = Awaited<ReturnType<typeof v1GridVersionsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedGridVersion?: NonReadonly<PatchedGridVersion>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsPartialUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1GridVersionsPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1GridVersionsPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Une version de grille : on la lit (historique) ; un brouillon se modifie, se publie ou s'abandonne. */
+export function useV1GridVersionsPartialUpdate<TData = Awaited<ReturnType<typeof v1GridVersionsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedGridVersion?: NonReadonly<PatchedGridVersion>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Une version de grille : on la lit (historique) ; un brouillon se modifie, se publie ou s'abandonne. */
+export function useV1GridVersionsPartialUpdate<TData = Awaited<ReturnType<typeof v1GridVersionsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedGridVersion?: NonReadonly<PatchedGridVersion>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1GridVersionsPartialUpdateQueryOptions(uuid,patchedGridVersion,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Une version de grille : on la lit (historique) ; un brouillon se modifie, se publie ou s'abandonne.
+ */
+export const v1GridVersionsDestroy = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<void>(
+      {url: `/api/v1/grid-versions/${uuid}/`, method: 'DELETE', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1GridVersionsDestroyQueryKey = (uuid: string,) => {
+    return [
+    'DELETE', `/api/v1/grid-versions/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1GridVersionsDestroyQueryOptions = <TData = Awaited<ReturnType<typeof v1GridVersionsDestroy>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1GridVersionsDestroyQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1GridVersionsDestroy>>> = ({ signal }) => v1GridVersionsDestroy(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsDestroy>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1GridVersionsDestroyQueryResult = NonNullable<Awaited<ReturnType<typeof v1GridVersionsDestroy>>>
+export type V1GridVersionsDestroyQueryError = ErrorType<unknown>
+
+
+/** Une version de grille : on la lit (historique) ; un brouillon se modifie, se publie ou s'abandonne. */
+export function useV1GridVersionsDestroy<TData = Awaited<ReturnType<typeof v1GridVersionsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsDestroy>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1GridVersionsDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1GridVersionsDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Une version de grille : on la lit (historique) ; un brouillon se modifie, se publie ou s'abandonne. */
+export function useV1GridVersionsDestroy<TData = Awaited<ReturnType<typeof v1GridVersionsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsDestroy>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1GridVersionsDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1GridVersionsDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Une version de grille : on la lit (historique) ; un brouillon se modifie, se publie ou s'abandonne. */
+export function useV1GridVersionsDestroy<TData = Awaited<ReturnType<typeof v1GridVersionsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Une version de grille : on la lit (historique) ; un brouillon se modifie, se publie ou s'abandonne. */
+export function useV1GridVersionsDestroy<TData = Awaited<ReturnType<typeof v1GridVersionsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1GridVersionsDestroyQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Publier fige la version : elle ne changera plus, et pourra servir aux évaluations.
+ */
+export const v1GridVersionsPublishCreate = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<GridVersion>(
+      {url: `/api/v1/grid-versions/${uuid}/publish/`, method: 'POST', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1GridVersionsPublishCreateQueryKey = (uuid: string,) => {
+    return [
+    'POST', `/api/v1/grid-versions/${uuid}/publish/`
+    ] as const;
+    }
+
+
+export const getV1GridVersionsPublishCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1GridVersionsPublishCreate>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsPublishCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1GridVersionsPublishCreateQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1GridVersionsPublishCreate>>> = ({ signal }) => v1GridVersionsPublishCreate(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsPublishCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1GridVersionsPublishCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1GridVersionsPublishCreate>>>
+export type V1GridVersionsPublishCreateQueryError = ErrorType<unknown>
+
+
+/** Publier fige la version : elle ne changera plus, et pourra servir aux évaluations. */
+export function useV1GridVersionsPublishCreate<TData = Awaited<ReturnType<typeof v1GridVersionsPublishCreate>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsPublishCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1GridVersionsPublishCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1GridVersionsPublishCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Publier fige la version : elle ne changera plus, et pourra servir aux évaluations. */
+export function useV1GridVersionsPublishCreate<TData = Awaited<ReturnType<typeof v1GridVersionsPublishCreate>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsPublishCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1GridVersionsPublishCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1GridVersionsPublishCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Publier fige la version : elle ne changera plus, et pourra servir aux évaluations. */
+export function useV1GridVersionsPublishCreate<TData = Awaited<ReturnType<typeof v1GridVersionsPublishCreate>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsPublishCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Publier fige la version : elle ne changera plus, et pourra servir aux évaluations. */
+export function useV1GridVersionsPublishCreate<TData = Awaited<ReturnType<typeof v1GridVersionsPublishCreate>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsPublishCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1GridVersionsPublishCreateQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Grilles d'évaluation : celles du département et celles dérivées pour une SAÉ, avec l'historique des versions.
+ */
+export const v1GridsList = (
+    params?: V1GridsListParams,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Grid[]>(
+      {url: `/api/v1/grids/`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1GridsListQueryKey = (params?: V1GridsListParams,) => {
+    return [
+    `/api/v1/grids/`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getV1GridsListQueryOptions = <TData = Awaited<ReturnType<typeof v1GridsList>>, TError = ErrorType<unknown>>(params?: V1GridsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1GridsListQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1GridsList>>> = ({ signal }) => v1GridsList(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1GridsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1GridsListQueryResult = NonNullable<Awaited<ReturnType<typeof v1GridsList>>>
+export type V1GridsListQueryError = ErrorType<unknown>
+
+
+/** Grilles d'évaluation : celles du département et celles dérivées pour une SAÉ, avec l'historique des versions. */
+export function useV1GridsList<TData = Awaited<ReturnType<typeof v1GridsList>>, TError = ErrorType<unknown>>(
+ params: undefined |  V1GridsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1GridsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1GridsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Grilles d'évaluation : celles du département et celles dérivées pour une SAÉ, avec l'historique des versions. */
+export function useV1GridsList<TData = Awaited<ReturnType<typeof v1GridsList>>, TError = ErrorType<unknown>>(
+ params?: V1GridsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1GridsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1GridsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Grilles d'évaluation : celles du département et celles dérivées pour une SAÉ, avec l'historique des versions. */
+export function useV1GridsList<TData = Awaited<ReturnType<typeof v1GridsList>>, TError = ErrorType<unknown>>(
+ params?: V1GridsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Grilles d'évaluation : celles du département et celles dérivées pour une SAÉ, avec l'historique des versions. */
+export function useV1GridsList<TData = Awaited<ReturnType<typeof v1GridsList>>, TError = ErrorType<unknown>>(
+ params?: V1GridsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1GridsListQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Grilles d'évaluation : celles du département et celles dérivées pour une SAÉ, avec l'historique des versions.
+ */
+export const v1GridsCreate = (
+    grid: NonReadonly<Grid>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Grid>(
+      {url: `/api/v1/grids/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: grid, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1GridsCreateQueryKey = (grid?: NonReadonly<Grid>,) => {
+    return [
+    'POST', `/api/v1/grids/`, grid
+    ] as const;
+    }
+
+
+export const getV1GridsCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1GridsCreate>>, TError = ErrorType<unknown>>(grid: NonReadonly<Grid>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1GridsCreateQueryKey(grid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1GridsCreate>>> = ({ signal }) => v1GridsCreate(grid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1GridsCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1GridsCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1GridsCreate>>>
+export type V1GridsCreateQueryError = ErrorType<unknown>
+
+
+/** Grilles d'évaluation : celles du département et celles dérivées pour une SAÉ, avec l'historique des versions. */
+export function useV1GridsCreate<TData = Awaited<ReturnType<typeof v1GridsCreate>>, TError = ErrorType<unknown>>(
+ grid: NonReadonly<Grid>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1GridsCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1GridsCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Grilles d'évaluation : celles du département et celles dérivées pour une SAÉ, avec l'historique des versions. */
+export function useV1GridsCreate<TData = Awaited<ReturnType<typeof v1GridsCreate>>, TError = ErrorType<unknown>>(
+ grid: NonReadonly<Grid>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1GridsCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1GridsCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Grilles d'évaluation : celles du département et celles dérivées pour une SAÉ, avec l'historique des versions. */
+export function useV1GridsCreate<TData = Awaited<ReturnType<typeof v1GridsCreate>>, TError = ErrorType<unknown>>(
+ grid: NonReadonly<Grid>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Grilles d'évaluation : celles du département et celles dérivées pour une SAÉ, avec l'historique des versions. */
+export function useV1GridsCreate<TData = Awaited<ReturnType<typeof v1GridsCreate>>, TError = ErrorType<unknown>>(
+ grid: NonReadonly<Grid>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1GridsCreateQueryOptions(grid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Grilles d'évaluation : celles du département et celles dérivées pour une SAÉ, avec l'historique des versions.
+ */
+export const v1GridsRetrieve = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Grid>(
+      {url: `/api/v1/grids/${uuid}/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1GridsRetrieveQueryKey = (uuid: string,) => {
+    return [
+    `/api/v1/grids/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1GridsRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1GridsRetrieve>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1GridsRetrieveQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1GridsRetrieve>>> = ({ signal }) => v1GridsRetrieve(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1GridsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1GridsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1GridsRetrieve>>>
+export type V1GridsRetrieveQueryError = ErrorType<unknown>
+
+
+/** Grilles d'évaluation : celles du département et celles dérivées pour une SAÉ, avec l'historique des versions. */
+export function useV1GridsRetrieve<TData = Awaited<ReturnType<typeof v1GridsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1GridsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1GridsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Grilles d'évaluation : celles du département et celles dérivées pour une SAÉ, avec l'historique des versions. */
+export function useV1GridsRetrieve<TData = Awaited<ReturnType<typeof v1GridsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1GridsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1GridsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Grilles d'évaluation : celles du département et celles dérivées pour une SAÉ, avec l'historique des versions. */
+export function useV1GridsRetrieve<TData = Awaited<ReturnType<typeof v1GridsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Grilles d'évaluation : celles du département et celles dérivées pour une SAÉ, avec l'historique des versions. */
+export function useV1GridsRetrieve<TData = Awaited<ReturnType<typeof v1GridsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1GridsRetrieveQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Grilles d'évaluation : celles du département et celles dérivées pour une SAÉ, avec l'historique des versions.
+ */
+export const v1GridsPartialUpdate = (
+    uuid: string,
+    patchedGrid?: NonReadonly<PatchedGrid>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Grid>(
+      {url: `/api/v1/grids/${uuid}/`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: patchedGrid, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1GridsPartialUpdateQueryKey = (uuid: string,
+    patchedGrid?: NonReadonly<PatchedGrid>,) => {
+    return [
+    'PATCH', `/api/v1/grids/${uuid}/`, patchedGrid
+    ] as const;
+    }
+
+
+export const getV1GridsPartialUpdateQueryOptions = <TData = Awaited<ReturnType<typeof v1GridsPartialUpdate>>, TError = ErrorType<unknown>>(uuid: string,
+    patchedGrid?: NonReadonly<PatchedGrid>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1GridsPartialUpdateQueryKey(uuid,patchedGrid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1GridsPartialUpdate>>> = ({ signal }) => v1GridsPartialUpdate(uuid,patchedGrid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1GridsPartialUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1GridsPartialUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof v1GridsPartialUpdate>>>
+export type V1GridsPartialUpdateQueryError = ErrorType<unknown>
+
+
+/** Grilles d'évaluation : celles du département et celles dérivées pour une SAÉ, avec l'historique des versions. */
+export function useV1GridsPartialUpdate<TData = Awaited<ReturnType<typeof v1GridsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedGrid: undefined |  NonReadonly<PatchedGrid>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsPartialUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1GridsPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1GridsPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Grilles d'évaluation : celles du département et celles dérivées pour une SAÉ, avec l'historique des versions. */
+export function useV1GridsPartialUpdate<TData = Awaited<ReturnType<typeof v1GridsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedGrid?: NonReadonly<PatchedGrid>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsPartialUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1GridsPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1GridsPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Grilles d'évaluation : celles du département et celles dérivées pour une SAÉ, avec l'historique des versions. */
+export function useV1GridsPartialUpdate<TData = Awaited<ReturnType<typeof v1GridsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedGrid?: NonReadonly<PatchedGrid>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Grilles d'évaluation : celles du département et celles dérivées pour une SAÉ, avec l'historique des versions. */
+export function useV1GridsPartialUpdate<TData = Awaited<ReturnType<typeof v1GridsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedGrid?: NonReadonly<PatchedGrid>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1GridsPartialUpdateQueryOptions(uuid,patchedGrid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Grilles d'évaluation : celles du département et celles dérivées pour une SAÉ, avec l'historique des versions.
+ */
+export const v1GridsDestroy = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<void>(
+      {url: `/api/v1/grids/${uuid}/`, method: 'DELETE', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1GridsDestroyQueryKey = (uuid: string,) => {
+    return [
+    'DELETE', `/api/v1/grids/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1GridsDestroyQueryOptions = <TData = Awaited<ReturnType<typeof v1GridsDestroy>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1GridsDestroyQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1GridsDestroy>>> = ({ signal }) => v1GridsDestroy(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1GridsDestroy>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1GridsDestroyQueryResult = NonNullable<Awaited<ReturnType<typeof v1GridsDestroy>>>
+export type V1GridsDestroyQueryError = ErrorType<unknown>
+
+
+/** Grilles d'évaluation : celles du département et celles dérivées pour une SAÉ, avec l'historique des versions. */
+export function useV1GridsDestroy<TData = Awaited<ReturnType<typeof v1GridsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsDestroy>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1GridsDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1GridsDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Grilles d'évaluation : celles du département et celles dérivées pour une SAÉ, avec l'historique des versions. */
+export function useV1GridsDestroy<TData = Awaited<ReturnType<typeof v1GridsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsDestroy>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1GridsDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1GridsDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Grilles d'évaluation : celles du département et celles dérivées pour une SAÉ, avec l'historique des versions. */
+export function useV1GridsDestroy<TData = Awaited<ReturnType<typeof v1GridsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Grilles d'évaluation : celles du département et celles dérivées pour une SAÉ, avec l'historique des versions. */
+export function useV1GridsDestroy<TData = Awaited<ReturnType<typeof v1GridsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1GridsDestroyQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Un brouillon de nouvelle version, recopié de la dernière : la version publiée, elle, ne change plus.
+ */
+export const v1GridsNewVersionCreate = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<GridVersion>(
+      {url: `/api/v1/grids/${uuid}/new-version/`, method: 'POST', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1GridsNewVersionCreateQueryKey = (uuid: string,) => {
+    return [
+    'POST', `/api/v1/grids/${uuid}/new-version/`
+    ] as const;
+    }
+
+
+export const getV1GridsNewVersionCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1GridsNewVersionCreate>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsNewVersionCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1GridsNewVersionCreateQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1GridsNewVersionCreate>>> = ({ signal }) => v1GridsNewVersionCreate(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1GridsNewVersionCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1GridsNewVersionCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1GridsNewVersionCreate>>>
+export type V1GridsNewVersionCreateQueryError = ErrorType<unknown>
+
+
+/** Un brouillon de nouvelle version, recopié de la dernière : la version publiée, elle, ne change plus. */
+export function useV1GridsNewVersionCreate<TData = Awaited<ReturnType<typeof v1GridsNewVersionCreate>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsNewVersionCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1GridsNewVersionCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1GridsNewVersionCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Un brouillon de nouvelle version, recopié de la dernière : la version publiée, elle, ne change plus. */
+export function useV1GridsNewVersionCreate<TData = Awaited<ReturnType<typeof v1GridsNewVersionCreate>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsNewVersionCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1GridsNewVersionCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1GridsNewVersionCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Un brouillon de nouvelle version, recopié de la dernière : la version publiée, elle, ne change plus. */
+export function useV1GridsNewVersionCreate<TData = Awaited<ReturnType<typeof v1GridsNewVersionCreate>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsNewVersionCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Un brouillon de nouvelle version, recopié de la dernière : la version publiée, elle, ne change plus. */
+export function useV1GridsNewVersionCreate<TData = Awaited<ReturnType<typeof v1GridsNewVersionCreate>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridsNewVersionCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1GridsNewVersionCreateQueryOptions(uuid,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

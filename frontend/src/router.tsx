@@ -20,6 +20,8 @@ const SituationsPage = lazy(() => import("./pages/SituationsPage"));
 const SituationPage = lazy(() => import("./pages/SituationPage"));
 const LibraryPage = lazy(() => import("./pages/LibraryPage"));
 const TracePage = lazy(() => import("./pages/TracePage"));
+const GridsPage = lazy(() => import("./pages/GridsPage"));
+const GridPage = lazy(() => import("./pages/GridPage"));
 
 export const routes: RouteObject[] = [
   {
@@ -38,6 +40,8 @@ export const routes: RouteObject[] = [
       { path: "situations/:uuid/evaluations/:student", element: <AssessmentPage /> },
       { path: "situations/:uuid/carnets/:student", element: <LogbookPage /> },
       { path: "regressions", element: <RegressionsPage /> },
+      { path: "grilles", element: <GridsPage /> },
+      { path: "grilles/:uuid", element: <GridPage /> },
       { path: "situations", element: <SituationsPage /> },
       { path: "situations/:uuid", element: <SituationPage /> },
       { path: "bibliotheque", element: <LibraryPage /> },

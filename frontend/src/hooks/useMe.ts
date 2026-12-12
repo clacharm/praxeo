@@ -1,4 +1,5 @@
 import { useV1MeRetrieve } from "../lib/api/generated/endpoints/v1/v1";
+import { authorDepartments } from "../lib/grids";
 
 /** Utilisateur connecté, avec ses rôles en vigueur. */
 export function useMe() {
@@ -11,6 +12,8 @@ export function useMe() {
     /** Codes des départements dont l'utilisateur est directeur des études. */
     directorOf: roles.filter((r) => r.role === "director").map((r) => r.department),
     /** Voit les régressions : responsable de compétence (qui les tranche) ou directeur. */
+    /** Lit et crée des grilles d'évaluation : un rôle d'enseignement en vigueur. */
+    writesGrids: authorDepartments(roles).size > 0,
     followsRegressions: roles.some((r) => r.role === "competence_lead" || r.role === "director"),
   };
 }
