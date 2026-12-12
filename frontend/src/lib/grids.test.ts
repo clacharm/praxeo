@@ -80,7 +80,7 @@ describe("grilles", () => {
     const role = (r: Partial<Role>) => ({ role: "situation_teacher", department: "GEII", scope_type: "situation", scope_id: "s1", ...r }) as Role;
     expect(canDeriveFor([role({})], sae)).toBe(true);
     expect(canDeriveFor([role({ scope_id: "s2" })], sae)).toBe(false);
-    expect(canDeriveFor([role({ role: "director", scope_type: "department", scope_id: null })], sae)).toBe(true);
+    expect(canDeriveFor([role({ role: "director", scope_type: "", scope_id: null })], sae)).toBe(true);
     expect(canDeriveFor([role({ role: "director", department: "MMI" })], sae)).toBe(false);
     expect([...authorDepartments([role({}), role({ role: "jury_member", department: "MMI" })])]).toEqual(["GEII"]);
   });
