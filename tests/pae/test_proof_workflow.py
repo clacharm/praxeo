@@ -173,3 +173,69 @@ def test_filtres_de_l_examen(client, world):
     assert listed("reviewable=true&state=submitted") == {str(submitted.pk)}
     client.force_login(promo.staff(Role.DIRECTOR))
     assert listed("reviewable=true") == set()
+
+
+@pytest.mark.api
+def test_devalider_une_preuve(client, world):
+    p = complete(world)
+    tp = teacher(world)
+    client.force_login(world.alice)
+    post(client, p, "submit")
+    client.force_login(tp)
+    assert post(client, p, "revoke", comment="Trop tôt").status_code == 400  # pas encore validée
+    body = post(client, p, "review", decision="validated").json()
+    assert (body["state"], body["can_revoke"]) == ("validated", True)
+
+    # Ni l'étudiant ni un enseignant d'une autre SAÉ ne dévalident.
+    client.force_login(world.alice)
+    assert client.get(f"{PROOFS}{p.pk}/").json()["can_revoke"] is False
+    assert post(client, p, "revoke", comment="non").status_code == 403
+    other = Situation.objects.create(
+        department=world.promo.geii, kind="sae", origin="institutional", semester=world.promo.s1, title="Autre SAÉ"
+    )
+    client.force_login(teacher(world, other))
+    assert post(client, p, "revoke", comment="non").status_code in (403, 404)
+
+    client.force_login(tp)
+    response = post(client, p, "revoke", comment=" ")
+    assert response.status_code == 400 and "comment" in response.json()
+    body = post(client, p, "revoke", comment="La courbe ne correspond pas au protocole.").json()
+    assert (body["state"], body["can_revoke"], body["can_review"]) == ("rework", False, False)
+    assert (body["events"][-1]["kind"], body["events"][-1]["comment"]) == (
+        "revoked",
+        "La courbe ne correspond pas au protocole.",
+    )
+    # L'étudiante reprend la main : elle retravaille, puis soumet à nouveau.
+    client.force_login(world.alice)
+    assert client.get(f"{PROOFS}{p.pk}/").json()["can_submit"] is True
+
+
+def test_degre_de_preuve():
+    from apps.pae.proofs import proof_strength
+
+    assert [proof_strength(n) for n in range(6)] == ["none", "weak", "medium", "medium", "strong", "strong"]
+
+
+@pytest.mark.api
+def test_ac_prouves_par_des_preuves_validees(client, world):
+    folio = portfolio(world)
+    for i in range(4):
+        trace = Trace.objects.create(owner=world.alice, situation=world.sae, title=f"Essai {i}", body="x")
+        proof(world, trace=trace, portfolio=folio, outcomes=[world.a1], state=Proof.State.VALIDATED)
+    proof(world, portfolio=folio, outcomes=[world.a2], state=Proof.State.SUBMITTED)
+    client.force_login(world.alice)
+
+    def outcomes() -> dict[str, tuple[int, int, str]]:
+        body = client.get(f"/api/v1/portfolios/{folio.pk}/").json()
+        rows = {o["code"]: (o["proof_count"], o["validated_proof_count"], o["strength"]) for o in body["outcomes"]}
+        return {"proven": body["proven_outcome_count"], **rows}
+
+    assert outcomes() == {"proven": 1, "AC11.01": (4, 4, "strong"), "AC11.02": (1, 0, "none")}
+    Proof.objects.filter(outcomes=world.a1).exclude(title="Essai 0").update(state=Proof.State.REWORK)
+    assert outcomes() == {"proven": 1, "AC11.01": (4, 1, "weak"), "AC11.02": (1, 0, "none")}
+    Proof.objects.filter(title="Essai 1").update(state=Proof.State.VALIDATED)
+    assert outcomes()["AC11.01"] == (4, 2, "medium")
+    # L'export dit la même chose.
+    md = client.get(f"/api/v1/portfolios/{folio.pk}/export/", {"as": "markdown"}).content.decode()
+    assert "(1 / 2 prouvés)" in md and "degré de preuve : moyen (2 validées)" in md
+    assert "(complète, validée)" in md or "(incomplète, validée)" in md

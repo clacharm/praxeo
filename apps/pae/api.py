@@ -53,7 +53,7 @@ from .models import (
     RegressionDecision,
 )
 from .pdf import PdfUnavailable
-from .proofs import in_review_team, my_group_students, review, reviewable, submit, withdraw
+from .proofs import in_review_team, my_group_students, review, reviewable, revoke, submit, withdraw
 from .serializers import (
     PortfolioDetailSerializer,
     PortfolioSerializer,
@@ -62,6 +62,7 @@ from .serializers import (
     ProofSerializer,
     ProofUpdateSerializer,
     ReviewSerializer,
+    RevokeSerializer,
 )
 from .services import ensure_portfolios
 
@@ -245,6 +246,14 @@ class ProofViewSet(ScopedModelViewSet):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         return self._answer(review(self.get_object(), cast(User, request.user), data["decision"], data["comment"]))
+
+    @extend_schema(request=RevokeSerializer, responses=ProofSerializer)
+    @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated])  # droits vérifiés par le circuit
+    def revoke(self, request: Request, uuid: str) -> Response:
+        """Un enseignant qui pourrait la valider dévalide la preuve, avec un motif : elle est à retravailler."""
+        serializer = RevokeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return self._answer(revoke(self.get_object(), cast(User, request.user), serializer.validated_data["comment"]))
 
     @extend_schema(responses=ProofHistoryEntrySerializer(many=True))
     @action(detail=True, methods=["get"], pagination_class=None)

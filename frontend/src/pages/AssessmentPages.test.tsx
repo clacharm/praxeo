@@ -280,6 +280,8 @@ describe("côté étudiant", () => {
           text: "Appliquer une procédure d'essais",
           level: 1,
           proof_count: 1,
+          validated_proof_count: 0,
+          strength: "none",
           traces: [],
           current: { level: "in_progress", date: "2026-12-10T10:00:00Z", situation: "SAÉ 1.02", regression: true, regression_decision: "pending" },
           validations: [{ level: "acquired", date: "2026-11-20T10:00:00Z", situation: "SAÉ 1.01", regression: false, regression_decision: "" }],

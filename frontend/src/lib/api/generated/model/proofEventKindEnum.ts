@@ -11,6 +11,7 @@
  * * `withdrawn` - Soumission retirée
  * * `validated` - Validée
  * * `rework` - À retravailler
+ * * `revoked` - Dévalidée
  */
 export type ProofEventKindEnum = typeof ProofEventKindEnum[keyof typeof ProofEventKindEnum];
 
@@ -20,4 +21,5 @@ export const ProofEventKindEnum = {
   withdrawn: 'withdrawn',
   validated: 'validated',
   rework: 'rework',
+  revoked: 'revoked',
 } as const;

@@ -42,5 +42,6 @@ export interface Proof {
   readonly can_submit: boolean;
   readonly can_withdraw: boolean;
   readonly can_review: boolean;
+  readonly can_revoke: boolean;
   readonly can_delete: boolean;
 }

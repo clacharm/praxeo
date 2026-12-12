@@ -8,6 +8,7 @@
 import type { Assessed } from './assessed';
 import type { OutcomeTrace } from './outcomeTrace';
 import type { Positioned } from './positioned';
+import type { StrengthEnum } from './strengthEnum';
 
 /**
  * Schéma d'un AC dans le détail d'un PAÉ (la réponse est construite par ``get_outcomes``).
@@ -18,6 +19,16 @@ export interface PortfolioOutcome {
   readonly text: string;
   readonly level: number;
   readonly proof_count: number;
+  readonly validated_proof_count: number;
+  /**
+     * Degré de preuve : 1 preuve validée, faible ; 2 ou 3, moyen ; 4 ou plus, fort.
+     *
+     * * `none` - Non prouvé
+     * * `weak` - Faible
+     * * `medium` - Moyen
+     * * `strong` - Fort
+     */
+  readonly strength: StrengthEnum;
   readonly traces: readonly OutcomeTrace[];
   readonly current: Assessed | null;
   readonly validations: readonly Assessed[];

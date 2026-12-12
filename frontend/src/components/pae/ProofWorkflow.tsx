@@ -5,6 +5,7 @@ import {
   getV1ProofsRetrieveQueryKey,
   useV1ProofsHistoryList,
   v1ProofsReviewCreate,
+  v1ProofsRevokeCreate,
   v1ProofsSubmitCreate,
   v1ProofsWithdrawCreate,
 } from "../../lib/api/generated/endpoints/v1/v1";
@@ -37,7 +38,8 @@ function StateMessage({ proof: p }: { proof: Proof }) {
       return (
         <div>
           <p>
-            Renvoyée à retravailler{last ? ` par ${person(last.actor)} le ${formatDate(last.created_at)}` : ""}
+            {last?.kind === "revoked" ? "Dévalidée" : "Renvoyée à retravailler"}
+            {last ? ` par ${person(last.actor)} le ${formatDate(last.created_at)}` : ""}
             {own && " : modifiez-la, puis soumettez-la à nouveau."}
           </p>
           {last?.comment && <blockquote className="mt-1 border-l-2 border-amber-300 pl-3 italic">{last.comment}</blockquote>}
@@ -104,6 +106,60 @@ function ReviewForm({ proof }: { proof: Proof }) {
       <button type="submit" disabled={decision === "" || missingReason || review.isPending} className="rounded bg-praxeo-700 px-3 py-1.5 text-white disabled:opacity-50">
         Enregistrer la décision
       </button>
+    </form>
+  );
+}
+
+/** Dévalider une preuve validée : un motif obligatoire, la preuve repasse « à retravailler ». */
+function RevokeForm({ proof }: { proof: Proof }) {
+  const id = useId();
+  const queryClient = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [comment, setComment] = useState("");
+  const revoke = useMutation({
+    mutationFn: () => v1ProofsRevokeCreate(proof.uuid, { comment }),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(getV1ProofsRetrieveQueryKey(proof.uuid), updated);
+      void queryClient.invalidateQueries();
+    },
+  });
+  if (!open) {
+    return (
+      <button type="button" className="rounded border border-slate-300 px-3 py-1.5" onClick={() => setOpen(true)}>
+        Dévalider la preuve
+      </button>
+    );
+  }
+  return (
+    <form
+      aria-labelledby={`${id}-titre`}
+      className="space-y-2 rounded-md border border-amber-400 bg-white p-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        revoke.mutate();
+      }}
+    >
+      <h3 id={`${id}-titre`} className="font-semibold">
+        Dévalider la preuve
+      </h3>
+      <p className="text-sm text-slate-700">Elle repasse « à retravailler » : l'étudiant la reprend, puis la soumet à nouveau. La validation reste dans l'historique.</p>
+      <label className="flex flex-col">
+        <span className="text-sm">Pourquoi (obligatoire)</span>
+        <textarea rows={3} className="rounded border border-slate-300 px-2 py-1" value={comment} onChange={(e) => setComment(e.target.value)} />
+      </label>
+      {revoke.isError && (
+        <p role="alert" className="text-red-800">
+          {apiErrorMessages(revoke.error).join(" ")}
+        </p>
+      )}
+      <div className="flex gap-3">
+        <button type="submit" disabled={comment.trim() === "" || revoke.isPending} className="rounded bg-amber-700 px-3 py-1.5 text-white disabled:opacity-50">
+          Dévalider
+        </button>
+        <button type="button" className="underline" onClick={() => setOpen(false)}>
+          Annuler
+        </button>
+      </div>
     </form>
   );
 }
@@ -203,6 +259,7 @@ export function ProofWorkflow({ proof: p }: { proof: Proof }) {
         </p>
       )}
       {p.can_review && <ReviewForm proof={p} />}
+      {p.can_revoke && <RevokeForm proof={p} />}
       {p.events.length > 0 && (
         <div className="space-y-2">
           <h3 className="font-semibold">Historique</h3>

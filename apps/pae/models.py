@@ -120,6 +120,7 @@ class ProofEvent(models.Model):
         WITHDRAWN = "withdrawn", "Soumission retirée"
         VALIDATED = "validated", "Validée"
         REWORK = "rework", "À retravailler"
+        REVOKED = "revoked", "Dévalidée"
 
     uuid = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     proof = models.ForeignKey(Proof, on_delete=models.CASCADE, related_name="events", verbose_name="preuve")

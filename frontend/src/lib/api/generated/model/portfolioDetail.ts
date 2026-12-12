@@ -22,6 +22,7 @@ export interface PortfolioDetail {
   readonly complete_count: number;
   readonly validated_count: number;
   readonly outcome_count: number;
+  /** AC ouverts qu'au moins une preuve validée vise : une preuve n'atteste qu'une fois validée. */
   readonly proven_outcome_count: number;
   readonly outcomes: readonly PortfolioOutcome[];
   readonly components: readonly ComponentRef[];

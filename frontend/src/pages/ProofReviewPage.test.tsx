@@ -47,6 +47,7 @@ function proof(uuid: string, title: string, overrides: Partial<Proof> = {}): Pro
     can_submit: false,
     can_withdraw: false,
     can_review: true,
+    can_revoke: false,
     can_delete: false,
     ...overrides,
   };
