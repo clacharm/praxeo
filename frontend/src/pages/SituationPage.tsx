@@ -27,6 +27,7 @@ import type { Situation } from "../lib/api/generated/model";
 import { httpStatus } from "../lib/http";
 import { groupFromParam, matches, type StudentFilter } from "../lib/roster";
 import { toPayload, type SituationFormValues } from "../lib/situationForm";
+import { MyTeamLine, TeamsPanel } from "../components/teams/TeamsPanel";
 import { apiErrorMessages, KIND_LABELS } from "../lib/situations";
 import { BUTTON_SECONDARY } from "../lib/ui";
 
@@ -79,6 +80,7 @@ export default function SituationPage() {
   if (me?.is_student) {
     tabs.push(
       { id: "traces", label: "Mes traces", content: () => <MyTraces situation={s.uuid} /> },
+      ...(personal ? [] : [{ id: "equipe", label: "Mon équipe", content: () => <TeamsPanel situation={s.uuid} me={me.uuid} /> }]),
       { id: "carnet", label: "Mon carnet", content: () => <LogbookBoard situation={s.uuid} editable period={{ start: s.starts_on, end: s.ends_on }} /> },
       { id: "evaluation", label: "Mon évaluation", content: () => <MySituationAssessment situation={s} student={me.uuid} /> },
     );
@@ -111,6 +113,11 @@ export default function SituationPage() {
             <AssessmentList situation={s.uuid} roster={shown} />
           </>
         ),
+      },
+      {
+        id: "equipes",
+        label: "Équipes",
+        content: () => <TeamsPanel situation={s.uuid} me={me?.uuid ?? ""} />,
       },
       {
         id: "depots",
@@ -157,6 +164,7 @@ export default function SituationPage() {
               .filter(Boolean)
               .join(" · ")}
           </p>
+          {me?.is_student && !personal && <MyTeamLine situation={s.uuid} me={me.uuid} />}
         </div>
         {me?.is_student && (
           <div className="flex flex-wrap items-center gap-4">

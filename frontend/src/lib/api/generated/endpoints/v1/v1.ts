@@ -60,6 +60,7 @@ import type {
   PatchedProofUpdate,
   PatchedSituation,
   PatchedTask,
+  PatchedTeam,
   PatchedTraceUpdate,
   PatchedTrackEdit,
   PortfolioDetail,
@@ -84,6 +85,10 @@ import type {
   TaskMove,
   Teachers,
   TeachersWrite,
+  Team,
+  TeamOverview,
+  TeamStudent,
+  TeamStudents,
   Trace,
   TraceCreate,
   TraceOwner,
@@ -106,6 +111,8 @@ import type {
   V1SituationsListParams,
   V1SyncRunsListParams,
   V1TasksListParams,
+  V1TeamsListParams,
+  V1TeamsOverviewRetrieveParams,
   V1TracesListParams
 } from '../../model';
 
@@ -9207,6 +9214,773 @@ export function useV1TasksFreezeCreate<TData = Awaited<ReturnType<typeof v1Tasks
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1TasksFreezeCreateQueryOptions(freezePlan,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Équipes projet d'une situation : formées par ses étudiants, corrigées par son responsable et ses enseignants.
+ */
+export const v1TeamsList = (
+    params?: V1TeamsListParams,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Team[]>(
+      {url: `/api/v1/teams/`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1TeamsListQueryKey = (params?: V1TeamsListParams,) => {
+    return [
+    `/api/v1/teams/`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getV1TeamsListQueryOptions = <TData = Awaited<ReturnType<typeof v1TeamsList>>, TError = ErrorType<unknown>>(params?: V1TeamsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1TeamsListQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1TeamsList>>> = ({ signal }) => v1TeamsList(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1TeamsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1TeamsListQueryResult = NonNullable<Awaited<ReturnType<typeof v1TeamsList>>>
+export type V1TeamsListQueryError = ErrorType<unknown>
+
+
+/** Équipes projet d'une situation : formées par ses étudiants, corrigées par son responsable et ses enseignants. */
+export function useV1TeamsList<TData = Awaited<ReturnType<typeof v1TeamsList>>, TError = ErrorType<unknown>>(
+ params: undefined |  V1TeamsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TeamsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1TeamsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Équipes projet d'une situation : formées par ses étudiants, corrigées par son responsable et ses enseignants. */
+export function useV1TeamsList<TData = Awaited<ReturnType<typeof v1TeamsList>>, TError = ErrorType<unknown>>(
+ params?: V1TeamsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TeamsList>>,
+          TError,
+          Awaited<ReturnType<typeof v1TeamsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Équipes projet d'une situation : formées par ses étudiants, corrigées par son responsable et ses enseignants. */
+export function useV1TeamsList<TData = Awaited<ReturnType<typeof v1TeamsList>>, TError = ErrorType<unknown>>(
+ params?: V1TeamsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Équipes projet d'une situation : formées par ses étudiants, corrigées par son responsable et ses enseignants. */
+export function useV1TeamsList<TData = Awaited<ReturnType<typeof v1TeamsList>>, TError = ErrorType<unknown>>(
+ params?: V1TeamsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1TeamsListQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Équipes projet d'une situation : formées par ses étudiants, corrigées par son responsable et ses enseignants.
+ */
+export const v1TeamsCreate = (
+    team: NonReadonly<Team>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Team>(
+      {url: `/api/v1/teams/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: team, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1TeamsCreateQueryKey = (team?: NonReadonly<Team>,) => {
+    return [
+    'POST', `/api/v1/teams/`, team
+    ] as const;
+    }
+
+
+export const getV1TeamsCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1TeamsCreate>>, TError = ErrorType<unknown>>(team: NonReadonly<Team>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1TeamsCreateQueryKey(team);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1TeamsCreate>>> = ({ signal }) => v1TeamsCreate(team, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1TeamsCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1TeamsCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1TeamsCreate>>>
+export type V1TeamsCreateQueryError = ErrorType<unknown>
+
+
+/** Équipes projet d'une situation : formées par ses étudiants, corrigées par son responsable et ses enseignants. */
+export function useV1TeamsCreate<TData = Awaited<ReturnType<typeof v1TeamsCreate>>, TError = ErrorType<unknown>>(
+ team: NonReadonly<Team>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TeamsCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1TeamsCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Équipes projet d'une situation : formées par ses étudiants, corrigées par son responsable et ses enseignants. */
+export function useV1TeamsCreate<TData = Awaited<ReturnType<typeof v1TeamsCreate>>, TError = ErrorType<unknown>>(
+ team: NonReadonly<Team>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TeamsCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1TeamsCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Équipes projet d'une situation : formées par ses étudiants, corrigées par son responsable et ses enseignants. */
+export function useV1TeamsCreate<TData = Awaited<ReturnType<typeof v1TeamsCreate>>, TError = ErrorType<unknown>>(
+ team: NonReadonly<Team>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Équipes projet d'une situation : formées par ses étudiants, corrigées par son responsable et ses enseignants. */
+export function useV1TeamsCreate<TData = Awaited<ReturnType<typeof v1TeamsCreate>>, TError = ErrorType<unknown>>(
+ team: NonReadonly<Team>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1TeamsCreateQueryOptions(team,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Équipes projet d'une situation : formées par ses étudiants, corrigées par son responsable et ses enseignants.
+ */
+export const v1TeamsRetrieve = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Team>(
+      {url: `/api/v1/teams/${uuid}/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1TeamsRetrieveQueryKey = (uuid: string,) => {
+    return [
+    `/api/v1/teams/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1TeamsRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1TeamsRetrieve>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1TeamsRetrieveQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1TeamsRetrieve>>> = ({ signal }) => v1TeamsRetrieve(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1TeamsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1TeamsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1TeamsRetrieve>>>
+export type V1TeamsRetrieveQueryError = ErrorType<unknown>
+
+
+/** Équipes projet d'une situation : formées par ses étudiants, corrigées par son responsable et ses enseignants. */
+export function useV1TeamsRetrieve<TData = Awaited<ReturnType<typeof v1TeamsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TeamsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1TeamsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Équipes projet d'une situation : formées par ses étudiants, corrigées par son responsable et ses enseignants. */
+export function useV1TeamsRetrieve<TData = Awaited<ReturnType<typeof v1TeamsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TeamsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1TeamsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Équipes projet d'une situation : formées par ses étudiants, corrigées par son responsable et ses enseignants. */
+export function useV1TeamsRetrieve<TData = Awaited<ReturnType<typeof v1TeamsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Équipes projet d'une situation : formées par ses étudiants, corrigées par son responsable et ses enseignants. */
+export function useV1TeamsRetrieve<TData = Awaited<ReturnType<typeof v1TeamsRetrieve>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1TeamsRetrieveQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Équipes projet d'une situation : formées par ses étudiants, corrigées par son responsable et ses enseignants.
+ */
+export const v1TeamsPartialUpdate = (
+    uuid: string,
+    patchedTeam?: NonReadonly<PatchedTeam>,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Team>(
+      {url: `/api/v1/teams/${uuid}/`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: patchedTeam, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1TeamsPartialUpdateQueryKey = (uuid: string,
+    patchedTeam?: NonReadonly<PatchedTeam>,) => {
+    return [
+    'PATCH', `/api/v1/teams/${uuid}/`, patchedTeam
+    ] as const;
+    }
+
+
+export const getV1TeamsPartialUpdateQueryOptions = <TData = Awaited<ReturnType<typeof v1TeamsPartialUpdate>>, TError = ErrorType<unknown>>(uuid: string,
+    patchedTeam?: NonReadonly<PatchedTeam>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1TeamsPartialUpdateQueryKey(uuid,patchedTeam);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1TeamsPartialUpdate>>> = ({ signal }) => v1TeamsPartialUpdate(uuid,patchedTeam, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1TeamsPartialUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1TeamsPartialUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof v1TeamsPartialUpdate>>>
+export type V1TeamsPartialUpdateQueryError = ErrorType<unknown>
+
+
+/** Équipes projet d'une situation : formées par ses étudiants, corrigées par son responsable et ses enseignants. */
+export function useV1TeamsPartialUpdate<TData = Awaited<ReturnType<typeof v1TeamsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedTeam: undefined |  NonReadonly<PatchedTeam>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsPartialUpdate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TeamsPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1TeamsPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Équipes projet d'une situation : formées par ses étudiants, corrigées par son responsable et ses enseignants. */
+export function useV1TeamsPartialUpdate<TData = Awaited<ReturnType<typeof v1TeamsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedTeam?: NonReadonly<PatchedTeam>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsPartialUpdate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TeamsPartialUpdate>>,
+          TError,
+          Awaited<ReturnType<typeof v1TeamsPartialUpdate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Équipes projet d'une situation : formées par ses étudiants, corrigées par son responsable et ses enseignants. */
+export function useV1TeamsPartialUpdate<TData = Awaited<ReturnType<typeof v1TeamsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedTeam?: NonReadonly<PatchedTeam>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Équipes projet d'une situation : formées par ses étudiants, corrigées par son responsable et ses enseignants. */
+export function useV1TeamsPartialUpdate<TData = Awaited<ReturnType<typeof v1TeamsPartialUpdate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    patchedTeam?: NonReadonly<PatchedTeam>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1TeamsPartialUpdateQueryOptions(uuid,patchedTeam,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Équipes projet d'une situation : formées par ses étudiants, corrigées par son responsable et ses enseignants.
+ */
+export const v1TeamsDestroy = (
+    uuid: string,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<void>(
+      {url: `/api/v1/teams/${uuid}/`, method: 'DELETE', signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1TeamsDestroyQueryKey = (uuid: string,) => {
+    return [
+    'DELETE', `/api/v1/teams/${uuid}/`
+    ] as const;
+    }
+
+
+export const getV1TeamsDestroyQueryOptions = <TData = Awaited<ReturnType<typeof v1TeamsDestroy>>, TError = ErrorType<unknown>>(uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1TeamsDestroyQueryKey(uuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1TeamsDestroy>>> = ({ signal }) => v1TeamsDestroy(uuid, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1TeamsDestroy>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1TeamsDestroyQueryResult = NonNullable<Awaited<ReturnType<typeof v1TeamsDestroy>>>
+export type V1TeamsDestroyQueryError = ErrorType<unknown>
+
+
+/** Équipes projet d'une situation : formées par ses étudiants, corrigées par son responsable et ses enseignants. */
+export function useV1TeamsDestroy<TData = Awaited<ReturnType<typeof v1TeamsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsDestroy>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TeamsDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1TeamsDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Équipes projet d'une situation : formées par ses étudiants, corrigées par son responsable et ses enseignants. */
+export function useV1TeamsDestroy<TData = Awaited<ReturnType<typeof v1TeamsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsDestroy>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TeamsDestroy>>,
+          TError,
+          Awaited<ReturnType<typeof v1TeamsDestroy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Équipes projet d'une situation : formées par ses étudiants, corrigées par son responsable et ses enseignants. */
+export function useV1TeamsDestroy<TData = Awaited<ReturnType<typeof v1TeamsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Équipes projet d'une situation : formées par ses étudiants, corrigées par son responsable et ses enseignants. */
+export function useV1TeamsDestroy<TData = Awaited<ReturnType<typeof v1TeamsDestroy>>, TError = ErrorType<unknown>>(
+ uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1TeamsDestroyQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Un membre ajoute des camarades du public ; l'équipe de la situation peut ajouter n'importe quel étudiant sans équipe.
+ */
+export const v1TeamsAddMembersCreate = (
+    uuid: string,
+    teamStudents: TeamStudents,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Team>(
+      {url: `/api/v1/teams/${uuid}/add-members/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: teamStudents, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1TeamsAddMembersCreateQueryKey = (uuid: string,
+    teamStudents?: TeamStudents,) => {
+    return [
+    'POST', `/api/v1/teams/${uuid}/add-members/`, teamStudents
+    ] as const;
+    }
+
+
+export const getV1TeamsAddMembersCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1TeamsAddMembersCreate>>, TError = ErrorType<unknown>>(uuid: string,
+    teamStudents: TeamStudents, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsAddMembersCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1TeamsAddMembersCreateQueryKey(uuid,teamStudents);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1TeamsAddMembersCreate>>> = ({ signal }) => v1TeamsAddMembersCreate(uuid,teamStudents, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1TeamsAddMembersCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1TeamsAddMembersCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1TeamsAddMembersCreate>>>
+export type V1TeamsAddMembersCreateQueryError = ErrorType<unknown>
+
+
+/** Un membre ajoute des camarades du public ; l'équipe de la situation peut ajouter n'importe quel étudiant sans équipe. */
+export function useV1TeamsAddMembersCreate<TData = Awaited<ReturnType<typeof v1TeamsAddMembersCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    teamStudents: TeamStudents, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsAddMembersCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TeamsAddMembersCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1TeamsAddMembersCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Un membre ajoute des camarades du public ; l'équipe de la situation peut ajouter n'importe quel étudiant sans équipe. */
+export function useV1TeamsAddMembersCreate<TData = Awaited<ReturnType<typeof v1TeamsAddMembersCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    teamStudents: TeamStudents, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsAddMembersCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TeamsAddMembersCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1TeamsAddMembersCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Un membre ajoute des camarades du public ; l'équipe de la situation peut ajouter n'importe quel étudiant sans équipe. */
+export function useV1TeamsAddMembersCreate<TData = Awaited<ReturnType<typeof v1TeamsAddMembersCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    teamStudents: TeamStudents, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsAddMembersCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Un membre ajoute des camarades du public ; l'équipe de la situation peut ajouter n'importe quel étudiant sans équipe. */
+export function useV1TeamsAddMembersCreate<TData = Awaited<ReturnType<typeof v1TeamsAddMembersCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    teamStudents: TeamStudents, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsAddMembersCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1TeamsAddMembersCreateQueryOptions(uuid,teamStudents,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Un étudiant quitte son équipe ; l'équipe de la situation retire qui elle veut. Une équipe vide disparaît.
+ */
+export const v1TeamsRemoveMemberCreate = (
+    uuid: string,
+    teamStudent: TeamStudent,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Team | void>(
+      {url: `/api/v1/teams/${uuid}/remove-member/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: teamStudent, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1TeamsRemoveMemberCreateQueryKey = (uuid: string,
+    teamStudent?: TeamStudent,) => {
+    return [
+    'POST', `/api/v1/teams/${uuid}/remove-member/`, teamStudent
+    ] as const;
+    }
+
+
+export const getV1TeamsRemoveMemberCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1TeamsRemoveMemberCreate>>, TError = ErrorType<unknown>>(uuid: string,
+    teamStudent: TeamStudent, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsRemoveMemberCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1TeamsRemoveMemberCreateQueryKey(uuid,teamStudent);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1TeamsRemoveMemberCreate>>> = ({ signal }) => v1TeamsRemoveMemberCreate(uuid,teamStudent, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1TeamsRemoveMemberCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1TeamsRemoveMemberCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1TeamsRemoveMemberCreate>>>
+export type V1TeamsRemoveMemberCreateQueryError = ErrorType<unknown>
+
+
+/** Un étudiant quitte son équipe ; l'équipe de la situation retire qui elle veut. Une équipe vide disparaît. */
+export function useV1TeamsRemoveMemberCreate<TData = Awaited<ReturnType<typeof v1TeamsRemoveMemberCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    teamStudent: TeamStudent, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsRemoveMemberCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TeamsRemoveMemberCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1TeamsRemoveMemberCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Un étudiant quitte son équipe ; l'équipe de la situation retire qui elle veut. Une équipe vide disparaît. */
+export function useV1TeamsRemoveMemberCreate<TData = Awaited<ReturnType<typeof v1TeamsRemoveMemberCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    teamStudent: TeamStudent, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsRemoveMemberCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TeamsRemoveMemberCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1TeamsRemoveMemberCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Un étudiant quitte son équipe ; l'équipe de la situation retire qui elle veut. Une équipe vide disparaît. */
+export function useV1TeamsRemoveMemberCreate<TData = Awaited<ReturnType<typeof v1TeamsRemoveMemberCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    teamStudent: TeamStudent, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsRemoveMemberCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Un étudiant quitte son équipe ; l'équipe de la situation retire qui elle veut. Une équipe vide disparaît. */
+export function useV1TeamsRemoveMemberCreate<TData = Awaited<ReturnType<typeof v1TeamsRemoveMemberCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    teamStudent: TeamStudent, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsRemoveMemberCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1TeamsRemoveMemberCreateQueryOptions(uuid,teamStudent,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Les équipes de la situation, ses étudiants sans équipe, et ce que le lecteur peut faire.
+ */
+export const v1TeamsOverviewRetrieve = (
+    params: V1TeamsOverviewRetrieveParams,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<TeamOverview>(
+      {url: `/api/v1/teams/overview/`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1TeamsOverviewRetrieveQueryKey = (params?: V1TeamsOverviewRetrieveParams,) => {
+    return [
+    `/api/v1/teams/overview/`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getV1TeamsOverviewRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1TeamsOverviewRetrieve>>, TError = ErrorType<unknown>>(params: V1TeamsOverviewRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsOverviewRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1TeamsOverviewRetrieveQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1TeamsOverviewRetrieve>>> = ({ signal }) => v1TeamsOverviewRetrieve(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1TeamsOverviewRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1TeamsOverviewRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1TeamsOverviewRetrieve>>>
+export type V1TeamsOverviewRetrieveQueryError = ErrorType<unknown>
+
+
+/** Les équipes de la situation, ses étudiants sans équipe, et ce que le lecteur peut faire. */
+export function useV1TeamsOverviewRetrieve<TData = Awaited<ReturnType<typeof v1TeamsOverviewRetrieve>>, TError = ErrorType<unknown>>(
+ params: V1TeamsOverviewRetrieveParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsOverviewRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TeamsOverviewRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1TeamsOverviewRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Les équipes de la situation, ses étudiants sans équipe, et ce que le lecteur peut faire. */
+export function useV1TeamsOverviewRetrieve<TData = Awaited<ReturnType<typeof v1TeamsOverviewRetrieve>>, TError = ErrorType<unknown>>(
+ params: V1TeamsOverviewRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsOverviewRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1TeamsOverviewRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1TeamsOverviewRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Les équipes de la situation, ses étudiants sans équipe, et ce que le lecteur peut faire. */
+export function useV1TeamsOverviewRetrieve<TData = Awaited<ReturnType<typeof v1TeamsOverviewRetrieve>>, TError = ErrorType<unknown>>(
+ params: V1TeamsOverviewRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsOverviewRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Les équipes de la situation, ses étudiants sans équipe, et ce que le lecteur peut faire. */
+export function useV1TeamsOverviewRetrieve<TData = Awaited<ReturnType<typeof v1TeamsOverviewRetrieve>>, TError = ErrorType<unknown>>(
+ params: V1TeamsOverviewRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TeamsOverviewRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1TeamsOverviewRetrieveQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
