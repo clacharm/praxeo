@@ -126,6 +126,7 @@ SPECTACULAR_SETTINGS = {
     # Plusieurs champs « status » : chaque énumération reçoit un nom explicite.
     "ENUM_NAME_OVERRIDES": {
         "ProgrammeStatusEnum": "apps.referentials.models.Programme.Status",
+        "TaskStatusEnum": "apps.logbook.models.Task.Status",
         "EnrollmentStatusEnum": "apps.organization.models.Enrollment.Status",
         "GroupKindEnum": "apps.organization.models.Group.Kind",
         "SituationKindEnum": "apps.situations.models.Situation.Kind",

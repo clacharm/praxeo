@@ -157,6 +157,7 @@ export * from './syncRequest';
 export * from './syncRun';
 export * from './syncRunStatusEnum';
 export * from './task';
+export * from './taskMove';
 export * from './taskStatusEnum';
 export * from './taskTrace';
 export * from './teachers';

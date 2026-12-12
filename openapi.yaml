@@ -2530,6 +2530,46 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/tasks/{uuid}/move/:
+    post:
+      operationId: v1_tasks_move_create
+      description: |-
+        Pose la carte dans une colonne, à un rang donné ; renvoie la colonne d'arrivée renumérotée.
+
+        Changer de colonne suit les règles des dates réelles d'une modification ordinaire.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) tâche.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskMove'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TaskMove'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TaskMove'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+          description: ''
   /api/v1/tasks/freeze/:
     post:
       operationId: v1_tasks_freeze_create
@@ -6839,6 +6879,19 @@ components:
       - trace_details
       - updated_at
       - uuid
+    TaskMove:
+      type: object
+      description: 'Déplacement d''une carte : sa colonne d''arrivée et son rang dans
+        cette colonne (0 : en haut).'
+      properties:
+        status:
+          $ref: '#/components/schemas/TaskStatusEnum'
+        position:
+          type: integer
+          minimum: 0
+      required:
+      - position
+      - status
     TaskStatusEnum:
       enum:
       - todo

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useId, useState, type DragEvent, type FormEvent } from "react";
+import { Fragment, useId, useState, type DragEvent, type FormEvent } from "react";
 
 import {
   getV1TasksListQueryKey,
@@ -8,10 +8,11 @@ import {
   v1TasksCreate,
   v1TasksDestroy,
   v1TasksFreezeCreate,
+  v1TasksMoveCreate,
   v1TasksPartialUpdate,
 } from "../../lib/api/generated/endpoints/v1/v1";
 import type { PatchedTask, Task, TaskStatusEnum } from "../../lib/api/generated/model";
-import { COLUMNS, column, moves, nextOrder, statusOf } from "../../lib/logbook";
+import { COLUMNS, column, moves, nextOrder, place, rankOf, statusOf } from "../../lib/logbook";
 import { apiErrorMessages } from "../../lib/situations";
 import { formatDate } from "../../lib/traces";
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, INPUT } from "../../lib/ui";
@@ -56,6 +57,8 @@ export function LogbookBoard({
   const [view, setView] = useState<View>("kanban");
   const [editing, setEditing] = useState<Task | null>(null);
   const [dragged, setDragged] = useState<string | null>(null);
+  /** Où la carte tirée serait posée : colonne et rang parmi les autres cartes de la colonne. */
+  const [dropAt, setDropAt] = useState<{ status: TaskStatusEnum; index: number } | null>(null);
 
   const replace = (task: Task) => queryClient.setQueryData<Task[]>(key, (old) => old?.map((t) => (t.uuid === task.uuid ? task : t)));
   const patch = useMutation({
@@ -70,6 +73,22 @@ export function LogbookBoard({
     onSuccess: replace,
   });
 
+  const placing = useMutation({
+    mutationFn: ({ uuid, status, position }: { uuid: string; status: TaskStatusEnum; position: number }) =>
+      v1TasksMoveCreate(uuid, { status, position }),
+    onMutate: ({ uuid, status, position }) => {
+      // La carte se pose tout de suite à sa place ; le serveur renvoie la colonne renumérotée (dates réelles comprises).
+      const before = queryClient.getQueryData<Task[]>(key);
+      queryClient.setQueryData<Task[]>(key, (old) => old && place(old, uuid, status, position));
+      return { before };
+    },
+    onError: (_e, _v, context) => queryClient.setQueryData(key, context?.before),
+    onSuccess: (placed) => {
+      const byId = new Map(placed.map((t) => [t.uuid, t]));
+      queryClient.setQueryData<Task[]>(key, (old) => old?.map((t) => byId.get(t.uuid) ?? t));
+    },
+  });
+
   const freeze = useMutation({
     mutationFn: () => v1TasksFreezeCreate({ situation }),
     onSuccess: (frozen) => {
@@ -82,13 +101,25 @@ export function LogbookBoard({
   if (!tasks.data) return <p role="status">Chargement du carnet…</p>;
   const all = tasks.data;
 
-  const move = (task: Task, to: TaskStatusEnum) => patch.mutate({ uuid: task.uuid, status: to, order: nextOrder(all, to) });
+  const moveTo = (task: Task, status: TaskStatusEnum, position: number) => {
+    const { rank } = rankOf(all, task);
+    if (statusOf(task) === status && rank === position) return; // reposée à sa place
+    placing.mutate({ uuid: task.uuid, status, position });
+  };
+  const move = (task: Task, to: TaskStatusEnum) => moveTo(task, to, column(all, to).length);
+  const endDrag = () => {
+    setDragged(null);
+    setDropAt(null);
+  };
   const drop = (to: TaskStatusEnum) => (e: DragEvent) => {
     e.preventDefault();
     const task = all.find((t) => t.uuid === (e.dataTransfer.getData("text/plain") || dragged));
-    setDragged(null);
-    if (task && statusOf(task) !== to) move(task, to);
+    const others = column(all, to).filter((t) => t.uuid !== task?.uuid);
+    const position = dropAt?.status === to ? dropAt.index : others.length;
+    endDrag();
+    if (task) moveTo(task, to, position);
   };
+  const errors = [patch, placing].filter((m) => m.isError).flatMap((m) => apiErrorMessages(m.error));
 
   return (
     <section aria-labelledby="titre-carnet" className="space-y-3">
@@ -116,9 +147,9 @@ export function LogbookBoard({
           démarche.
         </p>
       )}
-      {patch.isError && (
+      {errors.length > 0 && (
         <p role="alert" className="text-red-800">
-          {apiErrorMessages(patch.error).join(" ")}
+          {errors.join(" ")}
         </p>
       )}
 
@@ -140,11 +171,22 @@ export function LogbookBoard({
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {COLUMNS.map((c) => {
             const items = column(all, c.status);
+            const others = items.filter((t) => t.uuid !== dragged);
+            const line = (index: number) =>
+              dropAt?.status === c.status && dropAt.index === index ? <li aria-hidden="true" className="h-1 rounded-full bg-vernis" /> : null;
             return (
               <section
                 key={c.status}
                 aria-label={`${c.label} (${items.length})`}
-                onDragOver={editable ? (e) => e.preventDefault() : undefined}
+                onDragOver={
+                  editable
+                    ? (e) => {
+                        e.preventDefault();
+                        // En arrivant dans la colonne par un vide, la carte irait en bas ; sur une carte, le rang est précisé.
+                        if (dropAt?.status !== c.status) setDropAt({ status: c.status, index: others.length });
+                      }
+                    : undefined
+                }
                 onDrop={editable ? drop(c.status) : undefined}
                 className={`flex min-h-40 flex-col gap-2 rounded-lg border p-2.5 ${COLUMN_STYLES[c.status]}`}
               >
@@ -154,20 +196,38 @@ export function LogbookBoard({
                 </h3>
                 {c.status === "todo" && editable && <NewTask situation={situation} order={nextOrder(all, "todo")} listKey={key} />}
                 <ul className="flex flex-col gap-2">
-                  {items.map((t) => (
-                    <TaskCard
-                      key={t.uuid}
-                      task={t}
-                      editable={editable}
-                      onOpen={() => setEditing(t)}
-                      onMove={(to) => move(t, to)}
-                      onDragStart={(e) => {
-                        e.dataTransfer.setData("text/plain", t.uuid);
-                        e.dataTransfer.effectAllowed = "move";
-                        setDragged(t.uuid);
-                      }}
-                    />
-                  ))}
+                  {items.map((t, rank) => {
+                    const index = others.findIndex((o) => o.uuid === t.uuid);
+                    return (
+                      <Fragment key={t.uuid}>
+                        {index >= 0 && line(index)}
+                        <TaskCard
+                          task={t}
+                          editable={editable}
+                          dragging={t.uuid === dragged}
+                          onOpen={() => setEditing(t)}
+                          onMove={(to) => move(t, to)}
+                          onUp={rank > 0 ? () => moveTo(t, c.status, rank - 1) : undefined}
+                          onDown={rank < items.length - 1 ? () => moveTo(t, c.status, rank + 1) : undefined}
+                          onDragStart={(e) => {
+                            e.dataTransfer.setData("text/plain", t.uuid);
+                            e.dataTransfer.effectAllowed = "move";
+                            setDragged(t.uuid);
+                          }}
+                          onDragEnd={endDrag}
+                          onDragOver={(e) => {
+                            if (index < 0) return;
+                            e.preventDefault();
+                            e.stopPropagation();
+                            const box = e.currentTarget.getBoundingClientRect();
+                            const at = e.clientY < box.top + box.height / 2 ? index : index + 1;
+                            if (dropAt?.status !== c.status || dropAt.index !== at) setDropAt({ status: c.status, index: at });
+                          }}
+                        />
+                      </Fragment>
+                    );
+                  })}
+                  {line(others.length)}
                 </ul>
                 {items.length === 0 && c.status !== "todo" && <p className="px-1 text-sm text-slate-500">Aucune tâche.</p>}
               </section>
@@ -188,22 +248,35 @@ export function LogbookBoard({
 function TaskCard({
   task: t,
   editable,
+  dragging,
   onOpen,
   onMove,
+  onUp,
+  onDown,
   onDragStart,
+  onDragEnd,
+  onDragOver,
 }: {
   task: Task;
   editable: boolean;
+  dragging: boolean;
   onOpen: () => void;
   onMove: (to: TaskStatusEnum) => void;
+  /** Absents en haut (monter) ou en bas (descendre) de la colonne. */
+  onUp?: () => void;
+  onDown?: () => void;
   onDragStart: (e: DragEvent) => void;
+  onDragEnd: () => void;
+  onDragOver: (e: DragEvent<HTMLLIElement>) => void;
 }) {
   const status = statusOf(t);
   return (
     <li
       draggable={editable}
       onDragStart={editable ? onDragStart : undefined}
-      className={`rounded-md border border-trait bg-white p-2.5 shadow-sm ${editable ? "cursor-grab active:cursor-grabbing" : ""} ${status === "abandoned" ? "opacity-75" : ""}`}
+      onDragEnd={editable ? onDragEnd : undefined}
+      onDragOver={editable ? onDragOver : undefined}
+      className={`rounded-md border border-trait bg-white p-2.5 shadow-sm ${editable ? "cursor-grab active:cursor-grabbing" : ""} ${status === "abandoned" ? "opacity-75" : ""} ${dragging ? "opacity-40" : ""}`}
     >
       <button type="button" onClick={onOpen} className={`text-left font-medium hover:text-vernis ${status === "abandoned" ? "line-through decoration-slate-400" : ""}`}>
         {t.title}
@@ -216,6 +289,16 @@ function TaskCard({
               {m.label}
             </button>
           ))}
+          {onUp && (
+            <button type="button" onClick={onUp} className="text-slate-600 underline underline-offset-2" aria-label={`Monter : ${t.title}`}>
+              ↑ Monter
+            </button>
+          )}
+          {onDown && (
+            <button type="button" onClick={onDown} className="text-slate-600 underline underline-offset-2" aria-label={`Descendre : ${t.title}`}>
+              ↓ Descendre
+            </button>
+          )}
         </div>
       )}
     </li>
