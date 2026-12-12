@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { FinalPortfolio, FinalRequest, FinalRosterEntry, FinalTarget, Me } from "../lib/api/generated/model";
+import { formatDeadline } from "../lib/finals";
 import { http } from "../lib/http";
 import type { RequestConfig } from "../test/http";
 import { renderAt } from "../test/render";
@@ -149,7 +150,7 @@ describe("PAÉ final", () => {
     const calls = mockApi(referent, { final: final({ state: "submitted", submitted_at: past, can_edit: false, can_unlock: true }) });
     renderAt("/pae-final");
     const card = await screen.findByRole("article", { name: "PAÉ final, GEII S3 2026-2027" });
-    expect(within(card).getByText("Échéance le 01/12/2026 à 23:59. Compétences demandées : 2. C2, 4. C4.", { exact: false })).toBeInTheDocument();
+    expect(within(card).getByText(`Échéance le ${formatDeadline(past)}. Compétences demandées : 2. C2, 4. C4.`)).toBeInTheDocument();
     expect(await within(card).findByText("1 remis sur 2, 1 en retard.")).toBeInTheDocument();
     expect(within(card).getByText("en retard").closest("tr")).toHaveTextContent("Hugo Petit");
     expect(within(card).getByRole("link", { name: "Chloé Martin" })).toHaveAttribute("href", "/pae-final/f1");
