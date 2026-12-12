@@ -125,6 +125,7 @@ class _Builder:
             self._proof(proof)
         for order, task in enumerate(content.TASKS):
             self._task(task, order)
+        self._freeze_plan(*content.PLAN_FROZEN)
         for positioning in content.POSITIONINGS:
             self._positioning(*positioning)
         for assessment in content.ASSESSMENTS:
@@ -319,6 +320,21 @@ class _Builder:
             real = {"started_on": t.started and t.started.isoformat(), "done_on": t.done and t.done.isoformat()}
             api.call("patch", f"tasks/{body['uuid']}/", real, expected=(200,))
         self.report.created["tâches"] += 1
+
+    def _freeze_plan(self, number: str, sae: str, when: datetime) -> None:
+        """Planning initial figé par l'API, puis daté du début de la SAÉ ; les écarts de la démo y sont reportés."""
+        student, situation = self.students[number], self.saes[sae]
+        tasks = Task.objects.filter(owner=student, situation=situation)
+        if tasks.filter(baseline_frozen_at__isnull=False).exists():
+            return
+        self.api.as_user(student).call("post", "tasks/freeze/", {"situation": str(situation.pk)})
+        tasks.update(baseline_frozen_at=when.replace(tzinfo=PARIS))
+        for t in content.TASKS:
+            mine = tasks.filter(title=t.title)
+            if t.added_later:
+                mine.update(baseline_start=None, baseline_end=None, baseline_frozen_at=None)
+            elif t.baseline:
+                mine.update(baseline_start=t.baseline[0], baseline_end=t.baseline[1])
 
     def _positioning(self, student: str, code: str, value: str, sae: str | None) -> None:
         user = self.students[student]

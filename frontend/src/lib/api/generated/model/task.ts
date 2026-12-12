@@ -33,6 +33,15 @@ export interface Task {
      * @nullable
      */
   done_on?: string | null;
+  /** @nullable */
+  readonly baseline_start: string | null;
+  /** @nullable */
+  readonly baseline_end: string | null;
+  /**
+     * Vide : tâche ajoutée après le planning initial.
+     * @nullable
+     */
+  readonly baseline_frozen_at: string | null;
   traces?: string[];
   readonly trace_details: readonly TaskTrace[];
   readonly can_edit: boolean;

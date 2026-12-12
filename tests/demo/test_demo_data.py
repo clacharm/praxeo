@@ -119,6 +119,11 @@ def test_base_complete_et_rejouable(debug):
         date(2026, 10, 23),
     )
     assert tasks.get(status="abandoned").done_on == date(2026, 10, 9)
+    # Planning initial figé le 22 septembre : le plan de tests a glissé, l'autonomie est venue en cours de route.
+    assert {t.baseline_frozen_at.date() for t in tasks if t.baseline_frozen_at} == {date(2026, 9, 22)}
+    assert (late.baseline_start, late.baseline_end) == (date(2026, 10, 13), date(2026, 10, 16))
+    assert tasks.get(title="Mesurer l'autonomie sur batterie").baseline_frozen_at is None
+    assert tasks.get(title="Préparer la soutenance").baseline_end == date(2027, 1, 15)
     assert [t.title for t in tasks.get(title="Valider la mesure sur 24 h").traces.all()] == [
         "Validation sur 24 h : courbe de température"
     ]

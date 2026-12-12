@@ -5,8 +5,10 @@ import type { Task, TaskStatusEnum } from "../../lib/api/generated/model";
 import {
   actual,
   at,
+  baselineOf,
   dragPlan,
   days,
+  frozenAt,
   localDay,
   mondays,
   months,
@@ -20,6 +22,7 @@ import {
   type Range,
 } from "../../lib/gantt";
 import { STATUS_LABELS, statusOf } from "../../lib/logbook";
+import { formatDate } from "../../lib/traces";
 
 /** Largeur minimale d'un jour : l'échelle remplit la largeur disponible, et défile sur un écran étroit. */
 const DAY_PX = 6;
@@ -45,6 +48,9 @@ export function LogbookGantt({
   editable,
   onOpen,
   onPlan,
+  onFreeze,
+  freezing = false,
+  freezeErrors = [],
   today = localDay(new Date()),
 }: {
   tasks: readonly Task[];
@@ -52,8 +58,13 @@ export function LogbookGantt({
   editable: boolean;
   onOpen: (t: Task) => void;
   onPlan: (t: Task, start: string, end: string) => void;
+  /** Figer le planning initial (l'étudiant, une fois par situation). */
+  onFreeze?: () => void;
+  freezing?: boolean;
+  freezeErrors?: string[];
   today?: number;
 }) {
+  const frozen = frozenAt(tasks);
   const range = timeline(tasks, period, today);
   const { dated, undated } = rows(tasks);
   const width = (range.end - range.start + 1) * DAY_PX;
@@ -98,7 +109,8 @@ export function LogbookGantt({
           réelles ou y rattacher des traces.
         </p>
       )}
-      <Legend />
+      <FreezePanel frozen={frozen} editable={editable} hasTasks={tasks.length > 0} onFreeze={onFreeze} freezing={freezing} errors={freezeErrors} />
+      <Legend frozen={frozen !== null} />
       {dated.length > 0 && (
         <div className="overflow-x-auto rounded-lg border border-trait bg-white">
           <div className="grid" style={{ gridTemplateColumns: `minmax(11rem, 15rem) minmax(${width}px, 1fr)` }}>
@@ -115,6 +127,7 @@ export function LogbookGantt({
                     today={today}
                     editable={editable}
                     plan={preview ?? planOf(t)}
+                    planFrozen={frozen !== null}
                     dragging={preview !== null}
                     onOpen={() => {
                       if (!moved.current) onOpen(t);
@@ -153,9 +166,76 @@ export function LogbookGantt({
   );
 }
 
-function Legend() {
+/** Le planning initial : l'étudiant le fige une fois ; ensuite, le Gantt mesure les glissements par rapport à lui. */
+function FreezePanel({
+  frozen,
+  editable,
+  hasTasks,
+  onFreeze,
+  freezing,
+  errors,
+}: {
+  frozen: string | null;
+  editable: boolean;
+  hasTasks: boolean;
+  onFreeze?: () => void;
+  freezing: boolean;
+  errors: string[];
+}) {
+  const [confirming, setConfirming] = useState(false);
+  if (frozen) {
+    return (
+      <p className="max-w-3xl text-sm text-slate-700">
+        Planning initial figé le {formatDate(frozen)} : le trait sombre au-dessus de chaque tâche le rappelle, et les écarts (« +N j ») se mesurent par
+        rapport à lui.
+      </p>
+    );
+  }
+  if (!editable || !hasTasks || !onFreeze) return null;
+  return (
+    <div className="max-w-3xl space-y-2 rounded-md border border-trait bg-papier p-3 text-sm">
+      <p>Quand votre planning est prêt, figez-le : vous pourrez toujours replanifier, mais le Gantt gardera ce planning initial et montrera vos glissements.</p>
+      {confirming ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <span>Le planning initial ne pourra plus être modifié. Le figer maintenant ?</span>
+          <button
+            type="button"
+            className="rounded bg-encre px-3 py-1 font-semibold text-white disabled:opacity-50"
+            disabled={freezing}
+            onClick={() => {
+              onFreeze();
+              setConfirming(false);
+            }}
+          >
+            Oui, figer
+          </button>
+          <button type="button" className="underline" onClick={() => setConfirming(false)}>
+            Annuler
+          </button>
+        </div>
+      ) : (
+        <button type="button" className="rounded border border-encre px-3 py-1 font-semibold" onClick={() => setConfirming(true)}>
+          Figer le planning initial
+        </button>
+      )}
+      {errors.length > 0 && (
+        <p role="alert" className="text-red-800">
+          {errors.join(" ")}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Legend({ frozen }: { frozen: boolean }) {
   return (
     <ul aria-label="Légende du Gantt" className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-slate-700">
+      {frozen && (
+        <li className="flex items-center gap-2">
+          <span aria-hidden className="inline-block h-[3px] w-7 rounded-full bg-encre/60" />
+          Planning initial
+        </li>
+      )}
       <li className="flex items-center gap-2">
         <span aria-hidden className="inline-block h-2.5 w-7 rounded-sm border border-vernis/50 bg-vernis-soft" />
         Prévu
@@ -205,6 +285,7 @@ function GanttRow({
   today,
   editable,
   plan,
+  planFrozen,
   dragging,
   onOpen,
   grab,
@@ -216,6 +297,7 @@ function GanttRow({
   today: number;
   editable: boolean;
   plan: { start: number; end: number } | null;
+  planFrozen: boolean;
   dragging: boolean;
   onOpen: () => void;
   grab: (mode: DragMode, plan: { start: number; end: number }) => (e: ReactPointerEvent<HTMLElement>) => void;
@@ -225,7 +307,8 @@ function GanttRow({
   const status = statusOf(t);
   const real = actual(t, today);
   const late = slip(t, today);
-  const summary = describe(t, plan, real, late);
+  const baseline = baselineOf(t);
+  const summary = describe(t, plan, real, late, planFrozen);
   const handle = "absolute inset-y-0 w-2 cursor-ew-resize";
 
   return (
@@ -244,6 +327,14 @@ function GanttRow({
       <div data-lane className="relative min-h-14 border-b border-trait" style={weekLines(range)}>
         {today >= range.start && today <= range.end && (
           <span aria-hidden className="absolute inset-y-0 w-px bg-niveau-nacq/60" style={{ left: `${at(range, today)}%` }} />
+        )}
+        {baseline && (
+          <span
+            aria-hidden
+            title={`Planning initial : ${dayLabel(baseline.start)} → ${dayLabel(baseline.end)}`}
+            className="absolute top-1 h-[3px] rounded-full bg-encre/60"
+            style={position(range, baseline.start, baseline.end)}
+          />
         )}
         {plan && (
           <div
@@ -323,8 +414,11 @@ function weekLines(range: Range) {
 }
 
 /** Ce que la ligne montre, pour un lecteur d'écran. */
-function describe(t: Task, plan: { start: number; end: number } | null, real: ReturnType<typeof actual>, late: number): string {
+function describe(t: Task, plan: { start: number; end: number } | null, real: ReturnType<typeof actual>, late: number, planFrozen: boolean): string {
   const parts: string[] = [];
+  const baseline = baselineOf(t);
+  if (baseline) parts.push(`planning initial du ${dayLabel(baseline.start)} au ${dayLabel(baseline.end)}`);
+  else if (planFrozen) parts.push(t.baseline_frozen_at ? "pas de dates au planning initial" : "ajoutée après le planning initial");
   parts.push(plan ? `prévu du ${dayLabel(plan.start)} au ${dayLabel(plan.end)}` : "pas de prévu");
   if (real) {
     const end = statusOf(t) === "abandoned" ? "abandonnée le" : "fini le";

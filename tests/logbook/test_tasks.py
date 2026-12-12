@@ -166,3 +166,48 @@ def test_filtres(client, promo):
     assert len(client.get(URL, {"student": str(promo.alice.student.uuid)}).json()) == 2
     assert client.get(URL, {"situation": "pas-un-uuid"}).json() == []
     assert str(Task.objects.first()) == "Choisir le capteur"
+
+
+@pytest.mark.api
+def test_figer_le_planning_initial(client, promo):
+    s = sae(promo)
+    client.force_login(promo.alice.student)
+    task = create(client, s).json()
+    freeze = lambda: client.post(f"{URL}freeze/", {"situation": str(s.pk)}, content_type="application/json")  # noqa: E731
+    response = freeze()
+    assert response.status_code == 400 and "Planifiez au moins une tâche" in response.json()[0]
+
+    patch(client, task["uuid"], planned_start="2026-10-01", planned_end="2026-10-08")
+    unplanned = create(client, s, title="Sans dates").json()
+    body = freeze().json()
+    frozen = {t["title"]: (t["baseline_start"], t["baseline_end"], bool(t["baseline_frozen_at"])) for t in body}
+    assert frozen == {"Choisir le capteur": ("2026-10-01", "2026-10-08", True), "Sans dates": (None, None, True)}
+    assert "déjà figé" in freeze().json()[0]
+
+    # Le planning initial ne bouge plus : on replanifie le prévu, et on ajoute une tâche en cours de route.
+    moved = patch(client, task["uuid"], planned_end="2026-10-15", baseline_end="2026-10-15").json()
+    assert (moved["planned_end"], moved["baseline_end"]) == ("2026-10-15", "2026-10-08")
+    later = create(client, s, title="Imprévu", planned_start="2026-10-10").json()
+    assert (later["baseline_start"], later["baseline_frozen_at"]) == (None, None)
+    assert unplanned["uuid"]
+
+
+@pytest.mark.security
+def test_figer_reserve_a_l_etudiant_de_la_situation(client, promo):
+    s = sae(promo)
+    s3 = sae(promo, semester=promo.s3, title="SAÉ 3.01")
+    client.force_login(promo.alice.student)
+    create(client, s, planned_start="2026-10-01")
+    other = Task.objects.get()
+
+    def freeze(user, situation):
+        client.force_login(user)
+        return client.post(f"{URL}freeze/", {"situation": str(situation.pk)}, content_type="application/json")
+
+    assert freeze(promo.alice.student, s3).status_code == 400  # pas de son public
+    # Un enseignant ou un autre étudiant ne fige rien pour elle.
+    lead = promo.staff(Role.SITUATION_LEAD, ScopeType.SITUATION, s.pk)
+    assert freeze(lead, s).status_code == 400
+    assert freeze(promo.bruno.student, s).status_code == 400  # aucune tâche planifiée à lui
+    other.refresh_from_db()
+    assert other.baseline_frozen_at is None

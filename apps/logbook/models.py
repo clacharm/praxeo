@@ -31,6 +31,12 @@ class Task(models.Model):
     # Dates réelles : posées au changement de colonne, corrigées puis validées par l'étudiant.
     started_on = models.DateField("début réel", null=True, blank=True)
     done_on = models.DateField("fin réelle", null=True, blank=True, help_text="Faite ou abandonnée le.")
+    # Planning initial : le prévu recopié quand l'étudiant le fige ; les glissements se mesurent par rapport à lui.
+    baseline_start = models.DateField("début du planning initial", null=True, blank=True)
+    baseline_end = models.DateField("fin du planning initial", null=True, blank=True)
+    baseline_frozen_at = models.DateTimeField(
+        "planning initial figé le", null=True, blank=True, help_text="Vide : tâche ajoutée après le planning initial."
+    )
     traces = models.ManyToManyField("traces.Trace", blank=True, related_name="tasks", verbose_name="traces")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

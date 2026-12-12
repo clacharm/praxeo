@@ -29,7 +29,9 @@ export type Range = { start: number; end: number }; // bornes incluses
 
 /** Dates d'une tâche qui comptent pour l'échelle. */
 function taskDays(t: Task): number[] {
-  return [t.planned_start, t.planned_end, t.started_on, t.done_on].filter((d): d is string => !!d).map(toDay);
+  return [t.planned_start, t.planned_end, t.started_on, t.done_on, t.baseline_start, t.baseline_end]
+    .filter((d): d is string => !!d)
+    .map(toDay);
 }
 
 /**
@@ -99,13 +101,14 @@ export function actual(t: Task, today: number): { from: number; to: number; open
 }
 
 /**
- * Retard sur la fin prévue, en jours : une tâche finie après sa fin prévue, ou une tâche pas finie dont la fin
- * prévue est passée. 0 sinon, et pour une piste abandonnée.
+ * Retard sur la fin attendue, en jours : celle du planning initial s'il a été figé, sinon la fin prévue.
+ * Une tâche finie après elle, ou une tâche pas finie dont elle est passée. 0 sinon, et pour une piste abandonnée.
  */
 export function slip(t: Task, today: number): number {
-  if (!t.planned_end) return 0;
+  const expected = t.baseline_end ?? t.planned_end;
+  if (!expected) return 0;
   const status = statusOf(t);
-  const planned = toDay(t.planned_end);
+  const planned = toDay(expected);
   if (status === "done" && t.done_on) return Math.max(0, toDay(t.done_on) - planned);
   if (status === "todo" || status === "doing") return Math.max(0, today - planned);
   return 0;
@@ -137,6 +140,17 @@ export function planOf(t: Task): { start: number; end: number } | null {
   const end = t.planned_end ? toDay(t.planned_end) : null;
   if (start === null && end === null) return null;
   return { start: start ?? (end as number), end: end ?? (start as number) };
+}
+
+/** Le planning initial d'une tâche, s'il a été figé avec des dates. */
+export function baselineOf(t: Task): { start: number; end: number } | null {
+  return planOf({ ...t, planned_start: t.baseline_start, planned_end: t.baseline_end });
+}
+
+/** Quand l'étudiant a figé son planning initial (la première tâche figée), ou null. */
+export function frozenAt(tasks: readonly Task[]): string | null {
+  const dates = tasks.map((t) => t.baseline_frozen_at).filter((d): d is string => !!d);
+  return dates.length ? dates.reduce((a, b) => (a < b ? a : b)) : null;
 }
 
 /** Durée lisible : « 1 jour », « 5 jours ». */

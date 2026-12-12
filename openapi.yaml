@@ -2215,6 +2215,36 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/tasks/freeze/:
+    post:
+      operationId: v1_tasks_freeze_create
+      description: 'L''étudiant fige son planning initial dans la situation : le prévu
+        de chaque tâche est recopié, une fois.'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FreezePlan'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FreezePlan'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FreezePlan'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+          description: ''
   /api/v1/traces/:
     get:
       operationId: v1_traces_list
@@ -3033,6 +3063,14 @@ components:
           maxItems: 200
       required:
       - groups
+    FreezePlan:
+      type: object
+      properties:
+        situation:
+          type: string
+          format: uuid
+      required:
+      - situation
     Group:
       type: object
       properties:
@@ -4071,6 +4109,25 @@ components:
           nullable: true
           title: Fin réelle
           description: Faite ou abandonnée le.
+        baseline_start:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+          title: Début du planning initial
+        baseline_end:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+          title: Fin du planning initial
+        baseline_frozen_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Planning initial figé le
+          description: 'Vide : tâche ajoutée après le planning initial.'
         traces:
           type: array
           items:
@@ -5611,6 +5668,25 @@ components:
           nullable: true
           title: Fin réelle
           description: Faite ou abandonnée le.
+        baseline_start:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+          title: Début du planning initial
+        baseline_end:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+          title: Fin du planning initial
+        baseline_frozen_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Planning initial figé le
+          description: 'Vide : tâche ajoutée après le planning initial.'
         traces:
           type: array
           items:
@@ -5633,6 +5709,9 @@ components:
           format: date-time
           readOnly: true
       required:
+      - baseline_end
+      - baseline_frozen_at
+      - baseline_start
       - can_edit
       - created_at
       - owner
