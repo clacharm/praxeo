@@ -9,4 +9,5 @@
 export interface TaskTrace {
   readonly uuid: string;
   readonly title: string;
+  readonly captured_at: string;
 }

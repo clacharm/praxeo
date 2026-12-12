@@ -16,7 +16,7 @@ from .models import Task
 class TaskTraceSerializer(serializers.ModelSerializer[Trace]):
     class Meta:
         model = Trace
-        fields = ["uuid", "title"]
+        fields = ["uuid", "title", "captured_at"]
         read_only_fields = fields
 
 
@@ -41,6 +41,7 @@ class TaskSerializer(serializers.ModelSerializer[Task]):
             "order",
             "planned_start",
             "planned_end",
+            "started_on",
             "done_on",
             "traces",
             "trace_details",
@@ -48,7 +49,7 @@ class TaskSerializer(serializers.ModelSerializer[Task]):
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["uuid", "owner", "done_on", "trace_details", "can_edit", "created_at", "updated_at"]
+        read_only_fields = ["uuid", "owner", "trace_details", "can_edit", "created_at", "updated_at"]
 
     def get_can_edit(self, task: Task) -> bool:
         return bool(self.context["request"].user.has_perm("logbook.change_task", task))
@@ -73,13 +74,42 @@ class TaskSerializer(serializers.ModelSerializer[Task]):
         end = attrs.get("planned_end", getattr(self.instance, "planned_end", None))
         if start and end and end < start:
             raise serializers.ValidationError({"planned_end": "La fin prévue ne peut pas précéder le début prévu."})
-        # Date de fin réelle : posée quand la tâche passe à « fait », retirée si elle en sort.
-        if "status" in attrs:
-            if attrs["status"] == Task.Status.DONE:
-                attrs["done_on"] = getattr(self.instance, "done_on", None) or timezone.localdate()
-            else:
-                attrs["done_on"] = None
+        self._real_dates(attrs)
         return attrs
+
+    def _real_dates(self, attrs: dict[str, Any]) -> None:
+        """Dates réelles : posées au changement de colonne, l'étudiant les corrige ensuite.
+
+        « En cours » pose le début, « fait » ou « piste abandonnée » pose la fin, « à faire » efface les deux.
+        """
+        today = timezone.localdate()
+        status = attrs.get("status", getattr(self.instance, "status", Task.Status.TODO))
+        started = attrs.get("started_on", getattr(self.instance, "started_on", None))
+        done = attrs.get("done_on", getattr(self.instance, "done_on", None))
+        if status != getattr(self.instance, "status", None):
+            if "started_on" not in attrs:
+                started = None if status == Task.Status.TODO else started
+                if status in (Task.Status.DOING, Task.Status.DONE):
+                    started = started or today
+            if "done_on" not in attrs:
+                done = today if status in (Task.Status.DONE, Task.Status.ABANDONED) else None
+        errors: dict[str, str] = {}
+        if status == Task.Status.TODO and (started or done):
+            errors["status"] = "Une tâche à faire n'a pas encore de dates réelles."
+        if status in (Task.Status.DOING, Task.Status.DONE) and not started:
+            errors["started_on"] = "Indiquez le début réel."
+        if status == Task.Status.DOING and done:
+            errors["done_on"] = "Une tâche en cours n'a pas encore de fin réelle."
+        if status in (Task.Status.DONE, Task.Status.ABANDONED) and not done:
+            errors["done_on"] = "Indiquez la fin réelle."
+        for name, value in (("started_on", started), ("done_on", done)):
+            if value and value > today:
+                errors[name] = "Une date réelle ne peut pas être dans le futur."
+        if started and done and done < started:
+            errors["done_on"] = "La fin réelle ne peut pas précéder le début réel."
+        if errors:
+            raise serializers.ValidationError(errors)
+        attrs["started_on"], attrs["done_on"] = started, done
 
     def create(self, validated_data: dict[str, Any]) -> Task:
         validated_data["owner"] = self.context["request"].user

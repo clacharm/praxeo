@@ -27,7 +27,12 @@ export interface PatchedTask {
   /** @nullable */
   planned_end?: string | null;
   /** @nullable */
-  readonly done_on?: string | null;
+  started_on?: string | null;
+  /**
+     * Faite ou abandonnée le.
+     * @nullable
+     */
+  done_on?: string | null;
   traces?: string[];
   readonly trace_details?: readonly TaskTrace[];
   readonly can_edit?: boolean;

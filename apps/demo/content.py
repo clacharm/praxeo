@@ -669,7 +669,7 @@ PROOFS = [
 
 @dataclass(frozen=True)
 class TaskData:
-    """Tâche du carnet de suivi (Kanban) d'un étudiant dans une SAÉ."""
+    """Tâche du carnet de suivi (Kanban et Gantt) d'un étudiant dans une SAÉ."""
 
     student: str
     sae: str
@@ -677,9 +677,10 @@ class TaskData:
     status: str  # todo, doing, done, abandoned
     start: date | None = None
     end: date | None = None
-    done: date | None = None  # date de fin réelle, pour une tâche faite
+    done: date | None = None  # fin réelle : faite ou abandonnée le
     traces: tuple[str, ...] = ()  # clés de traces
     notes: str = ""
+    started: date | None = None  # début réel
 
 
 TASKS = [
@@ -692,6 +693,7 @@ TASKS = [
         date(2026, 9, 30),
         date(2026, 9, 30),
         ("schema-capteur",),
+        started=date(2026, 9, 23),
     ),
     TaskData(
         NATHAN,
@@ -702,6 +704,7 @@ TASKS = [
         date(2026, 10, 6),
         date(2026, 10, 6),
         ("choix-mcu",),
+        started=date(2026, 10, 1),
     ),
     TaskData(
         NATHAN,
@@ -710,7 +713,9 @@ TASKS = [
         "abandoned",
         date(2026, 10, 6),
         date(2026, 10, 13),
+        date(2026, 10, 9),
         notes="Pas de passerelle LoRa disponible à l'IUT : on reste en Wi-Fi.",
+        started=date(2026, 10, 7),
     ),
     TaskData(
         NATHAN,
@@ -719,8 +724,9 @@ TASKS = [
         "done",
         date(2026, 10, 13),
         date(2026, 10, 20),
-        date(2026, 10, 20),
+        date(2026, 10, 23),  # trois jours de retard : le Gantt le montre
         ("plan-tests",),
+        started=date(2026, 10, 12),
     ),
     TaskData(
         NATHAN,
@@ -730,6 +736,7 @@ TASKS = [
         date(2026, 11, 30),
         date(2026, 12, 11),
         traces=("courbe",),
+        started=date(2026, 12, 1),
     ),
     TaskData(NATHAN, "sae301", "Mesurer l'autonomie sur batterie", "todo", date(2026, 12, 14), date(2026, 12, 18)),
     TaskData(NATHAN, "sae301", "Préparer la soutenance", "todo", date(2027, 1, 4), date(2027, 1, 15)),

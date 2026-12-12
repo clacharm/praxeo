@@ -64,7 +64,9 @@ Cinq étudiants ont déjà du travail. Pour un aperçu complet, ouvrir d'abord
     par Inès Bertrand. Le comparatif des microcontrôleurs est **soumis**, et la
     mise en service est **à retravailler** (motif de Karim Haddad) ;
   - un carnet de suivi dans la SAÉ 3.01 (onglet « Mon carnet ») : 7 tâches
-    réparties en à faire, en cours, fait, et une piste abandonnée (liaison LoRa) ;
+    réparties en à faire, en cours, fait, et une piste abandonnée (liaison LoRa).
+    En vue **Gantt**, on y lit le prévu et le réel : le plan de tests a fini
+    avec 3 jours de retard, et les traces sont posées sur les barres ;
   - 3 évaluations publiées (23 octobre, 27 novembre, 4 décembre) : AC21.01
     passe de « en cours » à « acquis », AC24.02ESE est « dépassé » ;
   - AC22.01, acquis en octobre puis redescendu en décembre : **régression

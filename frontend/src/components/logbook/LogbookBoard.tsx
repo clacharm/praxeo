@@ -7,7 +7,16 @@ import { COLUMNS, column, moves, nextOrder, statusOf } from "../../lib/logbook";
 import { apiErrorMessages } from "../../lib/situations";
 import { formatDate } from "../../lib/traces";
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, INPUT } from "../../lib/ui";
+import { localDay, toIso } from "../../lib/gantt";
 import { Modal } from "../ui/Modal";
+import { LogbookGantt } from "./LogbookGantt";
+
+type View = "kanban" | "liste" | "gantt";
+const VIEWS: readonly [View, string][] = [
+  ["kanban", "Tableau"],
+  ["liste", "Liste"],
+  ["gantt", "Gantt"],
+];
 
 const COLUMN_STYLES: Record<TaskStatusEnum, string> = {
   todo: "border-trait bg-white",
@@ -17,15 +26,26 @@ const COLUMN_STYLES: Record<TaskStatusEnum, string> = {
 };
 
 /**
- * Carnet de suivi d'un étudiant dans une situation : ses tâches en Kanban (à faire, en cours, fait, piste abandonnée)
- * ou en liste. L'étudiant crée et déplace ses tâches ; l'équipe les lit.
+ * Carnet de suivi d'un étudiant dans une situation : ses tâches en Kanban (à faire, en cours, fait, piste abandonnée),
+ * en liste ou en Gantt (prévu et réel). L'étudiant crée, déplace et planifie ses tâches ; l'équipe les lit.
  */
-export function LogbookBoard({ situation, student, editable }: { situation: string; student?: string; editable: boolean }) {
+export function LogbookBoard({
+  situation,
+  student,
+  editable,
+  period = {},
+}: {
+  situation: string;
+  student?: string;
+  editable: boolean;
+  /** Période de la situation : l'échelle du Gantt. */
+  period?: { start?: string | null; end?: string | null };
+}) {
   const params = student ? { situation, student } : { situation };
   const key = getV1TasksListQueryKey(params);
   const queryClient = useQueryClient();
   const tasks = useV1TasksList(params);
-  const [view, setView] = useState<"kanban" | "liste">("kanban");
+  const [view, setView] = useState<View>("kanban");
   const [editing, setEditing] = useState<Task | null>(null);
   const [dragged, setDragged] = useState<string | null>(null);
 
@@ -61,7 +81,7 @@ export function LogbookBoard({ situation, student, editable }: { situation: stri
           Carnet de suivi
         </h2>
         <div role="group" aria-label="Affichage du carnet" className="inline-flex overflow-hidden rounded-md border border-trait text-sm">
-          {(["kanban", "liste"] as const).map((v) => (
+          {VIEWS.map(([v, label]) => (
             <button
               key={v}
               type="button"
@@ -69,7 +89,7 @@ export function LogbookBoard({ situation, student, editable }: { situation: stri
               onClick={() => setView(v)}
               className={`px-3 py-1 ${view === v ? "bg-encre text-white" : "bg-white text-encre hover:bg-papier"}`}
             >
-              {v === "kanban" ? "Tableau" : "Liste"}
+              {label}
             </button>
           ))}
         </div>
@@ -86,7 +106,18 @@ export function LogbookBoard({ situation, student, editable }: { situation: stri
         </p>
       )}
 
-      {view === "kanban" ? (
+      {view === "gantt" ? (
+        <div className="space-y-3">
+          {editable && <NewTask situation={situation} order={nextOrder(all, "todo")} listKey={key} />}
+          <LogbookGantt
+            tasks={all}
+            period={period}
+            editable={editable}
+            onOpen={setEditing}
+            onPlan={(t, start, end) => patch.mutate({ uuid: t.uuid, planned_start: start, planned_end: end })}
+          />
+        </div>
+      ) : view === "kanban" ? (
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {COLUMNS.map((c) => {
             const items = column(all, c.status);
@@ -177,7 +208,9 @@ function TaskMeta({ task: t }: { task: Task }) {
   if (t.planned_start || t.planned_end) {
     parts.push(`prévu ${t.planned_start ? `du ${formatDate(t.planned_start)} ` : ""}${t.planned_end ? `au ${formatDate(t.planned_end)}` : ""}`.trim());
   }
-  if (t.done_on) parts.push(`fait le ${formatDate(t.done_on)}`);
+  const status = statusOf(t);
+  if (t.started_on && status !== "done") parts.push(`commencée le ${formatDate(t.started_on)}`);
+  if (t.done_on) parts.push(`${status === "abandoned" ? "abandonnée" : "faite"} le ${formatDate(t.done_on)}`);
   if (t.trace_details.length) parts.push(`${t.trace_details.length} trace${t.trace_details.length > 1 ? "s" : ""}`);
   if (parts.length === 0) return null;
   return <p className="mt-1 text-sm text-slate-600">{parts.join(", ")}</p>;
@@ -278,12 +311,25 @@ function TaskEditor({
   const [notes, setNotes] = useState(task.notes ?? "");
   const [start, setStart] = useState(task.planned_start ?? "");
   const [end, setEnd] = useState(task.planned_end ?? "");
+  const [startedOn, setStartedOn] = useState(task.started_on ?? "");
+  const [doneOn, setDoneOn] = useState(task.done_on ?? "");
+  const status = statusOf(task);
+  const today = toIso(localDay(new Date()));
   const [linked, setLinked] = useState<string[]>(task.traces ?? task.trace_details.map((t) => t.uuid));
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const save = useMutation({
     mutationFn: () =>
-      v1TasksPartialUpdate(task.uuid, { title: title.trim(), notes, planned_start: start || null, planned_end: end || null, traces: linked }),
+      v1TasksPartialUpdate(task.uuid, {
+        title: title.trim(),
+        notes,
+        planned_start: start || null,
+        planned_end: end || null,
+        traces: linked,
+        // Les dates réelles n'existent qu'une fois la tâche commencée (ou abandonnée).
+        ...(status === "todo" ? {} : { started_on: startedOn || null }),
+        ...(status === "done" || status === "abandoned" ? { done_on: doneOn || null } : {}),
+      }),
     onSuccess: (saved) => {
       queryClient.setQueryData<Task[]>(listKey, (old) => old?.map((t) => (t.uuid === saved.uuid ? saved : t)));
       onDone();
@@ -346,6 +392,43 @@ function TaskEditor({
           <input id={`${id}-fin`} type="date" className={INPUT} min={start || undefined} value={end} onChange={(e) => setEnd(e.target.value)} />
         </div>
       </div>
+      {status !== "todo" && (
+        <fieldset className="space-y-1">
+          <legend className="font-medium">Dates réelles</legend>
+          <p id={`${id}-reel-aide`} className="text-sm text-slate-600">
+            Posées quand la tâche a changé de colonne. Corrigez-les si besoin : elles racontent votre démarche.
+          </p>
+          <div className="flex flex-wrap gap-4">
+            <div className="flex flex-col gap-1">
+              <label htmlFor={`${id}-debut-reel`}>Commencée le</label>
+              <input
+                id={`${id}-debut-reel`}
+                type="date"
+                className={INPUT}
+                max={today}
+                aria-describedby={`${id}-reel-aide`}
+                value={startedOn}
+                onChange={(e) => setStartedOn(e.target.value)}
+              />
+            </div>
+            {(status === "done" || status === "abandoned") && (
+              <div className="flex flex-col gap-1">
+                <label htmlFor={`${id}-fin-reelle`}>{status === "done" ? "Faite le" : "Abandonnée le"}</label>
+                <input
+                  id={`${id}-fin-reelle`}
+                  type="date"
+                  className={INPUT}
+                  min={startedOn || undefined}
+                  max={today}
+                  aria-describedby={`${id}-reel-aide`}
+                  value={doneOn}
+                  onChange={(e) => setDoneOn(e.target.value)}
+                />
+              </div>
+            )}
+          </div>
+        </fieldset>
+      )}
       <fieldset className="space-y-1">
         <legend className="font-medium">Traces rattachées</legend>
         {traces.data && traces.data.results.length === 0 && <p className="text-sm text-slate-600">Aucune trace déposée dans cette situation.</p>}
