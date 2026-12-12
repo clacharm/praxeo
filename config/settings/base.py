@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "apps.pae",
     "apps.logbook",
     "apps.grids",
+    "apps.teams",
     "apps.integrations",
     "apps.demo",
     "django_tasks_db",

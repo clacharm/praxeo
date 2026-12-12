@@ -2600,6 +2600,232 @@ paths:
                 items:
                   $ref: '#/components/schemas/Task'
           description: ''
+  /api/v1/teams/:
+    get:
+      operationId: v1_teams_list
+      description: 'Équipes projet d''une situation : formées par ses étudiants, corrigées
+        par son responsable et ses enseignants.'
+      parameters:
+      - in: query
+        name: situation
+        schema:
+          type: string
+          format: uuid
+        description: Situation
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Team'
+          description: ''
+    post:
+      operationId: v1_teams_create
+      description: 'Équipes projet d''une situation : formées par ses étudiants, corrigées
+        par son responsable et ses enseignants.'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Team'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Team'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Team'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Team'
+          description: ''
+  /api/v1/teams/{uuid}/:
+    get:
+      operationId: v1_teams_retrieve
+      description: 'Équipes projet d''une situation : formées par ses étudiants, corrigées
+        par son responsable et ses enseignants.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) équipe.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Team'
+          description: ''
+    patch:
+      operationId: v1_teams_partial_update
+      description: 'Équipes projet d''une situation : formées par ses étudiants, corrigées
+        par son responsable et ses enseignants.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) équipe.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTeam'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTeam'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTeam'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Team'
+          description: ''
+    delete:
+      operationId: v1_teams_destroy
+      description: 'Équipes projet d''une situation : formées par ses étudiants, corrigées
+        par son responsable et ses enseignants.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) équipe.
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/teams/{uuid}/add-members/:
+    post:
+      operationId: v1_teams_add_members_create
+      description: Un membre ajoute des camarades du public ; l'équipe de la situation
+        peut ajouter n'importe quel étudiant sans équipe.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) équipe.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeamStudents'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TeamStudents'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TeamStudents'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Team'
+          description: ''
+  /api/v1/teams/{uuid}/remove-member/:
+    post:
+      operationId: v1_teams_remove_member_create
+      description: Un étudiant quitte son équipe ; l'équipe de la situation retire
+        qui elle veut. Une équipe vide disparaît.
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) équipe.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeamStudent'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TeamStudent'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TeamStudent'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Team'
+          description: ''
+        '204':
+          description: 'Dernier membre retiré : l''équipe n''existe plus.'
+  /api/v1/teams/overview/:
+    get:
+      operationId: v1_teams_overview_retrieve
+      description: Les équipes de la situation, ses étudiants sans équipe, et ce que
+        le lecteur peut faire.
+      parameters:
+      - in: query
+        name: situation
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeamOverview'
+          description: ''
   /api/v1/traces/:
     get:
       operationId: v1_traces_list
@@ -5308,6 +5534,44 @@ components:
           type: string
           format: date-time
           readOnly: true
+    PatchedTeam:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        situation:
+          type: string
+          format: uuid
+        name:
+          type: string
+          title: Nom
+          maxLength: 80
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+        new_members:
+          type: array
+          items:
+            type: string
+            format: uuid
+            writeOnly: true
+          writeOnly: true
+          description: 'À la création : camarades à ajouter. Un étudiant qui crée
+            l''équipe en fait partie d''office.'
+        can_edit:
+          type: boolean
+          readOnly: true
+        is_mine:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
     PatchedTraceUpdate:
       type: object
       description: 'Modification (JSON) : textes, situation, contextualisation, légendes.'
@@ -6953,6 +7217,99 @@ components:
           maxItems: 50
       required:
       - teachers
+    Team:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        situation:
+          type: string
+          format: uuid
+        name:
+          type: string
+          title: Nom
+          maxLength: 80
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
+        new_members:
+          type: array
+          items:
+            type: string
+            format: uuid
+            writeOnly: true
+          writeOnly: true
+          description: 'À la création : camarades à ajouter. Un étudiant qui crée
+            l''équipe en fait partie d''office.'
+        can_edit:
+          type: boolean
+          readOnly: true
+        is_mine:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - can_edit
+      - created_at
+      - is_mine
+      - members
+      - name
+      - situation
+      - uuid
+    TeamOverview:
+      type: object
+      properties:
+        can_manage:
+          type: boolean
+          description: 'Responsable ou enseignant de la situation : corrige toutes
+            les équipes.'
+        can_create:
+          type: boolean
+          description: 'Peut créer une équipe : qui la gère, ou un étudiant sans équipe.'
+        my_team:
+          type: string
+          format: uuid
+          nullable: true
+        teams:
+          type: array
+          items:
+            $ref: '#/components/schemas/Team'
+        unassigned:
+          type: array
+          items:
+            $ref: '#/components/schemas/TraceOwner'
+          description: Étudiants du public sans équipe.
+      required:
+      - can_create
+      - can_manage
+      - my_team
+      - teams
+      - unassigned
+    TeamStudent:
+      type: object
+      properties:
+        student:
+          type: string
+          format: uuid
+      required:
+      - student
+    TeamStudents:
+      type: object
+      properties:
+        students:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - students
     Trace:
       type: object
       description: Trace telle qu'on la lit.

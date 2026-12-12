@@ -150,7 +150,7 @@ describe("onglets d'une situation", () => {
     mockApi(teacher, sae({ can_edit: true }));
     renderAt("/situations/x1?onglet=etudiants");
     expect(await screen.findByRole("tab", { name: "Étudiants", selected: true })).toBeInTheDocument();
-    expect(tabNames()).toEqual(["Présentation", "Étudiants", "Évaluation", "Derniers dépôts", "Suivi", "Configuration"]);
+    expect(tabNames()).toEqual(["Présentation", "Étudiants", "Évaluation", "Équipes", "Derniers dépôts", "Suivi", "Configuration"]);
     const panel = screen.getByRole("tabpanel");
     expect(panel).toHaveTextContent("Public choisi : groupes TP3A et 1 étudiant ajouté un par un.");
     await user.click(within(panel).getByRole("button", { name: "Modifier le public" }));
@@ -162,7 +162,7 @@ describe("onglets d'une situation", () => {
     mockApi(teacher, sae());
     renderAt("/situations/x1?onglet=evaluation");
     const panel = await screen.findByRole("tabpanel", { name: "Évaluation" });
-    expect(tabNames()).toEqual(["Présentation", "Évaluation", "Derniers dépôts", "Suivi"]);
+    expect(tabNames()).toEqual(["Présentation", "Évaluation", "Équipes", "Derniers dépôts", "Suivi"]);
     expect(within(panel).getByText("publiée")).toBeInTheDocument();
     expect(within(panel).getByText("à évaluer")).toBeInTheDocument();
 
@@ -242,7 +242,7 @@ describe("onglets d'une situation", () => {
     mockApi(student, sae());
     renderAt("/situations/x1");
     const first = await screen.findByRole("tab", { name: "Présentation", selected: true });
-    expect(tabNames()).toEqual(["Présentation", "Mes traces", "Mon carnet", "Mon évaluation"]);
+    expect(tabNames()).toEqual(["Présentation", "Mes traces", "Mon équipe", "Mon carnet", "Mon évaluation"]);
     expect(screen.getAllByRole("link", { name: "Mon PAÉ" })[0]).toHaveAttribute("href", "/pae");
     first.focus();
     await user.keyboard("{ArrowRight}");
