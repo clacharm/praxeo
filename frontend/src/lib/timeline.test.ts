@@ -9,6 +9,8 @@ const outcome = (code: string, extra: Partial<PortfolioOutcome> = {}): Portfolio
   text: "",
   level: 2,
   proof_count: 0,
+  validated_proof_count: 0,
+  strength: "none",
   traces: [],
   current: null,
   validations: [],

@@ -10,7 +10,7 @@ from django.utils import timezone
 
 from apps.authz.roles import Role
 from apps.pae.export import portfolio_document
-from apps.pae.models import Assessment, ImprovementAxis, OutcomeAssessment, Positioning
+from apps.pae.models import Assessment, ImprovementAxis, OutcomeAssessment, Positioning, Proof
 from apps.situations.models import Situation
 from apps.traces.models import Trace, TraceFile
 from apps.traces.services.storage import store_upload
@@ -31,7 +31,7 @@ def filled(world: World) -> World:
     """Une preuve complète (AC11.01), une évaluation publiée, un positionnement, un axe."""
     world.trace.url = "https://example.org/rapport"
     world.trace.save()
-    p = proof(world, outcomes=[world.a1], analysis=ANALYSIS)
+    p = proof(world, outcomes=[world.a1], analysis=ANALYSIS, state=Proof.State.VALIDATED)
     p.components.add(world.ce1)
     lead = world.promo.staff(Role.DIRECTOR)
     assessment = Assessment.objects.create(
@@ -92,7 +92,8 @@ def test_export_markdown(client, filled: World):
     assert "## Apprentissages critiques (1 / 2 prouvés)" in md
     assert "### AC11.01 " in md
     assert "- Évaluation : Acquis (" in md
-    assert "### 1. Prototype (complète)" in md
+    assert "### 1. Prototype (complète, validée)" in md
+    assert "degré de preuve : faible (1 validée)" in md
     assert "ondulation &lt; 50 mV" in md  # ni balise ni mise en forme venues du texte saisi
     assert "\n\n\n" not in md
 
@@ -249,7 +250,8 @@ def test_preuve_de_plusieurs_traces(client, world: World):
     proof(world, outcomes=[world.a1], traces=[mesures], title="Un prototype mesuré")
     client.force_login(world.alice)
     md = client.get(url(world, "markdown")).content.decode()
-    assert "### 1. Un prototype mesuré (incomplète)" in md
+    assert "### 1. Un prototype mesuré (incomplète, brouillon)" in md
+    assert "## Apprentissages critiques (0 / 2 prouvés)" in md  # une preuve non validée ne prouve rien
     assert "*Issue de : SAÉ 1.01, SAÉ 1.02*" in md
     assert "#### Trace 1 : Prototype" in md and "#### Trace 2 : Mesures" in md
     html = client.get(url(world)).content.decode()

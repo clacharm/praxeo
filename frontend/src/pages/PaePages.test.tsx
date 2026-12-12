@@ -55,8 +55,8 @@ function detail(overrides: Partial<PortfolioDetail> = {}): PortfolioDetail {
   return {
     ...summary,
     outcomes: [
-      { uuid: "o1", code: "AC11.01", text: "Produire une analyse fonctionnelle", level: 1, proof_count: 1, traces: [trace1], current: null, validations: [], positioning: null, axes: [] },
-      { uuid: "o2", code: "AC11.02", text: "Réaliser un prototype", level: 1, proof_count: 0, traces: [], current: null, validations: [], positioning: null, axes: [] },
+      { uuid: "o1", code: "AC11.01", text: "Produire une analyse fonctionnelle", level: 1, proof_count: 1, validated_proof_count: 1, strength: "weak", traces: [trace1], current: null, validations: [], positioning: null, axes: [] },
+      { uuid: "o2", code: "AC11.02", text: "Réaliser un prototype", level: 1, proof_count: 0, validated_proof_count: 0, strength: "none", traces: [], current: null, validations: [], positioning: null, axes: [] },
     ],
     components: [{ id: 7, code: "CE1.01", text: "en respectant les normes" }],
     can_edit: true,
@@ -108,6 +108,7 @@ function proof(overrides: Partial<Proof> = {}): Proof {
     can_submit: true,
     can_withdraw: false,
     can_review: false,
+    can_revoke: false,
     can_delete: true,
     ...overrides,
   };
@@ -197,6 +198,10 @@ describe("PAÉ", () => {
     // PAÉ vivant : sous l'AC, la trace reliée ; sur la frise, le même jalon, au mois du dépôt.
     const ac = screen.getByText("Produire une analyse fonctionnelle").closest("li") as HTMLElement;
     expect(within(ac).getByText("1 trace reliée")).toBeInTheDocument();
+    // Degré de preuve : une seule preuve validée, c'est une preuve faible ; l'AC sans preuve validée n'est pas prouvé.
+    expect(ac).toHaveTextContent("preuve faible (1 validée)");
+    const other = screen.getByText("Réaliser un prototype").closest("li") as HTMLElement;
+    expect(other).toHaveTextContent("non prouvé");
     expect(within(ac).getByRole("link", { name: "Schéma bloc de l'alimentation" })).toHaveAttribute("href", "/traces/t1");
     expect(within(ac).getByText("dans une preuve")).toBeInTheDocument();
     expect(within(ac).getByText("à contextualiser")).toBeInTheDocument();
@@ -483,6 +488,38 @@ describe("Circuit d'une preuve", () => {
     await user.click(within(form).getByRole("radio", { name: "Valider" }));
     await user.click(within(form).getByRole("button", { name: "Enregistrer la décision" }));
     expect(await screen.findByText(/Validée par Inès Bertrand le/)).toBeInTheDocument();
+  });
+
+  it("test_devalider_une_preuve_validee", async () => {
+    const user = userEvent.setup();
+    let body: unknown;
+    const validatedEvent = { ...submittedEvent, uuid: "e2", kind: "validated" as const, actor: tp, comment: "" };
+    const current: { proof: Proof } = {
+      proof: proof({ state: "validated", events: [submittedEvent, validatedEvent], can_edit: false, can_submit: false, can_revoke: true, can_delete: false }),
+    };
+    mockApi(
+      director,
+      {
+        "POST /api/v1/proofs/pr1/revoke/": (config) => {
+          body = config.data;
+          const revoked = { ...submittedEvent, uuid: "e3", kind: "revoked" as const, actor: tp, comment: "Protocole non respecté." };
+          return (current.proof = proof({ state: "rework", events: [submittedEvent, validatedEvent, revoked], can_edit: false, can_submit: false, can_delete: false }));
+        },
+        "GET /api/v1/proofs/pr1/history/": () => [],
+      },
+      current,
+    );
+    renderAt("/preuves/pr1");
+    await user.click(await screen.findByRole("button", { name: "Dévalider la preuve" }));
+    const form = screen.getByRole("form", { name: "Dévalider la preuve" });
+    const confirm = within(form).getByRole("button", { name: "Dévalider" });
+    expect(confirm).toBeDisabled(); // le motif est obligatoire
+    await user.type(within(form).getByRole("textbox", { name: "Pourquoi (obligatoire)" }), "Protocole non respecté.");
+    await user.click(confirm);
+    expect(await screen.findByText(/Dévalidée par Inès Bertrand le/)).toBeInTheDocument();
+    expect(screen.getByText("Protocole non respecté.", { selector: "blockquote" })).toBeInTheDocument();
+    expect(body).toEqual({ comment: "Protocole non respecté." });
+    expect(screen.queryByRole("button", { name: "Dévalider la preuve" })).not.toBeInTheDocument();
   });
 
   it("test_brouillon_vu_de_l_equipe_et_message_a_retravailler", async () => {

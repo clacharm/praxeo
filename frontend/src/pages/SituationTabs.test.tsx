@@ -98,6 +98,7 @@ const proof: Proof = {
   can_submit: false,
   can_withdraw: false,
   can_review: false,
+  can_revoke: false,
   can_delete: false,
 };
 

@@ -1024,6 +1024,41 @@ paths:
               schema:
                 $ref: '#/components/schemas/Proof'
           description: ''
+  /api/v1/proofs/{uuid}/revoke/:
+    post:
+      operationId: v1_proofs_revoke_create
+      description: 'Un enseignant qui pourrait la valider dévalide la preuve, avec
+        un motif : elle est à retravailler.'
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) preuve.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Revoke'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Revoke'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Revoke'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proof'
+          description: ''
   /api/v1/proofs/{uuid}/submit/:
     post:
       operationId: v1_proofs_submit_create
@@ -4161,6 +4196,8 @@ components:
           readOnly: true
         proven_outcome_count:
           type: integer
+          description: 'AC ouverts qu''au moins une preuve validée vise : une preuve
+            n''atteste qu''une fois validée.'
           readOnly: true
       required:
       - competence
@@ -4205,6 +4242,8 @@ components:
           readOnly: true
         proven_outcome_count:
           type: integer
+          description: 'AC ouverts qu''au moins une preuve validée vise : une preuve
+            n''atteste qu''une fois validée.'
           readOnly: true
         outcomes:
           type: array
@@ -4254,6 +4293,20 @@ components:
         proof_count:
           type: integer
           readOnly: true
+        validated_proof_count:
+          type: integer
+          readOnly: true
+        strength:
+          allOf:
+          - $ref: '#/components/schemas/StrengthEnum'
+          readOnly: true
+          description: |-
+            Degré de preuve : 1 preuve validée, faible ; 2 ou 3, moyen ; 4 ou plus, fort.
+
+            * `none` - Non prouvé
+            * `weak` - Faible
+            * `medium` - Moyen
+            * `strong` - Fort
         traces:
           type: array
           items:
@@ -4286,9 +4339,11 @@ components:
       - level
       - positioning
       - proof_count
+      - strength
       - text
       - traces
       - uuid
+      - validated_proof_count
       - validations
     Positioned:
       type: object
@@ -4588,6 +4643,9 @@ components:
         can_review:
           type: boolean
           readOnly: true
+        can_revoke:
+          type: boolean
+          readOnly: true
         can_delete:
           type: boolean
           readOnly: true
@@ -4596,6 +4654,7 @@ components:
       - can_delete
       - can_edit
       - can_review
+      - can_revoke
       - can_submit
       - can_withdraw
       - competence
@@ -4699,12 +4758,14 @@ components:
       - withdrawn
       - validated
       - rework
+      - revoked
       type: string
       description: |-
         * `submitted` - Soumise
         * `withdrawn` - Soumission retirée
         * `validated` - Validée
         * `rework` - À retravailler
+        * `revoked` - Dévalidée
     ProofHistoryEntry:
       type: object
       description: Étape du circuit, avec l'instantané figé à la soumission (vide
@@ -4941,6 +5002,13 @@ components:
           maxLength: 5000
       required:
       - decision
+    Revoke:
+      type: object
+      properties:
+        comment:
+          type: string
+          default: ''
+          maxLength: 5000
     Role:
       type: object
       properties:
@@ -5288,6 +5356,18 @@ components:
         * `inferred` - Déduit (à vérifier)
         * `missing` - Absent des sources (à compléter)
         * `local` - Ajout local
+    StrengthEnum:
+      enum:
+      - none
+      - weak
+      - medium
+      - strong
+      type: string
+      description: |-
+        * `none` - Non prouvé
+        * `weak` - Faible
+        * `medium` - Moyen
+        * `strong` - Fort
     Student:
       type: object
       description: Étudiant tel que l'équipe le voit. Le NIP n'est jamais exposé.

@@ -19,6 +19,7 @@ from apps.traces.services.storage import protected_storage
 
 from .models import Level, Portfolio, Positioning, Proof
 from .pdf import Asset, html_to_pdf
+from .proofs import STRENGTH_LABELS, proof_strength
 from .services import open_outcomes, outcome_progress, student_level
 
 PROVE_LABELS = {
@@ -58,9 +59,12 @@ def portfolio_document(portfolio: Portfolio) -> dict[str, Any]:
     )
     proofs = [p for p in proofs if p.alive_traces()]
     proven: dict[Any, list[str]] = {}
+    validated: dict[Any, int] = {}
     for proof in proofs:
         for outcome in proof.outcomes.all():
             proven.setdefault(outcome.pk, []).append(proof.title)
+            if proof.state == Proof.State.VALIDATED:
+                validated[outcome.pk] = validated.get(outcome.pk, 0) + 1
 
     def outcome_entry(outcome: Any) -> dict[str, Any]:
         state = progress[outcome.pk]
@@ -74,6 +78,8 @@ def portfolio_document(portfolio: Portfolio) -> dict[str, Any]:
             "positioning": Positioning.Value(positioning["value"]).label if positioning else None,
             "axes": state["axes"],
             "proofs": proven.get(outcome.pk, []),
+            "validated": validated.get(outcome.pk, 0),
+            "strength": STRENGTH_LABELS[proof_strength(validated.get(outcome.pk, 0))],
         }
 
     def trace_entry(trace: Trace) -> dict[str, Any]:
@@ -100,6 +106,7 @@ def portfolio_document(portfolio: Portfolio) -> dict[str, Any]:
             "title": proof.title,
             "situations": list(dict.fromkeys(t["situation"] for t in traces)),
             "complete": proof.status == Proof.Status.COMPLETE,
+            "state": Proof.State(proof.state).label.lower(),
             "outcomes": [{"code": o.code, "text": o.text} for o in proof.outcomes.all()],
             "components": [{"code": c.code, "text": c.text} for c in proof.components.all()],
             "analysis": [(label, (proof.analysis or {}).get(key, "").strip()) for key, label in PROVE_LABELS.items()],
@@ -113,7 +120,7 @@ def portfolio_document(portfolio: Portfolio) -> dict[str, Any]:
         "level": level,
         "exported_on": _day(timezone.now()),
         "outcomes": [outcome_entry(o) for o in outcomes],
-        "proven_count": sum(1 for o in outcomes if proven.get(o.pk)),
+        "proven_count": sum(1 for o in outcomes if validated.get(o.pk)),
         "components": [{"code": c.code, "text": c.text} for c in competence.components.all()],
         "proofs": [proof_entry(p) for p in proofs],
     }

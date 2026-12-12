@@ -2,6 +2,7 @@ import { Link } from "react-router";
 
 import type { PortfolioOutcome } from "../../lib/api/generated/model";
 import { gap, LEVEL_LABELS, POSITIONING_LABELS, regressionStatus } from "../../lib/assessment";
+import { STRENGTH_LABELS } from "../../lib/pae";
 import { formatDate } from "../../lib/traces";
 import { LevelGauge } from "../ui/LevelGauge";
 import { PositioningPicker } from "./PositioningPicker";
@@ -42,6 +43,27 @@ function OutcomeTraces({ outcome: o, selection }: { outcome: PortfolioOutcome; s
   );
 }
 
+/** Degré de preuve : quatre crans, un par preuve validée ; une preuve faible, quatre preuves fortes. */
+function ProofStrength({ outcome: o }: { outcome: PortfolioOutcome }) {
+  const filled = Math.min(o.validated_proof_count, 4);
+  const pending = o.proof_count - o.validated_proof_count;
+  return (
+    <span className="flex items-center gap-2 text-sm">
+      <span aria-hidden className="flex gap-0.5">
+        {[0, 1, 2, 3].map((i) => (
+          <span key={i} className={`h-3 w-1.5 rounded-sm ${i < filled ? "bg-vernis" : "bg-trait"}`} />
+        ))}
+      </span>
+      <span className={o.validated_proof_count > 0 ? "text-vernis" : "text-slate-600"}>
+        {o.validated_proof_count > 0
+          ? `${STRENGTH_LABELS[o.strength]} (${o.validated_proof_count} validée${o.validated_proof_count > 1 ? "s" : ""})`
+          : "non prouvé"}
+        {pending > 0 && <span className="text-slate-600">, {pending} en cours</span>}
+      </span>
+    </span>
+  );
+}
+
 /**
  * Un AC dans le PAÉ : traces reliées, preuves, évaluation courante, validations (lieux et dates), positionnement, écart, axes.
  * Avec ``selection``, l'étudiant coche les traces dont il fera une preuve.
@@ -53,9 +75,7 @@ export function OutcomeProgress({ outcome: o, editable, selection }: { outcome: 
       <p className="flex flex-wrap items-baseline gap-2">
         <span className="font-semibold tabular-nums text-vernis">{o.code}</span>
         <span className="flex-1">{o.text}</span>
-        <span className={o.proof_count > 0 ? "text-green-800" : "text-slate-500"}>
-          {o.proof_count} preuve{o.proof_count > 1 ? "s" : ""}
-        </span>
+        <ProofStrength outcome={o} />
       </p>
       <p className="flex flex-wrap items-center gap-2 text-sm">
         <span>Évaluation :</span>

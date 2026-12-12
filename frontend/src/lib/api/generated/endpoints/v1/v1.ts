@@ -67,6 +67,7 @@ import type {
   Regression,
   RegressionDecision,
   Review,
+  Revoke,
   RosterEntry,
   Semester,
   Situation,
@@ -3631,6 +3632,107 @@ export function useV1ProofsReviewCreate<TData = Awaited<ReturnType<typeof v1Proo
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1ProofsReviewCreateQueryOptions(uuid,review,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Un enseignant qui pourrait la valider dévalide la preuve, avec un motif : elle est à retravailler.
+ */
+export const v1ProofsRevokeCreate = (
+    uuid: string,
+    revoke?: Revoke,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<Proof>(
+      {url: `/api/v1/proofs/${uuid}/revoke/`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: revoke, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1ProofsRevokeCreateQueryKey = (uuid: string,
+    revoke?: Revoke,) => {
+    return [
+    'POST', `/api/v1/proofs/${uuid}/revoke/`, revoke
+    ] as const;
+    }
+
+
+export const getV1ProofsRevokeCreateQueryOptions = <TData = Awaited<ReturnType<typeof v1ProofsRevokeCreate>>, TError = ErrorType<unknown>>(uuid: string,
+    revoke?: Revoke, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsRevokeCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1ProofsRevokeCreateQueryKey(uuid,revoke);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1ProofsRevokeCreate>>> = ({ signal }) => v1ProofsRevokeCreate(uuid,revoke, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: uuid !== null && uuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1ProofsRevokeCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1ProofsRevokeCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1ProofsRevokeCreate>>>
+export type V1ProofsRevokeCreateQueryError = ErrorType<unknown>
+
+
+/** Un enseignant qui pourrait la valider dévalide la preuve, avec un motif : elle est à retravailler. */
+export function useV1ProofsRevokeCreate<TData = Awaited<ReturnType<typeof v1ProofsRevokeCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    revoke: undefined |  Revoke, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsRevokeCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ProofsRevokeCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ProofsRevokeCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Un enseignant qui pourrait la valider dévalide la preuve, avec un motif : elle est à retravailler. */
+export function useV1ProofsRevokeCreate<TData = Awaited<ReturnType<typeof v1ProofsRevokeCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    revoke?: Revoke, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsRevokeCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1ProofsRevokeCreate>>,
+          TError,
+          Awaited<ReturnType<typeof v1ProofsRevokeCreate>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Un enseignant qui pourrait la valider dévalide la preuve, avec un motif : elle est à retravailler. */
+export function useV1ProofsRevokeCreate<TData = Awaited<ReturnType<typeof v1ProofsRevokeCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    revoke?: Revoke, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsRevokeCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Un enseignant qui pourrait la valider dévalide la preuve, avec un motif : elle est à retravailler. */
+export function useV1ProofsRevokeCreate<TData = Awaited<ReturnType<typeof v1ProofsRevokeCreate>>, TError = ErrorType<unknown>>(
+ uuid: string,
+    revoke?: Revoke, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1ProofsRevokeCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1ProofsRevokeCreateQueryOptions(uuid,revoke,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

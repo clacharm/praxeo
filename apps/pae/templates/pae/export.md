@@ -12,7 +12,7 @@
 {% if o.validations %}- Validé : {% for v in o.validations %}{{ v.date }}{% if v.situation %} ({{ v.situation|md }}){% endif %}{% if not forloop.last %} ; {% endif %}{% endfor %}
 {% endif %}{% if o.axes %}- Axes de progrès : {% for a in o.axes %}{{ a|md }}{% if not forloop.last %} ; {% endif %}{% endfor %}
 {% endif %}- Mon positionnement : {{ o.positioning|default:"—" }}
-- Preuves : {% if o.proofs %}{% for t in o.proofs %}{{ t|md }}{% if not forloop.last %}, {% endif %}{% endfor %}{% else %}aucune{% endif %}
+- Preuves : {% if o.proofs %}{% for t in o.proofs %}{{ t|md }}{% if not forloop.last %}, {% endif %}{% endfor %} ; degré de preuve : {{ o.strength }} ({{ o.validated }} validée{{ o.validated|pluralize }}){% else %}aucune{% endif %}
 {% empty %}
 Aucun AC ouvert.
 {% endfor %}
@@ -23,7 +23,7 @@ Aucun AC ouvert.
 {% endfor %}{% endif %}
 ## Preuves ({{ doc.proofs|length }})
 {% for p in doc.proofs %}
-### {{ forloop.counter }}. {{ p.title|md }} ({% if p.complete %}complète{% else %}incomplète{% endif %})
+### {{ forloop.counter }}. {{ p.title|md }} ({% if p.complete %}complète{% else %}incomplète{% endif %}, {{ p.state }})
 
 *Issue de : {% for s in p.situations %}{{ s|md }}{% if not forloop.last %}, {% endif %}{% endfor %}*
 {% if p.outcomes %}

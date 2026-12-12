@@ -50,7 +50,7 @@
           {% if o.axes %}<br>Axes de progrès : {% for a in o.axes %}{{ a }}{% if not forloop.last %} ; {% endif %}{% endfor %}{% endif %}
         </td>
         <td>{% if o.positioning %}{{ o.positioning }}{% else %}<span class="empty">—</span>{% endif %}</td>
-        <td>{% if o.proofs %}{{ o.proofs|join:", " }}{% else %}<span class="empty">aucune</span>{% endif %}</td>
+        <td>{% if o.proofs %}{{ o.proofs|join:", " }}<br>Degré de preuve : {{ o.strength }} ({{ o.validated }} validée{{ o.validated|pluralize }}){% else %}<span class="empty">aucune</span>{% endif %}</td>
       </tr>
     {% endfor %}
     </tbody>
@@ -69,7 +69,7 @@
   <h2>Preuves ({{ doc.proofs|length }})</h2>
   {% for p in doc.proofs %}
   <article>
-    <h3>{{ forloop.counter }}. {{ p.title }} <span class="badge {% if p.complete %}ok{% else %}todo{% endif %}">{% if p.complete %}complète{% else %}incomplète{% endif %}</span></h3>
+    <h3>{{ forloop.counter }}. {{ p.title }} <span class="badge {% if p.complete %}ok{% else %}todo{% endif %}">{% if p.complete %}complète{% else %}incomplète{% endif %}</span> <span class="badge">{{ p.state }}</span></h3>
     <p class="meta">Issue de : {{ p.situations|join:", " }}</p>
     {% if p.outcomes %}<p><strong>AC :</strong> {% for o in p.outcomes %}<span class="code">{{ o.code }}</span> {{ o.text }}{% if not forloop.last %} ; {% endif %}{% endfor %}</p>{% endif %}
     {% if p.components %}<p><strong>CE cités :</strong> {% for c in p.components %}<span class="code">{{ c.code }}</span>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}

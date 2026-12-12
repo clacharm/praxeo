@@ -1,4 +1,4 @@
-import type { ProofAnalysis, ProofEventKindEnum, ProofStateEnum, ProofStatusEnum } from "./api/generated/model";
+import type { ProofAnalysis, ProofEventKindEnum, ProofStateEnum, ProofStatusEnum, StrengthEnum } from "./api/generated/model";
 
 /** Analyse « prouver » (questions guides par défaut de la spécification). */
 export const PROVE_QUESTIONS: readonly { key: keyof ProofAnalysis; label: string; hint: string }[] = [
@@ -63,4 +63,13 @@ export const PROOF_EVENT_LABELS: Record<ProofEventKindEnum, string> = {
   withdrawn: "Soumission retirée",
   validated: "Validée",
   rework: "Renvoyée à retravailler",
+  revoked: "Dévalidée",
+};
+
+/** Degré de preuve d'un AC, selon le nombre de preuves validées : 1, faible ; 2 ou 3, moyen ; 4 ou plus, fort. */
+export const STRENGTH_LABELS: Record<StrengthEnum, string> = {
+  none: "non prouvé",
+  weak: "preuve faible",
+  medium: "preuve moyenne",
+  strong: "preuve forte",
 };

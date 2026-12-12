@@ -23,6 +23,7 @@ from .models import (
     ProofTrace,
     RegressionDecision,
 )
+from .proofs import proof_strength
 from .services import open_outcomes, outcome_progress, student_level
 
 
@@ -113,7 +114,8 @@ class PortfolioSerializer(serializers.ModelSerializer[Portfolio]):
         return len(self._open_outcome_ids(obj))
 
     def get_proven_outcome_count(self, obj: Portfolio) -> int:
-        proven = {o.pk for p in self._proofs(obj) for o in p.outcomes.all()}
+        """AC ouverts qu'au moins une preuve validée vise : une preuve n'atteste qu'une fois validée."""
+        proven = {o.pk for p in self._proofs(obj) if p.state == Proof.State.VALIDATED for o in p.outcomes.all()}
         return len(proven & self._open_outcome_ids(obj))
 
 
@@ -149,6 +151,12 @@ class PortfolioOutcomeSerializer(OutcomeRefSerializer):
     """Schéma d'un AC dans le détail d'un PAÉ (la réponse est construite par ``get_outcomes``)."""
 
     proof_count = serializers.IntegerField(read_only=True)
+    validated_proof_count = serializers.IntegerField(read_only=True)
+    strength = serializers.ChoiceField(
+        choices=[("none", "Non prouvé"), ("weak", "Faible"), ("medium", "Moyen"), ("strong", "Fort")],
+        read_only=True,
+        help_text="Degré de preuve : 1 preuve validée, faible ; 2 ou 3, moyen ; 4 ou plus, fort.",
+    )
     traces = OutcomeTraceSerializer(many=True, read_only=True)
     current = AssessedSerializer(read_only=True, allow_null=True)
     validations = AssessedSerializer(many=True, read_only=True)
@@ -159,6 +167,8 @@ class PortfolioOutcomeSerializer(OutcomeRefSerializer):
         fields = [
             *OutcomeRefSerializer.Meta.fields,
             "proof_count",
+            "validated_proof_count",
+            "strength",
             "traces",
             "current",
             "validations",
@@ -182,9 +192,12 @@ class PortfolioDetailSerializer(PortfolioSerializer):
     @extend_schema_field(PortfolioOutcomeSerializer(many=True))
     def get_outcomes(self, obj: Portfolio) -> list[dict[str, Any]]:
         counts: dict[Any, int] = {}
+        validated: dict[Any, int] = {}
         for proof in self._proofs(obj):
             for outcome in proof.outcomes.all():
                 counts[outcome.pk] = counts.get(outcome.pk, 0) + 1
+                if proof.state == Proof.State.VALIDATED:
+                    validated[outcome.pk] = validated.get(outcome.pk, 0) + 1
         outcomes = list(open_outcomes(obj, self.get_level(obj)))
         progress = outcome_progress(obj.student_id, [o.pk for o in outcomes])
         traces = self._traces_by_outcome(obj, [o.pk for o in outcomes])
@@ -195,6 +208,8 @@ class PortfolioDetailSerializer(PortfolioSerializer):
                 {
                     **OutcomeRefSerializer(outcome).data,
                     "proof_count": counts.get(outcome.pk, 0),
+                    "validated_proof_count": validated.get(outcome.pk, 0),
+                    "strength": proof_strength(validated.get(outcome.pk, 0)),
                     "traces": traces.get(outcome.pk, []),
                     "current": AssessedSerializer(state["current"]).data if state["current"] else None,
                     "validations": AssessedSerializer(state["validations"], many=True).data,
@@ -297,6 +312,10 @@ class ReviewSerializer(serializers.Serializer[dict[str, Any]]):
     comment = serializers.CharField(max_length=5000, allow_blank=True, required=False, default="")
 
 
+class RevokeSerializer(serializers.Serializer[dict[str, Any]]):
+    comment = serializers.CharField(max_length=5000, allow_blank=True, required=False, default="")
+
+
 class ProofSerializer(serializers.ModelSerializer[Proof]):
     """Preuve telle qu'on la lit, avec ses traces et les SAÉ dont elle est issue."""
 
@@ -314,6 +333,7 @@ class ProofSerializer(serializers.ModelSerializer[Proof]):
     can_submit = serializers.SerializerMethodField()
     can_withdraw = serializers.SerializerMethodField()
     can_review = serializers.SerializerMethodField()
+    can_revoke = serializers.SerializerMethodField()
     can_delete = serializers.SerializerMethodField()
 
     class Meta:
@@ -340,6 +360,7 @@ class ProofSerializer(serializers.ModelSerializer[Proof]):
             "can_submit",
             "can_withdraw",
             "can_review",
+            "can_revoke",
             "can_delete",
         ]
         read_only_fields = fields
@@ -357,6 +378,11 @@ class ProofSerializer(serializers.ModelSerializer[Proof]):
     def get_can_review(self, obj: Proof) -> bool:
         request = self.context.get("request")
         if request is None or obj.state != Proof.State.SUBMITTED or self._own(obj):
+            return False
+        return bool(getattr(obj, "in_review_team", False))  # annoté par la vue
+
+    def get_can_revoke(self, obj: Proof) -> bool:
+        if obj.state != Proof.State.VALIDATED or self._own(obj):
             return False
         return bool(getattr(obj, "in_review_team", False))  # annoté par la vue
 

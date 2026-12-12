@@ -1,4 +1,5 @@
-"""Circuit d'une preuve : l'étudiant la soumet, un enseignant d'une SAÉ de ses traces la valide ou la renvoie.
+"""Circuit d'une preuve : l'étudiant la soumet, un enseignant d'une SAÉ de ses traces la valide ou la renvoie,
+et peut la dévalider ensuite.
 
 Chaque étape est un ``ProofEvent`` : l'historique s'ajoute, il n'est jamais réécrit.
 """
@@ -23,6 +24,17 @@ State = Proof.State
 Kind = ProofEvent.Kind
 # États qui sortent du brouillon : la preuve a été montrée à l'équipe.
 SHARED_STATES = (State.SUBMITTED, State.VALIDATED, State.REWORK)
+
+# Degré de preuve d'un AC, selon le nombre de preuves validées qui le visent : une seule, c'est faible ; quatre, fort.
+STRENGTH_THRESHOLDS = (("strong", 4), ("medium", 2), ("weak", 1))
+
+
+STRENGTH_LABELS = {"none": "non prouvé", "weak": "faible", "medium": "moyen", "strong": "fort"}
+
+
+def proof_strength(validated: int) -> str:
+    """``none``, ``weak``, ``medium`` ou ``strong``."""
+    return next((name for name, least in STRENGTH_THRESHOLDS if validated >= least), "none")
 
 
 def review_roles(user: User, trace_situation: str) -> QuerySet[Any]:
@@ -140,4 +152,18 @@ def review(proof: Proof, user: User, decision: str, comment: str) -> Proof:
         raise ValidationError({"comment": "Expliquez ce qu'il faut retravailler."})
     state = State.VALIDATED if decision == Kind.VALIDATED else State.REWORK
     _move(proof, user, decision, state, comment.strip())
+    return proof
+
+
+@transaction.atomic
+def revoke(proof: Proof, user: User, comment: str) -> Proof:
+    """Dévalider : la preuve validée repasse « à retravailler », avec un motif ; l'historique garde l'étape."""
+    proof = _fresh(proof)
+    if not can_review(user, proof):
+        raise PermissionDenied("Réservé à l'équipe (responsable ou enseignants) d'une SAÉ dont viennent les traces.")
+    if proof.state != State.VALIDATED:
+        raise ValidationError("Seule une preuve validée peut être dévalidée.")
+    if not comment.strip():
+        raise ValidationError({"comment": "Expliquez pourquoi la preuve est dévalidée."})
+    _move(proof, user, Kind.REVOKED, State.REWORK, comment.strip())
     return proof

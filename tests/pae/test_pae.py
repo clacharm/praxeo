@@ -62,8 +62,8 @@ def test_ouverture_idempotente(world):
 @pytest.mark.api
 def test_etudiant_ouvre_et_liste_ses_pae(client, world):
     client.force_login(world.alice)
-    p = proof(world, outcomes=[world.a1], analysis=ANALYSIS)
-    proof(world, outcomes=[world.a1])  # incomplète (analyse vide)
+    p = proof(world, outcomes=[world.a1], analysis=ANALYSIS, state=Proof.State.VALIDATED)
+    proof(world, outcomes=[world.a2])  # incomplète (analyse vide), pas validée : a2 n'est pas prouvé
     data = client.get(PORTFOLIOS).json()
     assert [r["competence"]["short_name"] for r in data["results"]] == ["Concevoir", "Vérifier"]
     design = data["results"][0]
