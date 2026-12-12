@@ -5,9 +5,11 @@
  * API de Praxeo : démarche PAÉ et approche par compétences.
  * OpenAPI spec version: 0.1.0
  */
+import type { TraceOwner } from './traceOwner';
 
 export interface TaskTrace {
   readonly uuid: string;
   readonly title: string;
   readonly captured_at: string;
+  readonly owner: TraceOwner;
 }

@@ -2398,8 +2398,8 @@ paths:
   /api/v1/tasks/:
     get:
       operationId: v1_tasks_list
-      description: 'Tâches du carnet de suivi : l''étudiant les crée et les déplace
-        ; l''équipe de la situation les lit.'
+      description: 'Tâches du carnet : l''étudiant (ou chaque membre de son équipe)
+        les crée et les déplace ; l''équipe de la SAÉ les lit.'
       parameters:
       - in: query
         name: situation
@@ -2428,8 +2428,8 @@ paths:
           description: ''
     post:
       operationId: v1_tasks_create
-      description: 'Tâches du carnet de suivi : l''étudiant les crée et les déplace
-        ; l''équipe de la situation les lit.'
+      description: 'Tâches du carnet : l''étudiant (ou chaque membre de son équipe)
+        les crée et les déplace ; l''équipe de la SAÉ les lit.'
       tags:
       - v1
       requestBody:
@@ -2456,8 +2456,8 @@ paths:
   /api/v1/tasks/{uuid}/:
     get:
       operationId: v1_tasks_retrieve
-      description: 'Tâches du carnet de suivi : l''étudiant les crée et les déplace
-        ; l''équipe de la situation les lit.'
+      description: 'Tâches du carnet : l''étudiant (ou chaque membre de son équipe)
+        les crée et les déplace ; l''équipe de la SAÉ les lit.'
       parameters:
       - in: path
         name: uuid
@@ -2479,8 +2479,8 @@ paths:
           description: ''
     patch:
       operationId: v1_tasks_partial_update
-      description: 'Tâches du carnet de suivi : l''étudiant les crée et les déplace
-        ; l''équipe de la situation les lit.'
+      description: 'Tâches du carnet : l''étudiant (ou chaque membre de son équipe)
+        les crée et les déplace ; l''équipe de la SAÉ les lit.'
       parameters:
       - in: path
         name: uuid
@@ -2513,8 +2513,8 @@ paths:
           description: ''
     delete:
       operationId: v1_tasks_destroy
-      description: 'Tâches du carnet de suivi : l''étudiant les crée et les déplace
-        ; l''équipe de la situation les lit.'
+      description: 'Tâches du carnet : l''étudiant (ou chaque membre de son équipe)
+        les crée et les déplace ; l''équipe de la SAÉ les lit.'
       parameters:
       - in: path
         name: uuid
@@ -5457,6 +5457,23 @@ components:
           type: string
           format: uuid
           readOnly: true
+        team:
+          allOf:
+          - $ref: '#/components/schemas/TaskTeam'
+          readOnly: true
+          nullable: true
+        assignees:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: 'Qui s''en charge : des membres de l''équipe. Par défaut, l''auteur
+            de la tâche.'
+        assignee_details:
+          type: array
+          items:
+            $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
         title:
           type: string
           title: Titre
@@ -7054,6 +7071,23 @@ components:
           type: string
           format: uuid
           readOnly: true
+        team:
+          allOf:
+          - $ref: '#/components/schemas/TaskTeam'
+          readOnly: true
+          nullable: true
+        assignees:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: 'Qui s''en charge : des membres de l''équipe. Par défaut, l''auteur
+            de la tâche.'
+        assignee_details:
+          type: array
+          items:
+            $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
         title:
           type: string
           title: Titre
@@ -7132,6 +7166,7 @@ components:
           format: date-time
           readOnly: true
       required:
+      - assignee_details
       - baseline_end
       - baseline_frozen_at
       - baseline_start
@@ -7139,6 +7174,7 @@ components:
       - created_at
       - owner
       - situation
+      - team
       - title
       - trace_details
       - updated_at
@@ -7168,6 +7204,20 @@ components:
         * `doing` - En cours
         * `done` - Fait
         * `abandoned` - Piste abandonnée
+    TaskTeam:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+          title: Nom
+      required:
+      - name
+      - uuid
     TaskTrace:
       type: object
       properties:
@@ -7184,8 +7234,13 @@ components:
           format: date-time
           readOnly: true
           title: Déposée le
+        owner:
+          allOf:
+          - $ref: '#/components/schemas/TraceOwner'
+          readOnly: true
       required:
       - captured_at
+      - owner
       - title
       - uuid
     Teachers:

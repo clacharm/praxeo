@@ -4,6 +4,7 @@ import { Fragment, useId, useState, type DragEvent, type FormEvent } from "react
 import {
   getV1TasksListQueryKey,
   useV1TasksList,
+  useV1TeamsOverviewRetrieve,
   useV1TracesList,
   v1TasksCreate,
   v1TasksDestroy,
@@ -11,13 +12,14 @@ import {
   v1TasksMoveCreate,
   v1TasksPartialUpdate,
 } from "../../lib/api/generated/endpoints/v1/v1";
-import type { PatchedTask, Task, TaskStatusEnum } from "../../lib/api/generated/model";
+import type { PatchedTask, Task, TaskStatusEnum, TraceOwner } from "../../lib/api/generated/model";
 import { COLUMNS, column, moves, nextOrder, place, rankOf, statusOf } from "../../lib/logbook";
 import { apiErrorMessages } from "../../lib/situations";
 import { formatDate } from "../../lib/traces";
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, INPUT } from "../../lib/ui";
 import { localDay, toIso } from "../../lib/gantt";
 import { Modal } from "../ui/Modal";
+import { Assignees } from "./Assignees";
 import { LogbookGantt } from "./LogbookGantt";
 
 type View = "kanban" | "liste" | "gantt";
@@ -54,6 +56,8 @@ export function LogbookBoard({
   const key = getV1TasksListQueryKey(params);
   const queryClient = useQueryClient();
   const tasks = useV1TasksList(params);
+  // L'étudiant en équipe : les membres, pour « qui s'en charge ». L'équipe de la SAÉ lit l'équipe sur les tâches.
+  const overview = useV1TeamsOverviewRetrieve({ situation }, { query: { enabled: editable, retry: false } });
   const [view, setView] = useState<View>("kanban");
   const [editing, setEditing] = useState<Task | null>(null);
   const [dragged, setDragged] = useState<string | null>(null);
@@ -100,6 +104,9 @@ export function LogbookBoard({
   if (tasks.isError) return <p role="alert">Impossible de charger le carnet.</p>;
   if (!tasks.data) return <p role="status">Chargement du carnet…</p>;
   const all = tasks.data;
+  const myTeam = overview.data?.teams.find((t) => t.uuid === overview.data?.my_team);
+  const team = myTeam ?? all.find((t) => t.team)?.team ?? null;
+  const members: readonly TraceOwner[] = myTeam?.members ?? [];
 
   const moveTo = (task: Task, status: TaskStatusEnum, position: number) => {
     const { rank } = rankOf(all, task);
@@ -141,6 +148,15 @@ export function LogbookBoard({
           ))}
         </div>
       </div>
+      {team && (
+        <p className="max-w-3xl rounded-md border border-vernis/30 bg-vernis-soft px-3 py-2 text-sm">
+          <strong>Tableau de l'équipe « {team.name} »</strong>
+          {members.length > 0 && ` avec ${members.map((m) => `${m.first_name} ${m.last_name}`).join(", ")}`}.{" "}
+          {editable
+            ? "Chaque membre ajoute, modifie et déplace les cartes ; les pastilles disent qui s'en charge. Vos traces, votre PAÉ et votre évaluation restent les vôtres."
+            : "Les cartes sont communes à l'équipe ; les pastilles disent qui s'en charge."}
+        </p>
+      )}
       {editable && (
         <p className="max-w-3xl text-sm text-slate-700">
           Notez ce que vous avez à faire dans la SAÉ, puis faites avancer chaque tâche. Une piste abandonnée reste visible : elle raconte aussi votre
@@ -203,6 +219,7 @@ export function LogbookBoard({
                         {index >= 0 && line(index)}
                         <TaskCard
                           task={t}
+                          shared={team !== null}
                           editable={editable}
                           dragging={t.uuid === dragged}
                           onOpen={() => setEditing(t)}
@@ -239,7 +256,9 @@ export function LogbookBoard({
       )}
 
       <Modal open={editing !== null} title={editable ? "Modifier la tâche" : "Tâche"} onClose={() => setEditing(null)}>
-        {editing && <TaskEditor task={editing} situation={situation} editable={editable} listKey={key} onDone={() => setEditing(null)} />}
+        {editing && (
+          <TaskEditor task={editing} situation={situation} editable={editable} members={members} listKey={key} onDone={() => setEditing(null)} />
+        )}
       </Modal>
     </section>
   );
@@ -247,6 +266,7 @@ export function LogbookBoard({
 
 function TaskCard({
   task: t,
+  shared,
   editable,
   dragging,
   onOpen,
@@ -258,6 +278,8 @@ function TaskCard({
   onDragOver,
 }: {
   task: Task;
+  /** Tableau d'équipe : on montre qui s'en charge. */
+  shared: boolean;
   editable: boolean;
   dragging: boolean;
   onOpen: () => void;
@@ -278,9 +300,12 @@ function TaskCard({
       onDragOver={editable ? onDragOver : undefined}
       className={`rounded-md border border-trait bg-white p-2.5 shadow-sm ${editable ? "cursor-grab active:cursor-grabbing" : ""} ${status === "abandoned" ? "opacity-75" : ""} ${dragging ? "opacity-40" : ""}`}
     >
-      <button type="button" onClick={onOpen} className={`text-left font-medium hover:text-vernis ${status === "abandoned" ? "line-through decoration-slate-400" : ""}`}>
-        {t.title}
-      </button>
+      <div className="flex items-start justify-between gap-2">
+        <button type="button" onClick={onOpen} className={`text-left font-medium hover:text-vernis ${status === "abandoned" ? "line-through decoration-slate-400" : ""}`}>
+          {t.title}
+        </button>
+        {shared && <Assignees people={t.assignee_details} className="shrink-0" />}
+      </div>
       <TaskMeta task={t} />
       {editable && (
         <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm">
@@ -397,12 +422,15 @@ function TaskEditor({
   task,
   situation,
   editable,
+  members,
   listKey,
   onDone,
 }: {
   task: Task;
   situation: string;
   editable: boolean;
+  /** Membres de l'équipe (vide hors équipe) : qui peut se charger de la tâche. */
+  members: readonly TraceOwner[];
   listKey: readonly unknown[];
   onDone: () => void;
 }) {
@@ -418,6 +446,7 @@ function TaskEditor({
   const status = statusOf(task);
   const today = toIso(localDay(new Date()));
   const [linked, setLinked] = useState<string[]>(task.traces ?? task.trace_details.map((t) => t.uuid));
+  const [assignees, setAssignees] = useState<string[]>(task.assignees ?? task.assignee_details.map((a) => a.uuid));
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const save = useMutation({
@@ -428,6 +457,7 @@ function TaskEditor({
         planned_start: start || null,
         planned_end: end || null,
         traces: linked,
+        ...(members.length > 0 ? { assignees } : {}),
         // Les dates réelles n'existent qu'une fois la tâche commencée (ou abandonnée).
         ...(status === "todo" ? {} : { started_on: startedOn || null }),
         ...(status === "done" || status === "abandoned" ? { done_on: doneOn || null } : {}),
@@ -450,11 +480,17 @@ function TaskEditor({
       <div className="space-y-2">
         <p className="font-medium">{task.title}</p>
         <TaskMeta task={task} />
+        {task.team && task.assignee_details.length > 0 && (
+          <p className="text-sm">Qui s'en charge : {task.assignee_details.map((a) => `${a.first_name} ${a.last_name}`).join(", ")}</p>
+        )}
         {task.notes && <p className="whitespace-pre-line">{task.notes}</p>}
         {task.trace_details.length > 0 && (
           <ul className="list-disc pl-5">
             {task.trace_details.map((t) => (
-              <li key={t.uuid}>{t.title}</li>
+              <li key={t.uuid}>
+                {t.title}
+                {task.team && <span className="text-slate-600"> ({t.owner.first_name} {t.owner.last_name})</span>}
+              </li>
             ))}
           </ul>
         )}
@@ -466,6 +502,8 @@ function TaskEditor({
     e.preventDefault();
     save.mutate();
   };
+  const mine = new Set(traces.data?.results.map((t) => t.uuid) ?? []);
+  const theirs = traces.data ? task.trace_details.filter((t) => !mine.has(t.uuid)) : [];
   return (
     <form onSubmit={submit} className="space-y-3">
       <div className="flex flex-col gap-1">
@@ -531,8 +569,25 @@ function TaskEditor({
           </div>
         </fieldset>
       )}
+      {members.length > 0 && (
+        <fieldset className="space-y-1">
+          <legend className="font-medium">Qui s'en charge</legend>
+          <div className="flex flex-wrap gap-x-4 gap-y-1">
+            {members.map((m) => (
+              <label key={m.uuid} className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={assignees.includes(m.uuid)}
+                  onChange={(e) => setAssignees(e.target.checked ? [...assignees, m.uuid] : assignees.filter((u) => u !== m.uuid))}
+                />
+                {m.first_name} {m.last_name}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
       <fieldset className="space-y-1">
-        <legend className="font-medium">Traces rattachées</legend>
+        <legend className="font-medium">{members.length > 0 ? "Mes traces rattachées" : "Traces rattachées"}</legend>
         {traces.data && traces.data.results.length === 0 && <p className="text-sm text-slate-600">Aucune trace déposée dans cette situation.</p>}
         {traces.data?.results.map((tr) => (
           <label key={tr.uuid} className="flex items-center gap-2">
@@ -544,6 +599,12 @@ function TaskEditor({
             {tr.title}
           </label>
         ))}
+        {/* Les traces des coéquipiers restent les leurs : elles s'affichent, seul leur auteur les détache. */}
+        {theirs.length > 0 && (
+          <p className="text-sm text-slate-700">
+            Traces des coéquipiers : {theirs.map((t) => `${t.title} (${t.owner.first_name} ${t.owner.last_name})`).join(", ")}
+          </p>
+        )}
       </fieldset>
       {(save.isError || remove.isError) && (
         <p role="alert" className="text-red-800">

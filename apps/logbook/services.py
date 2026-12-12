@@ -1,4 +1,4 @@
-"""Planning initial du carnet : l'étudiant le fige une fois par situation ; il ne bouge plus ensuite."""
+"""Planning initial du carnet (figé une fois par tableau : l'étudiant ou son équipe) et ordre des cartes."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from rest_framework.exceptions import ValidationError
 from apps.core.models import User
 from apps.situations.models import Situation
 
+from .boards import board_q, same_board, team_of
 from .models import Task
 
 
@@ -19,11 +20,12 @@ def freeze_plan(user: User, situation: Situation) -> int:
 
     Les tâches ajoutées ensuite n'ont pas de planning initial : on voit ce qui est venu en cours de route.
     """
-    tasks = Task.objects.select_for_update().filter(owner=user, situation=situation)
+    tasks = Task.objects.select_for_update().filter(board_q(user, situation))
     frozen = tasks.filter(baseline_frozen_at__isnull=False).order_by("baseline_frozen_at").first()
     if frozen is not None and frozen.baseline_frozen_at is not None:
         day = timezone.localtime(frozen.baseline_frozen_at).strftime("%d/%m/%Y")
-        raise ValidationError(f"Votre planning initial est déjà figé, depuis le {day}.")
+        whose = "Le planning initial de l'équipe" if team_of(user, situation) else "Votre planning initial"
+        raise ValidationError(f"{whose} est déjà figé, depuis le {day}.")
     if not tasks.filter(Q(planned_start__isnull=False) | Q(planned_end__isnull=False)).exists():
         raise ValidationError("Planifiez au moins une tâche (début ou fin prévus) avant de figer votre planning.")
     return tasks.update(
@@ -36,7 +38,7 @@ def place(task: Task, position: int) -> list[Task]:
     """Pose la tâche au rang ``position`` de sa colonne (bornée), renumérote la colonne et la renvoie dans l'ordre."""
     others = (
         Task.objects.select_for_update()
-        .filter(situation=task.situation_id, owner=task.owner_id, status=task.status)
+        .filter(same_board(task), status=task.status)
         .exclude(pk=task.pk)
         .order_by("order", "created_at")
     )

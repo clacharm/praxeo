@@ -13,6 +13,8 @@ function task(uuid: string, status: Task["status"], order: number, created = "20
     order,
     done_on: null,
     baseline_start: null, baseline_end: null, baseline_frozen_at: null, trace_details: [],
+    team: null,
+    assignee_details: [],
     can_edit: true,
     created_at: created,
     updated_at: created,

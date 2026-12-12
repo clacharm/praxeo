@@ -9,7 +9,7 @@ from django.db import models
 
 
 class Task(models.Model):
-    """Tâche que l'étudiant se donne dans une situation : son prévu, puis son réel (Gantt)."""
+    """Tâche que l'étudiant (ou son équipe) se donne dans une situation : son prévu, puis son réel (Gantt)."""
 
     class Status(models.TextChoices):
         TODO = "todo", "À faire"
@@ -21,6 +21,13 @@ class Task(models.Model):
     situation = models.ForeignKey("situations.Situation", on_delete=models.CASCADE, related_name="tasks")
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="tasks", verbose_name="étudiant"
+    )
+    # Tableau d'équipe : la tâche appartient à l'équipe, chaque membre la modifie ; sans équipe, carnet personnel.
+    team = models.ForeignKey(
+        "teams.Team", on_delete=models.SET_NULL, null=True, blank=True, related_name="tasks", verbose_name="équipe"
+    )
+    assignees = models.ManyToManyField(
+        settings.AUTH_USER_MODEL, blank=True, related_name="assigned_tasks", verbose_name="qui s'en charge"
     )
     title = models.CharField("titre", max_length=200)
     notes = models.TextField("notes", blank=True, max_length=5000)

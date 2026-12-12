@@ -15,6 +15,7 @@ from rest_framework.response import Response
 from apps.authz.api import ScopedModelViewSet
 from apps.core.models import User
 
+from .boards import board_q
 from .models import Task
 from .serializers import FreezePlanSerializer, TaskMoveSerializer, TaskSerializer
 from .services import freeze_plan, place
@@ -29,7 +30,7 @@ from .services import freeze_plan, place
     )
 )
 class TaskViewSet(ScopedModelViewSet):
-    """Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit."""
+    """Tâches du carnet : l'étudiant (ou chaque membre de son équipe) les crée et les déplace ; l'équipe de la SAÉ les lit."""
 
     lookup_field = "uuid"
     serializer_class = TaskSerializer
@@ -37,14 +38,28 @@ class TaskViewSet(ScopedModelViewSet):
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def base_queryset(self) -> QuerySet[Any]:
-        qs = Task.objects.select_related("situation", "owner").prefetch_related("traces")
+        qs = Task.objects.select_related("situation", "owner", "team").prefetch_related("traces__owner", "assignees")
         params = self.request.query_params
-        for name, field in (("situation", "situation"), ("student", "owner__uuid")):
-            if value := params.get(name):
-                try:
-                    qs = qs.filter(**{field: uuid.UUID(value)})
-                except ValueError:  # identifiant mal formé : aucun résultat
-                    return qs.none()
+        try:
+            situation = uuid.UUID(params["situation"]) if params.get("situation") else None
+            student_id = uuid.UUID(params["student"]) if params.get("student") else None
+        except ValueError:  # identifiant mal formé : aucun résultat
+            return qs.none()
+        user = cast(User, self.request.user)
+        student = (
+            User.objects.filter(uuid=student_id).first()
+            if student_id
+            else (user if getattr(user, "is_student", False) else None)
+        )
+        if student_id and student is None:
+            return qs.none()
+        if situation is not None and student is not None:
+            # Le tableau de l'étudiant : celui de son équipe s'il en a une, sinon son carnet.
+            return qs.filter(board_q(student, situation))
+        if situation is not None:
+            qs = qs.filter(situation=situation)
+        if student_id:
+            qs = qs.filter(owner=student)
         return qs
 
     @extend_schema(request=TaskMoveSerializer, responses=TaskSerializer(many=True))
@@ -76,5 +91,5 @@ class TaskViewSet(ScopedModelViewSet):
         serializer.is_valid(raise_exception=True)
         situation = serializer.validated_data["situation"]
         freeze_plan(cast(User, request.user), situation)
-        tasks = self.get_queryset().filter(owner=request.user, situation=situation)
+        tasks = self.get_queryset().filter(board_q(request.user, situation))
         return Response(TaskSerializer(tasks, many=True, context=self.get_serializer_context()).data)
