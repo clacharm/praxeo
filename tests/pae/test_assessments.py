@@ -82,7 +82,10 @@ def test_brouillon_par_le_responsable_de_la_situation(client, world, sae, lead):
         ("Chiffrer les contraintes", ["AC11.01", "AC11.02"]),
         ("Réaliser un prototype complet", ["AC11.02"]),
     ]
-    assert data["criteria"] == [{"criterion": "approach", "level": "acquired", "comment": "méthodique"}]
+    assert data["criteria"] == [
+        {"criterion": "approach", "level": "acquired", "observed": None, "value": None, "comment": "méthodique"}
+    ]
+    assert (data["grid_version"]["title"], data["grid_version"]["number"]) == ("Grille multi-SAÉ", 1)
     assert data["situation"]["title"] == "SAÉ 1.01"
     # Un brouillon n'est vu que de ses co-évaluateurs.
     client.force_login(world.alice)
@@ -542,7 +545,7 @@ def test_representations_et_admin(admin_client, world, sae):
     alone = Assessment.objects.create(student=world.alice, created_by=world.alice)
     assert str(assessment) == f"{world.alice} · SAÉ 1.01" and str(alone) == str(world.alice)
     assert str(line_row) == "AC11.01 : Acquis"
-    assert str(criterion) == "Résultat : Non acquis"
+    assert str(criterion) == "result : Non acquis"
     assert str(axis_row) == "Chiffrer les contraintes"
     assert str(positioning) == f"{world.alice} · AC11.01 : Acquis"
     for url in (

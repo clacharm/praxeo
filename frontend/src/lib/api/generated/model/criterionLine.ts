@@ -5,11 +5,15 @@
  * API de Praxeo : démarche PAÉ et approche par compétences.
  * OpenAPI spec version: 0.1.0
  */
-import type { AssessmentLevelEnum } from './assessmentLevelEnum';
-import type { CriterionEnum } from './criterionEnum';
+import type { CriterionLineLevel } from './criterionLineLevel';
 
 export interface CriterionLine {
-  criterion: CriterionEnum;
-  level: AssessmentLevelEnum;
-  comment?: string;
+  /** Clé du critère dans la version de grille. */
+  readonly criterion: string;
+  readonly level: typeof CriterionLineLevel[keyof typeof CriterionLineLevel];
+  /** @nullable */
+  readonly observed: boolean | null;
+  /** @nullable */
+  readonly value: number | null;
+  readonly comment: string;
 }

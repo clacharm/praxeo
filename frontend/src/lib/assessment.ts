@@ -1,4 +1,10 @@
-import type { AssessmentLevelEnum, CriterionEnum, PositioningValueEnum, RegressionDecisionEnum } from "./api/generated/model";
+import type {
+  AssessmentLevelEnum,
+  GridCriterion,
+  GridObservable,
+  PositioningValueEnum,
+  RegressionDecisionEnum,
+} from "./api/generated/model";
 
 export const LEVELS: readonly AssessmentLevelEnum[] = ["nacq", "in_progress", "acquired", "exceeded"];
 
@@ -22,14 +28,23 @@ export function expectedAxes(level: AssessmentLevelEnum): string {
   return low === high ? String(low) : `${low} à ${high}`;
 }
 
-/** Critères transversaux (formatifs) et ce qu'« acquis » demande, d'après la grille multi-SAÉ. */
-export const CRITERIA: readonly { key: CriterionEnum; label: string; hint: string }[] = [
-  { key: "result", label: "Résultat", hint: "Livrable conforme ; écarts restants identifiés et expliqués." },
-  { key: "approach", label: "Démarche", hint: "Démarche méthodique et traçable, adaptée au niveau." },
-  { key: "justification", label: "Justification", hint: "Choix reliés à une exigence, un calcul ou une mesure ; une option écartée citée." },
-  { key: "critical_review", label: "Retour critique", hint: "Limites analysées jusqu'à une cause plausible ; amélioration concrète proposée." },
-  { key: "adaptability", label: "Capacité d'adaptation", hint: "Adapte sa démarche à un imprévu, ou explique la transposition." },
-];
+/** Note d'un critère ou d'un observable de la grille : un seul des trois champs est rempli, selon le mode. */
+export type Rating = { level: AssessmentLevelEnum | ""; observed: boolean | null; value: number | null };
+export const NO_RATING: Rating = { level: "", observed: null, value: null };
+
+export function isRated(rating: Rating): boolean {
+  return rating.level !== "" || rating.observed !== null || rating.value !== null;
+}
+
+/** La note en clair : « Acquis », « Observé », « 14 (de 0 « Hésitant » à 20 « Assuré ») ». */
+export function ratingText(definition: GridCriterion | GridObservable | undefined, rating: Partial<Rating>): string {
+  if (rating.level) return LEVEL_LABELS[rating.level];
+  if (rating.observed === true) return "Observé";
+  if (rating.observed === false) return "Non observé";
+  if (rating.value === null || rating.value === undefined) return "Non évalué";
+  const scale = definition?.scale;
+  return scale ? `${rating.value} (de ${scale.min ?? 0} « ${scale.min_label} » à ${scale.max ?? 10} « ${scale.max_label} »)` : String(rating.value);
+}
 
 export const POSITIONING_LABELS: Record<PositioningValueEnum, string> = {
   not_addressed: "Non abordé",

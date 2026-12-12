@@ -9,6 +9,7 @@ from rest_framework.exceptions import ValidationError
 from apps.core.models import Department, User
 from apps.organization.models import Semester
 from apps.referentials.models import LearningOutcome
+from apps.situations.models import Situation
 
 from . import default
 from .content import clean_content
@@ -75,3 +76,19 @@ def new_version(grid: Grid, user: User) -> GridVersion:
         raise ValidationError("Un brouillon de nouvelle version existe déjà : terminez-le ou abandonnez-le.")
     latest = grid.versions.order_by("-number")[0]  # une grille naît avec sa version 1
     return GridVersion.objects.create(grid=grid, number=latest.number + 1, content=latest.content, created_by=user)
+
+
+def version_in_effect(department: Department, situation: Situation | None = None) -> GridVersion:
+    """Grille en vigueur : la dernière version publiée d'une grille dérivée pour la SAÉ, sinon celle de la grille par
+    défaut du département (créée au besoin)."""
+    if situation is not None:
+        own = (
+            GridVersion.objects.filter(grid__situation=situation, published_at__isnull=False)
+            .select_related("grid")
+            .order_by("-published_at")
+            .first()
+        )
+        if own is not None:
+            return own
+    grid = ensure_default_grid(department)
+    return grid.versions.filter(published_at__isnull=False).order_by("-number")[0]

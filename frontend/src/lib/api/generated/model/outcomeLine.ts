@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { AssessmentLevelEnum } from './assessmentLevelEnum';
+import type { Observation } from './observation';
 import type { OutcomeLineRegressionDecision } from './outcomeLineRegressionDecision';
 import type { OutcomeRef } from './outcomeRef';
 
@@ -14,6 +15,7 @@ export interface OutcomeLine {
   readonly level: AssessmentLevelEnum;
   readonly comment: string;
   readonly proofs: readonly string[];
+  readonly observations: readonly Observation[];
   readonly regression: boolean;
   readonly regression_decision: typeof OutcomeLineRegressionDecision[keyof typeof OutcomeLineRegressionDecision];
   readonly regression_note: string;

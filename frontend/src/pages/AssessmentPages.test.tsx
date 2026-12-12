@@ -1,8 +1,8 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Assessment, Me, PortfolioDetail, RosterEntry, Situation } from "../lib/api/generated/model";
+import type { Assessment, GridVersion, Me, PortfolioDetail, RosterEntry, Situation } from "../lib/api/generated/model";
 import { http } from "../lib/http";
 import { httpError, type RequestConfig } from "../test/http";
 import { renderAt } from "../test/render";
@@ -42,6 +42,29 @@ const sae: Situation = {
   can_edit: true,
 };
 
+const gridVersion: GridVersion = {
+  uuid: "gv1",
+  grid: "g1",
+  grid_title: "Grille SAÉ 1.02",
+  number: 2,
+  note: "",
+  content: {
+    criteria: [
+      { key: "approach", label: "Démarche", question: "Comment ?", mode: "levels", block: "transversal", descriptors: { acquired: "Méthodique et traçable." } },
+      { key: "demo", label: "Démonstration", mode: "binary", block: "specific" },
+      { key: "oral", label: "Oral", mode: "scale", block: "specific", scale: { min: 0, max: 20, min_label: "Hésitant", max_label: "Assuré" } },
+    ],
+    dimensions: [],
+    observables: [{ outcome: "AC12.01", criteria: [{ key: "calibre", label: "Calibre adapté", mode: "binary" }] }],
+  },
+  created_by: null,
+  created_at: "2026-12-01T09:00:00Z",
+  published_at: "2026-12-01T09:00:00Z",
+  published_by: null,
+  previous: null,
+  can_edit: false,
+};
+
 const person = { uuid: "s1", first_name: "Franck", last_name: "Barthelemy" };
 const colleague = { uuid: "c2", first_name: "Dominique", last_name: "Collègue" };
 const roster: RosterEntry[] = [
@@ -53,6 +76,7 @@ function assessment(overrides: Partial<Assessment> = {}): Assessment {
     uuid: "a1",
     student: person,
     situation: { uuid: "x1", title: "SAÉ 1.02", kind: "sae" },
+    grid_version: { uuid: "gv1", grid: "g1", title: "Grille SAÉ 1.02", number: 2 },
     assessors: [{ uuid: "lead", first_name: "Camille", last_name: "Responsable" }],
     comment: "",
     outcomes: [
@@ -61,12 +85,16 @@ function assessment(overrides: Partial<Assessment> = {}): Assessment {
         level: "acquired",
         comment: "rigoureux",
         proofs: [],
+        observations: [{ key: "calibre", level: "", observed: true, value: null }],
         regression: false,
         regression_decision: "",
         regression_note: "",
       },
     ],
-    criteria: [{ criterion: "approach", level: "acquired", comment: "" }],
+    criteria: [
+      { criterion: "approach", level: "acquired", observed: null, value: null, comment: "" },
+      { criterion: "oral", level: "", observed: null, value: 14, comment: "" },
+    ],
     axes: [{ id: 1, text: "Noter le calibre", outcomes: ["AC12.01"] }],
     published_at: null,
     created_at: "2026-12-10T09:00:00Z",
@@ -96,6 +124,9 @@ function mockApi(me: Me, assessments: Assessment[], extra: Record<string, Handle
         return { data: roster };
       case "/api/v1/assessments/":
         return page(assessments);
+      case "/api/v1/grid-versions/in-effect/":
+      case "/api/v1/grid-versions/gv1/":
+        return { data: gridVersion };
       case "/api/v1/assessments/assessors/":
         return { data: [{ uuid: "lead", first_name: "Camille", last_name: "Responsable" }, colleague] };
       case "/api/v1/regressions/":
@@ -154,7 +185,17 @@ describe("évaluation d'une SAÉ", () => {
     await user.type(screen.getByRole("textbox", { name: "Axe 1" }), "Noter le calibre");
     await user.click(screen.getByRole("checkbox", { name: "AC12.01" }));
     expect(screen.getByText("Axes attendus : 1 · saisis : 1")).toBeInTheDocument();
-    await user.selectOptions(screen.getByRole("combobox", { name: "Démarche" }), "acquired");
+    const approach = screen.getByRole("radiogroup", { name: "Démarche" });
+    await user.click(within(approach).getByRole("radio", { name: "Acquis" }));
+    expect(screen.getByText("Méthodique et traçable.")).toBeInTheDocument();
+    await user.click(within(screen.getByRole("radiogroup", { name: "Démonstration" })).getByRole("radio", { name: "Non observé" }));
+    const oral = screen.getByRole("group", { name: "Oral" });
+    await user.click(within(oral).getByRole("button", { name: "Noter sur le curseur" }));
+    fireEvent.change(within(oral).getByRole("slider", { name: "Oral, de 0 à 20" }), { target: { value: "14" } });
+    expect(within(oral).getByText("14 / 20")).toBeInTheDocument();
+    const calibre = screen.getByRole("radiogroup", { name: "AC12.01 : Calibre adapté" });
+    await user.click(within(calibre).getByRole("radio", { name: "Observé" }));
+    expect(screen.getByText(/Grille « Grille SAÉ 1.02 », version 2/)).toBeInTheDocument();
     await user.type(screen.getByRole("textbox", { name: "Commentaire AC12.01" }), "rigoureux");
     const coAssessors = screen.getByRole("group", { name: "Co-évaluateurs" });
     expect(within(coAssessors).queryByRole("checkbox", { name: "Camille Responsable" })).not.toBeInTheDocument();
@@ -164,10 +205,23 @@ describe("évaluation d'une SAÉ", () => {
     expect(created).toEqual({
       student: "s1",
       situation: "x1",
+      grid_version: "gv1",
       assessors: ["lead", "c2"],
       comment: "",
-      outcomes: [{ outcome: "o1", level: "acquired", comment: "rigoureux", proofs: [] }],
-      criteria: [{ criterion: "approach", level: "acquired", comment: "" }],
+      outcomes: [
+        {
+          outcome: "o1",
+          level: "acquired",
+          comment: "rigoureux",
+          proofs: [],
+          observations: [{ key: "calibre", level: "", observed: true, value: null }],
+        },
+      ],
+      criteria: [
+        { criterion: "approach", level: "acquired", observed: null, value: null },
+        { criterion: "demo", level: "", observed: false, value: null },
+        { criterion: "oral", level: "", observed: null, value: 14 },
+      ],
       axes: [{ text: "Noter le calibre", outcomes: ["o1"] }],
     });
     expect(screen.getByRole("textbox", { name: "Commentaire AC12.01" })).toHaveValue("rigoureux");
@@ -228,6 +282,10 @@ describe("évaluation d'une SAÉ", () => {
     const published = await screen.findByRole("region", { name: "Évaluations publiées" });
     expect(within(published).getByText("rigoureux")).toBeInTheDocument();
     expect(within(published).getByText("Acquis")).toBeInTheDocument();
+    expect(within(published).getByText("Grille « Grille SAÉ 1.02 », version 2")).toBeInTheDocument();
+    expect(await within(published).findByText("Démarche : Acquis")).toBeInTheDocument();
+    expect(within(published).getByText("Oral : 14 (de 0 « Hésitant » à 20 « Assuré »)")).toBeInTheDocument();
+    expect(within(published).getByRole("list", { name: "Observables de AC12.01" })).toHaveTextContent("Calibre adapté : Observé");
     expect(within(published).getByText(/Noter le calibre/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Publier l'évaluation" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Nouvelle évaluation" }));
@@ -260,6 +318,9 @@ describe("côté étudiant", () => {
     await vi.waitFor(() => expect(body).toEqual({ outcome: "o1", value: "acquired", situation: "x1" }));
     expect(await within(section).findByRole("status")).toHaveTextContent("Enregistré");
     expect(within(section).getByText("rigoureux")).toBeInTheDocument();
+    // La grille de la SAÉ se consulte depuis la page.
+    await user.click(within(section).getByText(/Grille d'évaluation de la SAÉ/));
+    expect(within(section).getByRole("table", { name: "Critères propres à la SAÉ" })).toBeInTheDocument();
   });
 
   it("test_progression_dans_le_pae", async () => {

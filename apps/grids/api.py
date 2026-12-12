@@ -8,16 +8,19 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import mixins
 from rest_framework.decorators import action
+from rest_framework.exceptions import NotFound
 from rest_framework.request import Request
 from rest_framework.response import Response
 
 from apps.authz.api import ScopedModelViewSet, ScopedViewSet
+from apps.authz.scoping import scope_queryset
 from apps.core.models import Department, User
+from apps.situations.models import Situation
 
 from .access import author_departments
 from .models import Grid, GridVersion
 from .serializers import GridSerializer, GridVersionSerializer
-from .services import ensure_default_grid, new_version, publish
+from .services import ensure_default_grid, new_version, publish, version_in_effect
 
 
 @extend_schema_view(
@@ -84,6 +87,23 @@ class GridVersionViewSet(
 
     def base_queryset(self) -> QuerySet[Any]:
         return GridVersion.objects.select_related("grid__department", "created_by", "published_by")
+
+    @extend_schema(
+        parameters=[OpenApiParameter("situation", OpenApiTypes.UUID, required=True, description="SAÉ")],
+        responses=GridVersionSerializer,
+    )
+    @action(detail=False, methods=["get"], url_path="in-effect")
+    def in_effect(self, request: Request) -> Response:
+        """Grille en vigueur pour une SAÉ : celle qu'une nouvelle évaluation utilisera."""
+        situations = scope_queryset(request.user, Situation.objects.select_related("department"))
+        try:
+            situation = situations.get(pk=uuid.UUID(request.query_params.get("situation", "")))
+        except (ValueError, Situation.DoesNotExist) as error:
+            raise NotFound("SAÉ introuvable.") from error
+        version = version_in_effect(situation.department, situation)
+        if not self.get_queryset().filter(pk=version.pk).exists():
+            raise NotFound("Grille introuvable.")
+        return Response(GridVersionSerializer(version, context=self.get_serializer_context()).data)
 
     @extend_schema(request=None, responses=GridVersionSerializer)
     @action(detail=True, methods=["post"])

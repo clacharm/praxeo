@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { AssessmentLevelEnum } from './assessmentLevelEnum';
+import type { Observation } from './observation';
 
 export interface OutcomeLineWrite {
   outcome: string;
@@ -13,4 +14,5 @@ export interface OutcomeLineWrite {
   /** @maxLength 5000 */
   comment?: string;
   proofs?: string[];
+  observations?: Observation[];
 }

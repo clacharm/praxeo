@@ -581,6 +581,30 @@ paths:
               schema:
                 $ref: '#/components/schemas/GridVersion'
           description: ''
+  /api/v1/grid-versions/in-effect/:
+    get:
+      operationId: v1_grid_versions_in_effect_retrieve
+      description: 'Grille en vigueur pour une SAÉ : celle qu''une nouvelle évaluation
+        utilisera.'
+      parameters:
+      - in: query
+        name: situation
+        schema:
+          type: string
+          format: uuid
+        description: SAÉ
+        required: true
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GridVersion'
+          description: ''
   /api/v1/grids/:
     get:
       operationId: v1_grids_list
@@ -2721,6 +2745,11 @@ components:
           - $ref: '#/components/schemas/SituationRef'
           readOnly: true
           nullable: true
+        grid_version:
+          allOf:
+          - $ref: '#/components/schemas/GridVersionRef'
+          readOnly: true
+          nullable: true
         assessors:
           type: array
           items:
@@ -2773,6 +2802,7 @@ components:
       - comment
       - created_at
       - criteria
+      - grid_version
       - outcomes
       - published_at
       - situation
@@ -2819,6 +2849,11 @@ components:
           type: string
           format: uuid
           nullable: true
+        grid_version:
+          type: string
+          format: uuid
+          description: Version publiée de la grille ; par défaut, la grille en vigueur
+            de la SAÉ. Ne change plus ensuite.
         assessors:
           type: array
           items:
@@ -3155,51 +3190,64 @@ components:
       description: |-
         * `to_contextualize` - À contextualiser
         * `done` - Contextualisée
-    CriterionEnum:
-      enum:
-      - result
-      - approach
-      - justification
-      - critical_review
-      - adaptability
-      type: string
-      description: |-
-        * `result` - Résultat
-        * `approach` - Démarche
-        * `justification` - Justification
-        * `critical_review` - Retour critique
-        * `adaptability` - Capacité d'adaptation
     CriterionLine:
       type: object
       properties:
         criterion:
-          allOf:
-          - $ref: '#/components/schemas/CriterionEnum'
+          type: string
+          readOnly: true
           title: Critère
+          description: Clé du critère dans la version de grille.
         level:
-          allOf:
+          readOnly: true
+          oneOf:
           - $ref: '#/components/schemas/AssessmentLevelEnum'
-          title: Niveau
+          - $ref: '#/components/schemas/BlankEnum'
+        observed:
+          type: boolean
+          readOnly: true
+          nullable: true
+          title: Observé
+        value:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Valeur
         comment:
           type: string
+          readOnly: true
           title: Commentaire
       required:
+      - comment
       - criterion
       - level
+      - observed
+      - value
     CriterionLineWrite:
       type: object
+      description: 'Un critère de la grille, noté selon son mode : niveau, observé
+        ou non, ou valeur sur le curseur.'
       properties:
         criterion:
-          $ref: '#/components/schemas/CriterionEnum'
+          type: string
+          maxLength: 40
         level:
-          $ref: '#/components/schemas/AssessmentLevelEnum'
+          default: ''
+          oneOf:
+          - $ref: '#/components/schemas/AssessmentLevelEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        observed:
+          type: boolean
+          nullable: true
+        value:
+          type: integer
+          nullable: true
         comment:
           type: string
           default: ''
           maxLength: 5000
       required:
       - criterion
-      - level
     DepartmentSummary:
       type: object
       properties:
@@ -3696,6 +3744,29 @@ components:
       - published_at
       - published_by
       - uuid
+    GridVersionRef:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        grid:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        number:
+          type: integer
+          readOnly: true
+          title: Numéro
+      required:
+      - grid
+      - number
+      - title
+      - uuid
     GridVersionSummary:
       type: object
       description: 'Une ligne de l''historique : numéro, état, dates, auteurs, ce
@@ -3976,6 +4047,27 @@ components:
       - tracks
       - username
       - uuid
+    Observation:
+      type: object
+      description: 'Un observable de l''AC, noté selon son mode dans la grille : un
+        seul des trois champs est rempli.'
+      properties:
+        key:
+          type: string
+          maxLength: 40
+        level:
+          default: ''
+          oneOf:
+          - $ref: '#/components/schemas/AssessmentLevelEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        observed:
+          type: boolean
+          nullable: true
+        value:
+          type: integer
+          nullable: true
+      required:
+      - key
     OriginEnum:
       enum:
       - institutional
@@ -4043,6 +4135,11 @@ components:
             type: string
             format: uuid
           readOnly: true
+        observations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Observation'
+          readOnly: true
         regression:
           type: boolean
           readOnly: true
@@ -4059,6 +4156,7 @@ components:
       required:
       - comment
       - level
+      - observations
       - outcome
       - proofs
       - regression
@@ -4081,6 +4179,10 @@ components:
           items:
             type: string
             format: uuid
+        observations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Observation'
       required:
       - level
       - outcome
@@ -4438,6 +4540,11 @@ components:
           type: string
           format: uuid
           nullable: true
+        grid_version:
+          type: string
+          format: uuid
+          description: Version publiée de la grille ; par défaut, la grille en vigueur
+            de la SAÉ. Ne change plus ensuite.
         assessors:
           type: array
           items:

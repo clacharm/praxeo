@@ -9,6 +9,8 @@ import { usePageTitle } from "../hooks/usePageTitle";
 import {
   useV1AssessmentsList,
   useV1AssessmentsRosterList,
+  useV1GridVersionsInEffectRetrieve,
+  useV1GridVersionsRetrieve,
   useV1ProofsList,
   useV1SituationsRetrieve,
 } from "../lib/api/generated/endpoints/v1/v1";
@@ -24,6 +26,12 @@ export default function AssessmentPage() {
   const assessments = useV1AssessmentsList({ situation: uuid, student });
   const proofs = useV1ProofsList({ situation: uuid });
   const [starting, setStarting] = useState(false);
+  // Le brouillon garde sa version de grille ; une nouvelle évaluation prend la grille en vigueur de la SAÉ.
+  const draftGrid = assessments.data?.results.find((a) => a.published_at === null && a.can_edit)?.grid_version?.uuid;
+  const inEffect = useV1GridVersionsInEffectRetrieve({ situation: uuid }, { query: { retry: false } });
+  const olderGrid = draftGrid !== undefined && inEffect.data !== undefined && draftGrid !== inEffect.data.uuid;
+  const draftVersion = useV1GridVersionsRetrieve(draftGrid ?? "", { query: { enabled: olderGrid } });
+  const grid = olderGrid ? draftVersion.data : inEffect.data;
   const person = roster.data?.find((r) => r.student.uuid === student)?.student;
   const name = person ? `${person.first_name} ${person.last_name}` : "l'étudiant";
   const title = `Évaluation ${ofName(name)}`;
@@ -34,7 +42,8 @@ export default function AssessmentPage() {
   }
   const s = situation.data;
   const list = assessments.data?.results;
-  if (!s || !list || !roster.data || !me) return <p role="status">Chargement…</p>;
+  if (inEffect.isError) return <p role="alert">La grille d'évaluation de cette situation est introuvable.</p>;
+  if (!s || !list || !roster.data || !me || !grid) return <p role="status">Chargement…</p>;
   if (!person) return <p role="alert">Cet étudiant ne participe pas à cette situation.</p>;
 
   const draft = list.find((a) => a.published_at === null && a.can_edit);
@@ -56,6 +65,7 @@ export default function AssessmentPage() {
         <AssessmentForm
           key={student}
           situation={s}
+          grid={grid}
           student={student}
           me={me.uuid}
           draft={draft}

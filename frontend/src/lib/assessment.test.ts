@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { gap, ofName } from "./assessment";
+import { gap, isRated, NO_RATING, ofName, ratingText } from "./assessment";
 
 describe("assessment", () => {
   it("test_elision_devant_une_voyelle", () => {
@@ -18,5 +18,15 @@ describe("assessment", () => {
       "positionnement au-dessus de l'évaluation",
     );
     expect(gap("acquired", "exceeded")).toBeNull();
+  });
+
+  it("test_texte_de_la_note", () => {
+    const oral = { key: "oral", label: "Oral", mode: "scale" as const, scale: { min_label: "a", max_label: "b" } };
+    expect(ratingText(oral, { value: 3 })).toBe("3 (de 0 « a » à 10 « b »)");
+    expect(ratingText(undefined, { value: 3 })).toBe("3");
+    expect(ratingText(undefined, { level: "exceeded" })).toBe("Dépassé");
+    expect(ratingText(undefined, { observed: false })).toBe("Non observé");
+    expect(ratingText(undefined, NO_RATING)).toBe("Non évalué");
+    expect([isRated(NO_RATING), isRated({ ...NO_RATING, value: 0 })]).toEqual([false, true]);
   });
 });

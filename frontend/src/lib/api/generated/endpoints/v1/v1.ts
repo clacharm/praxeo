@@ -90,6 +90,7 @@ import type {
   V1AssessmentsListParams,
   V1AssessmentsRosterListParams,
   V1EnrollmentsListParams,
+  V1GridVersionsInEffectRetrieveParams,
   V1GridsListParams,
   V1PortfoliosExportRetrieve503,
   V1PortfoliosExportRetrieveParams,
@@ -2165,6 +2166,99 @@ export function useV1GridVersionsPublishCreate<TData = Awaited<ReturnType<typeof
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getV1GridVersionsPublishCreateQueryOptions(uuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Grille en vigueur pour une SAÉ : celle qu'une nouvelle évaluation utilisera.
+ */
+export const v1GridVersionsInEffectRetrieve = (
+    params: V1GridVersionsInEffectRetrieveParams,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<GridVersion>(
+      {url: `/api/v1/grid-versions/in-effect/`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getV1GridVersionsInEffectRetrieveQueryKey = (params?: V1GridVersionsInEffectRetrieveParams,) => {
+    return [
+    `/api/v1/grid-versions/in-effect/`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getV1GridVersionsInEffectRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof v1GridVersionsInEffectRetrieve>>, TError = ErrorType<unknown>>(params: V1GridVersionsInEffectRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsInEffectRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getV1GridVersionsInEffectRetrieveQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof v1GridVersionsInEffectRetrieve>>> = ({ signal }) => v1GridVersionsInEffectRetrieve(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsInEffectRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type V1GridVersionsInEffectRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v1GridVersionsInEffectRetrieve>>>
+export type V1GridVersionsInEffectRetrieveQueryError = ErrorType<unknown>
+
+
+/** Grille en vigueur pour une SAÉ : celle qu'une nouvelle évaluation utilisera. */
+export function useV1GridVersionsInEffectRetrieve<TData = Awaited<ReturnType<typeof v1GridVersionsInEffectRetrieve>>, TError = ErrorType<unknown>>(
+ params: V1GridVersionsInEffectRetrieveParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsInEffectRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1GridVersionsInEffectRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1GridVersionsInEffectRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Grille en vigueur pour une SAÉ : celle qu'une nouvelle évaluation utilisera. */
+export function useV1GridVersionsInEffectRetrieve<TData = Awaited<ReturnType<typeof v1GridVersionsInEffectRetrieve>>, TError = ErrorType<unknown>>(
+ params: V1GridVersionsInEffectRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsInEffectRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof v1GridVersionsInEffectRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof v1GridVersionsInEffectRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Grille en vigueur pour une SAÉ : celle qu'une nouvelle évaluation utilisera. */
+export function useV1GridVersionsInEffectRetrieve<TData = Awaited<ReturnType<typeof v1GridVersionsInEffectRetrieve>>, TError = ErrorType<unknown>>(
+ params: V1GridVersionsInEffectRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsInEffectRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Grille en vigueur pour une SAÉ : celle qu'une nouvelle évaluation utilisera. */
+export function useV1GridVersionsInEffectRetrieve<TData = Awaited<ReturnType<typeof v1GridVersionsInEffectRetrieve>>, TError = ErrorType<unknown>>(
+ params: V1GridVersionsInEffectRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1GridVersionsInEffectRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getV1GridVersionsInEffectRetrieveQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
