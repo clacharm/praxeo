@@ -7,16 +7,28 @@ from rest_framework import serializers
 
 from apps.core.models import User
 from apps.situations.models import Situation
+from apps.teams.models import Team
 from apps.traces.models import Trace
 from apps.traces.scopes import can_deposit
+from apps.traces.serializers import TraceOwnerSerializer
 
+from .boards import board_members, team_of
 from .models import Task
 
 
 class TaskTraceSerializer(serializers.ModelSerializer[Trace]):
+    owner = TraceOwnerSerializer(read_only=True)
+
     class Meta:
         model = Trace
-        fields = ["uuid", "title", "captured_at"]
+        fields = ["uuid", "title", "captured_at", "owner"]
+        read_only_fields = fields
+
+
+class TaskTeamSerializer(serializers.ModelSerializer[Team]):
+    class Meta:
+        model = Team
+        fields = ["uuid", "name"]
         read_only_fields = fields
 
 
@@ -27,6 +39,15 @@ class TaskSerializer(serializers.ModelSerializer[Task]):
         slug_field="uuid", many=True, required=False, queryset=Trace.objects.alive()
     )
     trace_details = TaskTraceSerializer(source="traces", many=True, read_only=True)
+    team = TaskTeamSerializer(read_only=True, allow_null=True)
+    assignees = serializers.SlugRelatedField[User](
+        slug_field="uuid",
+        many=True,
+        required=False,
+        queryset=User.objects.all(),
+        help_text="Qui s'en charge : des membres de l'équipe. Par défaut, l'auteur de la tâche.",
+    )
+    assignee_details = TraceOwnerSerializer(source="assignees", many=True, read_only=True)
     can_edit = serializers.SerializerMethodField()
 
     class Meta:
@@ -35,6 +56,9 @@ class TaskSerializer(serializers.ModelSerializer[Task]):
             "uuid",
             "situation",
             "owner",
+            "team",
+            "assignees",
+            "assignee_details",
             "title",
             "notes",
             "status",
@@ -55,6 +79,8 @@ class TaskSerializer(serializers.ModelSerializer[Task]):
         read_only_fields = [
             "uuid",
             "owner",
+            "team",
+            "assignee_details",
             "baseline_start",
             "baseline_end",
             "baseline_frozen_at",
@@ -78,10 +104,23 @@ class TaskSerializer(serializers.ModelSerializer[Task]):
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         user = self.context["request"].user
         situation = attrs.get("situation") or (self.instance.situation if self.instance else None)
+        # Chacun rattache ses propres traces ; celles des coéquipiers déjà rattachées restent.
+        already = set(self.instance.traces.values_list("pk", flat=True)) if self.instance else set()
         for trace in attrs.get("traces", []):
-            if trace.owner_id != user.pk or trace.situation_id != getattr(situation, "pk", None):
+            mine = trace.owner_id == user.pk and trace.situation_id == getattr(situation, "pk", None)
+            if not mine and trace.pk not in already:
                 raise serializers.ValidationError(
                     {"traces": "Seules vos traces de cette situation peuvent y être rattachées."}
+                )
+        if "assignees" in attrs:
+            if self.instance is not None:
+                members = board_members(self.instance)
+            else:
+                team = team_of(user, situation) if situation is not None else None
+                members = list(team.members.all()) if team is not None else [user]
+            if any(a not in members for a in attrs["assignees"]):
+                raise serializers.ValidationError(
+                    {"assignees": "Seuls les membres de l'équipe peuvent se charger d'une tâche."}
                 )
         start = attrs.get("planned_start", getattr(self.instance, "planned_start", None))
         end = attrs.get("planned_end", getattr(self.instance, "planned_end", None))
@@ -125,7 +164,10 @@ class TaskSerializer(serializers.ModelSerializer[Task]):
         attrs["started_on"], attrs["done_on"] = started, done
 
     def create(self, validated_data: dict[str, Any]) -> Task:
-        validated_data["owner"] = self.context["request"].user
+        user = self.context["request"].user
+        validated_data["owner"] = user
+        validated_data["team"] = team_of(user, validated_data["situation"])
+        validated_data.setdefault("assignees", [user])
         return super().create(validated_data)
 
 

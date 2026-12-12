@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Task, TaskMove } from "../../lib/api/generated/model";
+import type { Task, TaskMove, TeamOverview } from "../../lib/api/generated/model";
 import { http } from "../../lib/http";
 import { column as columnOf, place } from "../../lib/logbook";
 import { createQueryClient } from "../../lib/queryClient";
@@ -29,6 +29,8 @@ function task(uuid: string, title: string, status: Task["status"], extra: Partia
     baseline_end: null,
     baseline_frozen_at: null,
     trace_details: [],
+    team: null,
+    assignee_details: [],
     can_edit: true,
     created_at: "2026-10-01T10:00:00Z",
     updated_at: "2026-10-01T10:00:00Z",
@@ -36,7 +38,7 @@ function task(uuid: string, title: string, status: Task["status"], extra: Partia
   };
 }
 
-function mockApi(initial: Task[]) {
+function mockApi(initial: Task[], overview?: TeamOverview) {
   let tasks = [...initial];
   const calls: RequestConfig[] = [];
   vi.spyOn(http, "request").mockImplementation(async (config: RequestConfig) => {
@@ -72,6 +74,7 @@ function mockApi(initial: Task[]) {
       tasks = tasks.filter((t) => t.uuid !== m[1]);
       return { data: null };
     }
+    if (config.url === "/api/v1/teams/overview/" && overview) return { data: overview };
     if (config.url === "/api/v1/traces/") {
       return { data: { count: 1, next: null, previous: null, results: [{ uuid: "tr1", title: "Comparatif des capteurs" }] } };
     }
@@ -170,6 +173,48 @@ describe("carnet de suivi", () => {
     expect(calls.filter((c) => c.url?.endsWith("/move/"))).toHaveLength(3);
   });
 
+  it("test_tableau_d_equipe", async () => {
+    const user = userEvent.setup();
+    const nathan = { uuid: "me", first_name: "Nathan", last_name: "Lambert" };
+    const manon = { uuid: "u-manon", first_name: "Manon", last_name: "Blanc" };
+    const team = { uuid: "tm", name: "Station Nord" };
+    const calls = mockApi(
+      [
+        task("t1", "Choisir le capteur", "todo", {
+          team,
+          assignees: ["me"],
+          assignee_details: [nathan],
+          traces: ["tr9"],
+          trace_details: [{ uuid: "tr9", title: "Plan de Manon", captured_at: "2026-10-02T09:00:00Z", owner: manon }],
+        }),
+      ],
+      {
+        can_manage: false,
+        can_create: false,
+        my_team: "tm",
+        teams: [{ ...team, situation: "x1", members: [nathan, manon], can_edit: true, is_mine: true, created_at: "2026-12-12T10:00:00Z" }],
+        unassigned: [],
+      },
+    );
+    renderBoard();
+    expect(await screen.findByText("Tableau de l'équipe « Station Nord »")).toBeInTheDocument();
+    expect(await screen.findByText(/avec Nathan Lambert, Manon Blanc/)).toBeInTheDocument();
+    const card = screen.getByText("Choisir le capteur").closest("li") as HTMLElement;
+    expect(within(card).getByText("Qui s'en charge : Nathan Lambert")).toBeInTheDocument();
+    expect(within(card).getByTitle("Nathan Lambert")).toHaveTextContent("NL");
+
+    // Dans l'éditeur : qui s'en charge, ses propres traces ; celles des coéquipiers restent rattachées.
+    await user.click(screen.getByRole("button", { name: "Choisir le capteur" }));
+    const dialog = await screen.findByRole("dialog", { name: "Modifier la tâche" });
+    const who = within(dialog).getByRole("group", { name: "Qui s'en charge" });
+    expect(within(who).getByRole("checkbox", { name: "Nathan Lambert" })).toBeChecked();
+    await user.click(within(who).getByRole("checkbox", { name: "Manon Blanc" }));
+    expect(await within(dialog).findByText("Traces des coéquipiers : Plan de Manon (Manon Blanc)")).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("checkbox", { name: "Comparatif des capteurs" }));
+    await user.click(within(dialog).getByRole("button", { name: "Enregistrer" }));
+    expect(calls.find((c) => c.method?.toUpperCase() === "PATCH")?.data).toMatchObject({ assignees: ["me", "u-manon"], traces: ["tr9", "tr1"] });
+  });
+
   it("test_ajouter_modifier_supprimer", async () => {
     const user = userEvent.setup();
     const calls = mockApi([]);
@@ -196,7 +241,7 @@ describe("carnet de suivi", () => {
 
   it("test_vue_liste_et_lecture_seule_pour_l_equipe", async () => {
     const user = userEvent.setup();
-    const calls = mockApi([task("t1", "Choisir le capteur", "doing", { can_edit: false, notes: "Voir le DS18B20.", trace_details: [{ uuid: "tr1", title: "Comparatif", captured_at: "2026-10-02T09:00:00Z" }] })]);
+    const calls = mockApi([task("t1", "Choisir le capteur", "doing", { can_edit: false, notes: "Voir le DS18B20.", trace_details: [{ uuid: "tr1", title: "Comparatif", captured_at: "2026-10-02T09:00:00Z", owner: { uuid: "me", first_name: "Nathan", last_name: "Lambert" } }] })]);
     renderBoard(false, "s1");
     expect(await screen.findByText("Choisir le capteur")).toBeInTheDocument();
     expect(calls[0]?.params).toEqual({ situation: "x1", student: "s1" });
@@ -220,7 +265,7 @@ describe("carnet de suivi", () => {
         planned_end: "2026-10-20",
         started_on: "2026-10-12",
         done_on: "2026-10-23",
-        trace_details: [{ uuid: "tr1", title: "Plan de tests", captured_at: "2026-10-20T09:00:00Z" }],
+        trace_details: [{ uuid: "tr1", title: "Plan de tests", captured_at: "2026-10-20T09:00:00Z", owner: { uuid: "me", first_name: "Nathan", last_name: "Lambert" } }],
       }),
       task("t2", "Liaison LoRa", "abandoned", { planned_start: "2026-10-06", planned_end: "2026-10-13", started_on: "2026-10-07", done_on: "2026-10-09" }),
       task("t3", "Préparer la soutenance", "todo"),

@@ -21,7 +21,7 @@ from apps.traces.scopes import can_deposit
 from .access import manages
 from .models import Team, TeamMember
 from .serializers import TeamOverviewSerializer, TeamSerializer, TeamStudentSerializer, TeamStudentsSerializer
-from .services import add_members, remove_member, without_team
+from .services import add_members, dissolve, remove_member, without_team
 
 SITUATION = OpenApiParameter("situation", OpenApiTypes.UUID, description="Situation")
 
@@ -43,6 +43,9 @@ class TeamViewSet(ScopedModelViewSet):
             except ValueError:
                 return qs.none()
         return qs
+
+    def perform_destroy(self, instance: Team) -> None:
+        dissolve(instance)
 
     def _team_data(self, team: Team) -> dict[str, Any]:
         team = Team.objects.prefetch_related("members").get(pk=team.pk)

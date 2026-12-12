@@ -160,6 +160,7 @@ export * from './syncRunStatusEnum';
 export * from './task';
 export * from './taskMove';
 export * from './taskStatusEnum';
+export * from './taskTeam';
 export * from './taskTrace';
 export * from './teachers';
 export * from './teachersWrite';

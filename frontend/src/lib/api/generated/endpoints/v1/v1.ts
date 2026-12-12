@@ -8541,7 +8541,7 @@ export function useV1SyncRunsRetrieve<TData = Awaited<ReturnType<typeof v1SyncRu
 
 
 /**
- * Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit.
+ * Tâches du carnet : l'étudiant (ou chaque membre de son équipe) les crée et les déplace ; l'équipe de la SAÉ les lit.
  */
 export const v1TasksList = (
     params?: V1TasksListParams,
@@ -8588,7 +8588,7 @@ export type V1TasksListQueryResult = NonNullable<Awaited<ReturnType<typeof v1Tas
 export type V1TasksListQueryError = ErrorType<unknown>
 
 
-/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+/** Tâches du carnet : l'étudiant (ou chaque membre de son équipe) les crée et les déplace ; l'équipe de la SAÉ les lit. */
 export function useV1TasksList<TData = Awaited<ReturnType<typeof v1TasksList>>, TError = ErrorType<unknown>>(
  params: undefined |  V1TasksListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -8599,7 +8599,7 @@ export function useV1TasksList<TData = Awaited<ReturnType<typeof v1TasksList>>, 
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+/** Tâches du carnet : l'étudiant (ou chaque membre de son équipe) les crée et les déplace ; l'équipe de la SAÉ les lit. */
 export function useV1TasksList<TData = Awaited<ReturnType<typeof v1TasksList>>, TError = ErrorType<unknown>>(
  params?: V1TasksListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -8610,12 +8610,12 @@ export function useV1TasksList<TData = Awaited<ReturnType<typeof v1TasksList>>, 
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+/** Tâches du carnet : l'étudiant (ou chaque membre de son équipe) les crée et les déplace ; l'équipe de la SAÉ les lit. */
 export function useV1TasksList<TData = Awaited<ReturnType<typeof v1TasksList>>, TError = ErrorType<unknown>>(
  params?: V1TasksListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+/** Tâches du carnet : l'étudiant (ou chaque membre de son équipe) les crée et les déplace ; l'équipe de la SAÉ les lit. */
 export function useV1TasksList<TData = Awaited<ReturnType<typeof v1TasksList>>, TError = ErrorType<unknown>>(
  params?: V1TasksListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksList>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
@@ -8634,7 +8634,7 @@ export function useV1TasksList<TData = Awaited<ReturnType<typeof v1TasksList>>, 
 
 
 /**
- * Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit.
+ * Tâches du carnet : l'étudiant (ou chaque membre de son équipe) les crée et les déplace ; l'équipe de la SAÉ les lit.
  */
 export const v1TasksCreate = (
     task: NonReadonly<Task>,
@@ -8682,7 +8682,7 @@ export type V1TasksCreateQueryResult = NonNullable<Awaited<ReturnType<typeof v1T
 export type V1TasksCreateQueryError = ErrorType<unknown>
 
 
-/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+/** Tâches du carnet : l'étudiant (ou chaque membre de son équipe) les crée et les déplace ; l'équipe de la SAÉ les lit. */
 export function useV1TasksCreate<TData = Awaited<ReturnType<typeof v1TasksCreate>>, TError = ErrorType<unknown>>(
  task: NonReadonly<Task>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksCreate>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -8693,7 +8693,7 @@ export function useV1TasksCreate<TData = Awaited<ReturnType<typeof v1TasksCreate
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+/** Tâches du carnet : l'étudiant (ou chaque membre de son équipe) les crée et les déplace ; l'équipe de la SAÉ les lit. */
 export function useV1TasksCreate<TData = Awaited<ReturnType<typeof v1TasksCreate>>, TError = ErrorType<unknown>>(
  task: NonReadonly<Task>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksCreate>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -8704,12 +8704,12 @@ export function useV1TasksCreate<TData = Awaited<ReturnType<typeof v1TasksCreate
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+/** Tâches du carnet : l'étudiant (ou chaque membre de son équipe) les crée et les déplace ; l'équipe de la SAÉ les lit. */
 export function useV1TasksCreate<TData = Awaited<ReturnType<typeof v1TasksCreate>>, TError = ErrorType<unknown>>(
  task: NonReadonly<Task>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+/** Tâches du carnet : l'étudiant (ou chaque membre de son équipe) les crée et les déplace ; l'équipe de la SAÉ les lit. */
 export function useV1TasksCreate<TData = Awaited<ReturnType<typeof v1TasksCreate>>, TError = ErrorType<unknown>>(
  task: NonReadonly<Task>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksCreate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
@@ -8728,7 +8728,7 @@ export function useV1TasksCreate<TData = Awaited<ReturnType<typeof v1TasksCreate
 
 
 /**
- * Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit.
+ * Tâches du carnet : l'étudiant (ou chaque membre de son équipe) les crée et les déplace ; l'équipe de la SAÉ les lit.
  */
 export const v1TasksRetrieve = (
     uuid: string,
@@ -8774,7 +8774,7 @@ export type V1TasksRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof v
 export type V1TasksRetrieveQueryError = ErrorType<unknown>
 
 
-/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+/** Tâches du carnet : l'étudiant (ou chaque membre de son équipe) les crée et les déplace ; l'équipe de la SAÉ les lit. */
 export function useV1TasksRetrieve<TData = Awaited<ReturnType<typeof v1TasksRetrieve>>, TError = ErrorType<unknown>>(
  uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksRetrieve>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -8785,7 +8785,7 @@ export function useV1TasksRetrieve<TData = Awaited<ReturnType<typeof v1TasksRetr
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+/** Tâches du carnet : l'étudiant (ou chaque membre de son équipe) les crée et les déplace ; l'équipe de la SAÉ les lit. */
 export function useV1TasksRetrieve<TData = Awaited<ReturnType<typeof v1TasksRetrieve>>, TError = ErrorType<unknown>>(
  uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksRetrieve>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -8796,12 +8796,12 @@ export function useV1TasksRetrieve<TData = Awaited<ReturnType<typeof v1TasksRetr
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+/** Tâches du carnet : l'étudiant (ou chaque membre de son équipe) les crée et les déplace ; l'équipe de la SAÉ les lit. */
 export function useV1TasksRetrieve<TData = Awaited<ReturnType<typeof v1TasksRetrieve>>, TError = ErrorType<unknown>>(
  uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+/** Tâches du carnet : l'étudiant (ou chaque membre de son équipe) les crée et les déplace ; l'équipe de la SAÉ les lit. */
 export function useV1TasksRetrieve<TData = Awaited<ReturnType<typeof v1TasksRetrieve>>, TError = ErrorType<unknown>>(
  uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
@@ -8820,7 +8820,7 @@ export function useV1TasksRetrieve<TData = Awaited<ReturnType<typeof v1TasksRetr
 
 
 /**
- * Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit.
+ * Tâches du carnet : l'étudiant (ou chaque membre de son équipe) les crée et les déplace ; l'équipe de la SAÉ les lit.
  */
 export const v1TasksPartialUpdate = (
     uuid: string,
@@ -8871,7 +8871,7 @@ export type V1TasksPartialUpdateQueryResult = NonNullable<Awaited<ReturnType<typ
 export type V1TasksPartialUpdateQueryError = ErrorType<unknown>
 
 
-/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+/** Tâches du carnet : l'étudiant (ou chaque membre de son équipe) les crée et les déplace ; l'équipe de la SAÉ les lit. */
 export function useV1TasksPartialUpdate<TData = Awaited<ReturnType<typeof v1TasksPartialUpdate>>, TError = ErrorType<unknown>>(
  uuid: string,
     patchedTask: undefined |  NonReadonly<PatchedTask>, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksPartialUpdate>>, TError, TData>> & Pick<
@@ -8883,7 +8883,7 @@ export function useV1TasksPartialUpdate<TData = Awaited<ReturnType<typeof v1Task
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+/** Tâches du carnet : l'étudiant (ou chaque membre de son équipe) les crée et les déplace ; l'équipe de la SAÉ les lit. */
 export function useV1TasksPartialUpdate<TData = Awaited<ReturnType<typeof v1TasksPartialUpdate>>, TError = ErrorType<unknown>>(
  uuid: string,
     patchedTask?: NonReadonly<PatchedTask>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksPartialUpdate>>, TError, TData>> & Pick<
@@ -8895,13 +8895,13 @@ export function useV1TasksPartialUpdate<TData = Awaited<ReturnType<typeof v1Task
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+/** Tâches du carnet : l'étudiant (ou chaque membre de son équipe) les crée et les déplace ; l'équipe de la SAÉ les lit. */
 export function useV1TasksPartialUpdate<TData = Awaited<ReturnType<typeof v1TasksPartialUpdate>>, TError = ErrorType<unknown>>(
  uuid: string,
     patchedTask?: NonReadonly<PatchedTask>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+/** Tâches du carnet : l'étudiant (ou chaque membre de son équipe) les crée et les déplace ; l'équipe de la SAÉ les lit. */
 export function useV1TasksPartialUpdate<TData = Awaited<ReturnType<typeof v1TasksPartialUpdate>>, TError = ErrorType<unknown>>(
  uuid: string,
     patchedTask?: NonReadonly<PatchedTask>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksPartialUpdate>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
@@ -8921,7 +8921,7 @@ export function useV1TasksPartialUpdate<TData = Awaited<ReturnType<typeof v1Task
 
 
 /**
- * Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit.
+ * Tâches du carnet : l'étudiant (ou chaque membre de son équipe) les crée et les déplace ; l'équipe de la SAÉ les lit.
  */
 export const v1TasksDestroy = (
     uuid: string,
@@ -8967,7 +8967,7 @@ export type V1TasksDestroyQueryResult = NonNullable<Awaited<ReturnType<typeof v1
 export type V1TasksDestroyQueryError = ErrorType<unknown>
 
 
-/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+/** Tâches du carnet : l'étudiant (ou chaque membre de son équipe) les crée et les déplace ; l'équipe de la SAÉ les lit. */
 export function useV1TasksDestroy<TData = Awaited<ReturnType<typeof v1TasksDestroy>>, TError = ErrorType<unknown>>(
  uuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksDestroy>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -8978,7 +8978,7 @@ export function useV1TasksDestroy<TData = Awaited<ReturnType<typeof v1TasksDestr
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+/** Tâches du carnet : l'étudiant (ou chaque membre de son équipe) les crée et les déplace ; l'équipe de la SAÉ les lit. */
 export function useV1TasksDestroy<TData = Awaited<ReturnType<typeof v1TasksDestroy>>, TError = ErrorType<unknown>>(
  uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksDestroy>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -8989,12 +8989,12 @@ export function useV1TasksDestroy<TData = Awaited<ReturnType<typeof v1TasksDestr
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+/** Tâches du carnet : l'étudiant (ou chaque membre de son équipe) les crée et les déplace ; l'équipe de la SAÉ les lit. */
 export function useV1TasksDestroy<TData = Awaited<ReturnType<typeof v1TasksDestroy>>, TError = ErrorType<unknown>>(
  uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Tâches du carnet de suivi : l'étudiant les crée et les déplace ; l'équipe de la situation les lit. */
+/** Tâches du carnet : l'étudiant (ou chaque membre de son équipe) les crée et les déplace ; l'équipe de la SAÉ les lit. */
 export function useV1TasksDestroy<TData = Awaited<ReturnType<typeof v1TasksDestroy>>, TError = ErrorType<unknown>>(
  uuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof v1TasksDestroy>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient

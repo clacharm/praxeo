@@ -6,12 +6,18 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { TaskStatusEnum } from './taskStatusEnum';
+import type { TaskTeam } from './taskTeam';
 import type { TaskTrace } from './taskTrace';
+import type { TraceOwner } from './traceOwner';
 
 export interface PatchedTask {
   readonly uuid?: string;
   situation?: string;
   readonly owner?: string;
+  readonly team?: TaskTeam | null;
+  /** Qui s'en charge : des membres de l'équipe. Par défaut, l'auteur de la tâche. */
+  assignees?: string[];
+  readonly assignee_details?: readonly TraceOwner[];
   /** @maxLength 200 */
   title?: string;
   /** @maxLength 5000 */

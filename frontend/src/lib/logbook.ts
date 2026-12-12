@@ -62,3 +62,8 @@ export function rankOf(tasks: readonly Task[], task: Task): { rank: number; size
   const items = column(tasks, statusOf(task));
   return { rank: items.findIndex((t) => t.uuid === task.uuid), size: items.length };
 }
+
+/** Initiales d'une personne, pour les pastilles « qui s'en charge » : « Manon Blanc » → « MB ». */
+export function initials(person: { first_name: string; last_name: string }): string {
+  return `${person.first_name.trim().charAt(0)}${person.last_name.trim().charAt(0)}`.toUpperCase();
+}

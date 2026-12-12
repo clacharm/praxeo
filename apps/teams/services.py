@@ -10,6 +10,7 @@ from django.db.models import QuerySet
 from rest_framework.exceptions import ValidationError
 
 from apps.core.models import User
+from apps.logbook import boards
 from apps.situations.audience import situation_students
 from apps.situations.models import Situation
 
@@ -45,6 +46,8 @@ def add_members(team: Team, students: Iterable[User], by: User) -> None:
     TeamMember.objects.bulk_create(
         TeamMember(team=team, situation_id=team.situation_id, student=s, added_by=by) for s in students
     )
+    for student in students:
+        boards.join(team, student)  # ses cartes personnelles passent dans le tableau commun
 
 
 @transaction.atomic
@@ -53,7 +56,15 @@ def remove_member(team: Team, student: User) -> bool:
     deleted, _ = team.memberships.filter(student=student).delete()
     if not deleted:
         raise ValidationError({"student": ["Cet étudiant n'est pas dans l'équipe."]})
+    boards.leave(team, student)
     if not team.memberships.exists():
-        team.delete()
+        dissolve(team)
         return False
     return True
+
+
+@transaction.atomic
+def dissolve(team: Team) -> None:
+    """Supprime l'équipe ; ses tâches reviennent à leurs auteurs."""
+    boards.release(team)
+    team.delete()

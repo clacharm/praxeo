@@ -23,6 +23,7 @@ import {
 } from "../../lib/gantt";
 import { STATUS_LABELS, statusOf } from "../../lib/logbook";
 import { formatDate } from "../../lib/traces";
+import { Assignees } from "./Assignees";
 
 /** Largeur minimale d'un jour : l'échelle remplit la largeur disponible, et défile sur un écran étroit. */
 const DAY_PX = 6;
@@ -321,7 +322,10 @@ function GanttRow({
         >
           {t.title}
         </button>
-        <span className="text-xs text-slate-600">{STATUS_LABELS[status]}</span>
+        <span className="flex items-center gap-2 text-xs text-slate-600">
+          {STATUS_LABELS[status]}
+          {t.team && <Assignees people={t.assignee_details} />}
+        </span>
         <span className="sr-only">{summary}</span>
       </div>
       <div data-lane className="relative min-h-14 border-b border-trait" style={weekLines(range)}>

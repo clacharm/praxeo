@@ -14,6 +14,8 @@ function task(extra: Partial<Task>): Task {
     baseline_end: null,
     baseline_frozen_at: null,
     trace_details: [],
+    team: null,
+    assignee_details: [],
     can_edit: true,
     created_at: "2026-10-01T10:00:00Z",
     updated_at: "2026-10-01T10:00:00Z",
