@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { FinalPortfolio, FinalRequest, FinalRosterEntry, FinalTarget, Me } from "../lib/api/generated/model";
+import type { FinalBlock, FinalPart, FinalPortfolio, FinalRequest, FinalRosterEntry, FinalTarget, Me } from "../lib/api/generated/model";
 import { formatDeadline } from "../lib/finals";
 import { http } from "../lib/http";
 import type { RequestConfig } from "../test/http";
@@ -27,6 +27,23 @@ const competence = (n: number) => ({ uuid: `c${n}`, number: n, short_name: `C${n
 const later = "2027-01-15T22:59:00Z";
 const past = "2026-12-01T22:59:00Z";
 
+function block(extra: Partial<FinalBlock>): FinalBlock {
+  return { id: 0, kind: "text", order: 0, text: "", criterion: "", caption: "", proof: null, trace: null, image: null, ...extra };
+}
+
+const proofBlock = block({
+  id: 10,
+  kind: "proof",
+  proof: {
+    uuid: "p1",
+    title: "Banc de test validé",
+    state: "validated",
+    analysis: { why: "Mesures conformes au cahier des charges.", how: "", mine: "" },
+    outcomes: ["AC22.01"],
+    traces: [{ uuid: "t1", title: "Protocole", kind: "text", body: "", url: "", captured_at: past, situation: "SAÉ 3.01", files: [] }],
+  },
+});
+
 function final(extra: Partial<FinalPortfolio> = {}): FinalPortfolio {
   return {
     uuid: "f1",
@@ -37,9 +54,24 @@ function final(extra: Partial<FinalPortfolio> = {}): FinalPortfolio {
     extended_until: null,
     deadline: later,
     is_open: true,
+    template: "guided",
+    templates: "guided",
     parts: [
-      { competence: competence(2), order: 0, text: "", updated_at: "2026-12-12T10:00:00Z" },
-      { competence: competence(4), order: 1, text: "Déjà écrit.", updated_at: "2026-12-12T10:00:00Z" },
+      {
+        id: 1,
+        competence: competence(2),
+        order: 0,
+        outcomes: [
+          { uuid: "o1", code: "AC22.01", text: "Identifier les tests", level: 2, current: "acquired" },
+          { uuid: "o2", code: "AC22.02", text: "Mettre en œuvre un protocole", level: 2, current: "" },
+        ],
+        blocks: [],
+        available_proofs: [
+          { uuid: "p1", title: "Banc de test validé", state: "validated" },
+          { uuid: "p2", title: "Rapport en attente", state: "submitted" },
+        ],
+      },
+      { id: 2, competence: competence(4), order: 1, outcomes: [], blocks: [block({ id: 20, kind: "text", text: "Déjà écrit." })], available_proofs: [] },
     ],
     events: [],
     can_edit: true,
@@ -57,6 +89,7 @@ const request: FinalRequest = {
   competences: [],
   competence_details: [competence(2), competence(4)],
   due_at: past,
+  templates: "choice",
   can_edit: false,
   created_at: "2026-11-01T10:00:00Z",
 };
@@ -76,15 +109,35 @@ function mockApi(me: Me, state: { final?: FinalPortfolio } = {}) {
     if (config.url === "/api/v1/me") return { data: me };
     if (config.url === "/api/v1/finals/" && !post) return { data: state.final ? [state.final] : [] };
     if (config.url === "/api/v1/finals/f1/") return { data: state.final };
-    if (config.url === "/api/v1/finals/f1/save-part/" && state.final) {
-      const { competence: c, text } = config.data as { competence: string; text: string };
-      state.final = { ...state.final, parts: state.final.parts.map((p) => (p.competence.uuid === c ? { ...p, text } : p)) };
+    const action = config.url?.match(/^\/api\/v1\/finals\/f1\/([a-z-]+)\/$/)?.[1];
+    if (post && state.final && action && action !== "submit" && action !== "unlock") {
+      const data = (config.data ?? {}) as Record<string, unknown>;
+      const edit = (fn: (p: FinalPart) => readonly FinalBlock[]) => {
+        state.final = { ...state.final!, parts: state.final!.parts.map((p) => ({ ...p, blocks: fn(p) })) };
+      };
+      const mine = (p: FinalPart) => p.id === data.part;
+      if (action === "set-template") state.final = { ...state.final, template: data.template as FinalPortfolio["template"] };
+      if (action === "add-block")
+        edit((p) => (mine(p) ? [...p.blocks, data.kind === "proof" ? { ...proofBlock, id: 99 } : block({ id: 99, kind: data.kind as FinalBlock["kind"], text: String(data.text ?? "") })] : p.blocks));
+      if (action === "set-criterion")
+        edit((p) => (mine(p) ? [...p.blocks.filter((b) => b.criterion !== data.criterion), block({ id: 98, kind: "criterion", criterion: data.criterion as FinalBlock["criterion"], text: String(data.text) })] : p.blocks));
+      if (action === "remove-block") edit((p) => p.blocks.filter((b) => b.id !== data.block));
+      if (action === "update-block") edit((p) => p.blocks.map((b) => (b.id === data.block ? { ...b, text: String(data.text) } : b)));
+      if (action === "move-block")
+        edit((p) => {
+          const moving = p.blocks.find((b) => b.id === data.block);
+          if (!moving) return p.blocks;
+          const rest = p.blocks.filter((b) => b !== moving);
+          rest.splice(data.position as number, 0, moving);
+          return rest;
+        });
       return { data: state.final };
     }
     if (config.url === "/api/v1/finals/f1/submit/" && state.final) {
       state.final = { ...state.final, state: "submitted", submitted_at: "2026-12-12T15:00:00Z", can_edit: false };
       return { data: state.final };
     }
+    if (config.url === "/api/v1/traces/") return { data: { count: 1, next: null, previous: null, results: [{ uuid: "t1", title: "Protocole" }] } };
     if (config.url === "/api/v1/final-requests/" && !post) return { data: [request] };
     if (config.url === "/api/v1/final-requests/r1/roster/") return { data: roster };
     if (config.url === "/api/v1/final-requests/targets/") return { data: me === director ? targets : [] };
@@ -108,12 +161,35 @@ describe("PAÉ final", () => {
     const doc = await screen.findByRole("article", { name: "PAÉ final" });
     expect(within(doc).getByText("Une page par compétence.")).toBeInTheDocument();
     expect(within(doc).getByText(/À remettre avant le/)).toBeInTheDocument();
-    expect(within(doc).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Consignes", "Compétence 2 : C2", "Compétence 4 : C4"]);
+    expect(within(doc).getByText("Document guidé")).toBeInTheDocument();
 
-    await user.type(within(doc).getByLabelText("Texte de la partie Compétence 2 : C2"), "Ma démarche.");
-    await user.click(within(doc).getAllByRole("button", { name: "Enregistrer la partie" })[0] as HTMLElement);
-    expect(posted(calls, "/api/v1/finals/f1/save-part/")).toEqual({ competence: "c2", text: "Ma démarche." });
-    expect(await within(doc).findByText("Partie enregistrée")).toBeInTheDocument();
+    // Trame guidée : les AC avec leur état, les preuves, la synthèse selon les 5 critères.
+    const acs = within(doc).getByRole("region", { name: "Apprentissages critiques, Compétence 2 : C2" });
+    expect(within(acs).getByText(/Identifier les tests/).closest("li")).toHaveTextContent("(Acquis)");
+    expect(within(acs).getByText(/Mettre en œuvre/).closest("li")).toHaveTextContent("(pas encore évalué)");
+
+    const proofs = within(doc).getByRole("region", { name: "Preuves, Compétence 2 : C2" });
+    expect(within(proofs).getByRole("option", { name: "Rapport en attente (soumise : pas encore validée)" })).toBeDisabled();
+    await user.selectOptions(within(proofs).getByLabelText("Preuve à insérer"), "p1");
+    await user.click(within(proofs).getByRole("button", { name: "Insérer la preuve" }));
+    expect(posted(calls, "/api/v1/finals/f1/add-block/")).toEqual({ part: 1, kind: "proof", proof: "p1" });
+    expect(await within(proofs).findByText("Mesures conformes au cahier des charges.")).toBeInTheDocument();
+    expect(within(proofs).getByText("Traces : Protocole (SAÉ 3.01)")).toBeInTheDocument();
+
+    const synthesis = within(doc).getByRole("region", { name: "Synthèse selon les 5 critères, Compétence 2 : C2" });
+    expect(within(synthesis).getAllByRole("textbox")).toHaveLength(5);
+    await user.type(within(synthesis).getByLabelText("Résultat"), "Ma démarche.");
+    await user.click(within(synthesis).getByRole("button", { name: "Enregistrer : Résultat" }));
+    expect(posted(calls, "/api/v1/finals/f1/set-criterion/")).toEqual({ part: 1, criterion: "result", text: "Ma démarche." });
+    expect(await within(synthesis).findByText("Enregistré")).toBeInTheDocument();
+
+    // Compléments : un texte en fin de partie.
+    const extras = within(doc).getByRole("region", { name: "Compléments, Compétence 2 : C2" });
+    await user.click(within(extras).getByRole("button", { name: "Texte" }));
+    await user.type(within(extras).getByLabelText("Texte"), "Un mot de plus.");
+    await user.click(within(extras).getByRole("button", { name: "Ajouter" }));
+    expect(calls.filter((c) => c.url === "/api/v1/finals/f1/add-block/").at(-1)?.data).toEqual({ part: 1, kind: "text", text: "Un mot de plus." });
+    expect(await within(extras).findByText("Un mot de plus.")).toBeInTheDocument();
 
     // Remise en deux temps.
     await user.click(within(doc).getByRole("button", { name: "Remettre mon PAÉ final" }));
@@ -123,6 +199,94 @@ describe("PAÉ final", () => {
     expect(await within(doc).findByText(/^Remis le 12\/12\/2026/)).toBeInTheDocument();
     expect(within(doc).queryByRole("textbox")).not.toBeInTheDocument();
     expect(within(doc).getByText("Ma démarche.")).toBeInTheDocument();
+    expect(within(doc).queryByRole("button", { name: /Retirer/ })).not.toBeInTheDocument();
+  });
+
+  it("test_trame_libre_au_choix", async () => {
+    const user = userEvent.setup();
+    const base = final({ templates: "choice" });
+    const blocks = [
+      block({ id: 1, kind: "heading", text: "Ma station" }),
+      block({ id: 2, kind: "quote", text: "Mesurer, c'est savoir." }),
+      block({ id: 3, kind: "image", caption: "La carte", image: { sha256: "a".repeat(64), width: 40, height: 40 } }),
+      block({ id: 4, kind: "criterion", criterion: "critical", text: "Trop lent." }),
+    ];
+    const calls = mockApi(student, { final: { ...base, parts: [{ ...base.parts[0]!, blocks }] } });
+    renderAt("/pae-final");
+    const doc = await screen.findByRole("article", { name: "PAÉ final" });
+    await user.click(within(doc).getByRole("radio", { name: "Document libre" }));
+    expect(posted(calls, "/api/v1/finals/f1/set-template/")).toEqual({ template: "free" });
+    expect(await within(doc).findByRole("button", { name: "Monter la citation Mesurer, c'est savoir." })).toBeInTheDocument();
+    expect(within(doc).getByRole("img", { name: "La carte" })).toHaveAttribute("src", `/api/v1/files/${"a".repeat(64)}/thumb/1024`);
+    expect(within(doc).getByRole("heading", { name: "Retour critique" })).toBeInTheDocument();
+
+    await user.click(within(doc).getByRole("button", { name: "Descendre le titre Ma station" }));
+    expect(posted(calls, "/api/v1/finals/f1/move-block/")).toEqual({ block: 1, position: 1 });
+    await user.click(await within(doc).findByRole("button", { name: "Modifier le titre Ma station" }));
+    const input = within(doc).getByLabelText("Texte du bloc");
+    await user.clear(input);
+    await user.type(input, "Ma station météo");
+    await user.click(within(doc).getByRole("button", { name: "Enregistrer" }));
+    expect(posted(calls, "/api/v1/finals/f1/update-block/")).toEqual({ block: 1, text: "Ma station météo" });
+    await user.click(await within(doc).findByRole("button", { name: "Modifier l'image La carte" }));
+    await user.click(within(doc).getByRole("button", { name: "Annuler" }));
+    await user.click(within(doc).getByRole("button", { name: "Retirer la citation Mesurer, c'est savoir." }));
+    expect(posted(calls, "/api/v1/finals/f1/remove-block/")).toEqual({ block: 2 });
+
+    // Ajouter une image, puis une réponse à un critère pas encore traité.
+    const bar = within(doc).getByRole("group", { name: "Ajouter un bloc à la compétence 2" });
+    await user.click(within(bar).getByRole("button", { name: "Image" }));
+    const file = new File(["png"], "carte.png", { type: "image/png" });
+    await user.upload(within(doc).getByLabelText("Image (JPEG, PNG, WebP)"), file);
+    await user.type(within(doc).getByLabelText("Légende (facultative)"), "Vue de dessus");
+    await user.click(within(doc).getByRole("button", { name: "Insérer l'image" }));
+    const form = posted(calls, "/api/v1/finals/f1/add-image/") as FormData;
+    expect([form.get("part"), (form.get("file") as File).name, form.get("caption")]).toEqual(["1", "carte.png", "Vue de dessus"]);
+
+    await user.click(within(bar).getByRole("button", { name: "Critère" }));
+    const criterion = within(doc).getByLabelText("Critère");
+    expect(within(criterion).queryByRole("option", { name: "Retour critique" })).not.toBeInTheDocument();
+    await user.selectOptions(criterion, "adaptation");
+    await user.type(within(doc).getByLabelText("Réponse"), "J'ai changé de capteur.");
+    await user.click(within(doc).getByRole("button", { name: "Ajouter" }));
+    expect(posted(calls, "/api/v1/finals/f1/set-criterion/")).toEqual({ part: 1, criterion: "adaptation", text: "J'ai changé de capteur." });
+
+    // Trace de la bibliothèque.
+    await user.click(within(bar).getByRole("button", { name: "Trace" }));
+    await user.selectOptions(await within(doc).findByLabelText("Trace de votre bibliothèque"), "t1");
+    await user.click(within(doc).getByRole("button", { name: "Insérer la trace" }));
+    expect(calls.filter((c) => c.url === "/api/v1/finals/f1/add-block/").at(-1)?.data).toEqual({ part: 1, kind: "trace", trace: "t1" });
+  });
+
+  it("test_lecture_par_l_equipe", async () => {
+    const trace = block({
+      id: 5,
+      kind: "trace",
+      caption: "Mon premier essai",
+      trace: {
+        uuid: "t1",
+        title: "Oscillogramme",
+        kind: "photo",
+        body: "Signal propre.",
+        url: "https://example.org/mesure",
+        captured_at: past,
+        situation: "SAÉ 3.01",
+        files: [{ id: 1, sha256: "b".repeat(64), mime: "image/png", size: 10, width: 40, height: 40, caption: "" }],
+      },
+    });
+    const part = { ...final().parts[0]!, available_proofs: [], blocks: [proofBlock, trace, block({ id: 6, kind: "criterion", criterion: "result", text: "Ça mesure." }), block({ id: 7, kind: "trace", trace: null })] };
+    mockApi(referent, { final: final({ state: "submitted", submitted_at: past, can_edit: false, parts: [part, { ...final().parts[1]!, blocks: [] }] }) });
+    renderAt("/pae-final/f1");
+    const doc = await screen.findByRole("article", { name: "PAÉ final de Chloé Martin" });
+    expect(within(doc).getByText("Signal propre.")).toBeInTheDocument();
+    expect(within(doc).getByRole("img", { name: "Image de la trace Oscillogramme" })).toBeInTheDocument();
+    expect(within(doc).getByRole("link", { name: "https://example.org/mesure" })).toBeInTheDocument();
+    expect(within(doc).getByText("Mon premier essai")).toBeInTheDocument();
+    expect(within(doc).getByText("Trace supprimée depuis.")).toBeInTheDocument();
+    expect(within(doc).getByText("Ça mesure.")).toBeInTheDocument();
+    expect(within(doc).getByText("Synthèse pas encore rédigée.")).toBeInTheDocument();
+    expect(within(doc).getByText("Aucune preuve insérée.")).toBeInTheDocument();
+    expect(within(doc).queryByRole("textbox")).not.toBeInTheDocument();
   });
 
   it("test_echeance_passee_et_aucune_demande", async () => {
@@ -137,7 +301,7 @@ describe("PAÉ final", () => {
     renderAt("/pae-final");
     expect(await screen.findByText(/Demandez à votre référent PAÉ de débloquer/)).toBeInTheDocument();
     expect(screen.getByText(/, par Hélène Mercier : Arrêt maladie$/)).toBeInTheDocument();
-    expect(screen.getByText("Partie pas encore rédigée.")).toBeInTheDocument();
+    expect(screen.getAllByText("Synthèse pas encore rédigée.")).toHaveLength(2);
     vi.restoreAllMocks();
 
     mockApi(student);
@@ -150,7 +314,7 @@ describe("PAÉ final", () => {
     const calls = mockApi(referent, { final: final({ state: "submitted", submitted_at: past, can_edit: false, can_unlock: true }) });
     renderAt("/pae-final");
     const card = await screen.findByRole("article", { name: "PAÉ final, GEII S3 2026-2027" });
-    expect(within(card).getByText(`Échéance le ${formatDeadline(past)}. Compétences demandées : 2. C2, 4. C4.`)).toBeInTheDocument();
+    expect(within(card).getByText(`Échéance le ${formatDeadline(past)}. Compétences demandées : 2. C2, 4. C4. Au choix de l'étudiant.`)).toBeInTheDocument();
     expect(await within(card).findByText("1 remis sur 2, 1 en retard.")).toBeInTheDocument();
     expect(within(card).getByText("en retard").closest("tr")).toHaveTextContent("Hugo Petit");
     expect(within(card).getByRole("link", { name: "Chloé Martin" })).toHaveAttribute("href", "/pae-final/f1");
@@ -193,6 +357,7 @@ describe("PAÉ final", () => {
     await user.click(within(form).getByRole("checkbox", { name: "3. C3" }));
     await user.type(within(form).getByLabelText("Échéance (23 h 59)"), "2027-06-05");
     await user.type(within(form).getByLabelText("Consignes (facultatives)"), "BUT2 : trois compétences sur quatre.");
+    await user.selectOptions(within(form).getByLabelText("Trame du document"), "choice");
     await user.click(within(form).getByRole("button", { name: "Demander le PAÉ final" }));
     expect(posted(calls, "/api/v1/final-requests/")).toEqual({
       semester: "sem3",
@@ -200,6 +365,7 @@ describe("PAÉ final", () => {
       due_at: new Date("2027-06-05T23:59:00").toISOString(),
       title: "PAÉ final",
       instructions: "BUT2 : trois compétences sur quatre.",
+      templates: "choice",
     });
   });
 });

@@ -5,11 +5,19 @@
  * API de Praxeo : démarche PAÉ et approche par compétences.
  * OpenAPI spec version: 0.1.0
  */
+import type { AvailableProof } from './availableProof';
+import type { FinalBlock } from './finalBlock';
 import type { FinalCompetence } from './finalCompetence';
+import type { PartOutcome } from './partOutcome';
 
+/**
+ * Une partie : sa compétence, ses AC (niveau ouvert), ses blocs ; pour l'étudiant, ses preuves à insérer.
+ */
 export interface FinalPart {
+  readonly id: number;
   readonly competence: FinalCompetence;
   readonly order: number;
-  readonly text: string;
-  readonly updated_at: string;
+  readonly outcomes: readonly PartOutcome[];
+  readonly blocks: readonly FinalBlock[];
+  readonly available_proofs: readonly AvailableProof[];
 }

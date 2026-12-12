@@ -98,18 +98,20 @@ def test_l_etudiant_redige_et_remet_son_pae_final(client, promo, setup):
 
     url = f"{FINALS}{final['uuid']}/"
     assert post(client, f"{url}submit/").status_code == 400  # rien de rédigé
-    saved = post(client, f"{url}save-part/", {"competence": str(comps[1].pk), "text": "Ma démarche en C2."})
+    assert final["template"] == final["templates"] == "guided"
+    part = final["parts"][0]["id"]
+    saved = post(client, f"{url}set-criterion/", {"part": part, "criterion": "approach", "text": "Ma démarche en C2."})
     assert saved.status_code == 200, saved.content
-    assert saved.json()["parts"][0]["text"] == "Ma démarche en C2."
-    missing = post(client, f"{url}save-part/", {"competence": str(comps[0].pk), "text": "?"})
-    assert "pas demandée" in missing.json()["competence"][0]
+    assert saved.json()["parts"][0]["blocks"][0]["text"] == "Ma démarche en C2."
 
     submitted = post(client, f"{url}submit/")
     assert submitted.status_code == 200
     assert (submitted.json()["state"], submitted.json()["can_edit"]) == ("submitted", False)
     event = FinalEvent.objects.get(kind=FinalEvent.Kind.SUBMITTED)
-    assert event.snapshot["parts"][0] == {"competence": "C2", "number": 2, "text": "Ma démarche en C2."}
-    frozen = post(client, f"{url}save-part/", {"competence": str(comps[1].pk), "text": "Après coup"})
+    assert event.snapshot["template"] == "guided"
+    assert event.snapshot["parts"][0]["competence"]["short_name"] == "C2"
+    assert event.snapshot["parts"][0]["blocks"][0]["criterion"] == "approach"
+    frozen = post(client, f"{url}set-criterion/", {"part": part, "criterion": "approach", "text": "Après coup"})
     assert "remis" in frozen.json()[0]
 
     # Un autre étudiant ne voit pas ce PAÉ final ; le filtre par demande fonctionne.
@@ -130,7 +132,8 @@ def test_le_referent_debloque_un_etudiant_en_retard(client, promo, setup):
     final = client.get(FINALS).json()[0]
     assert (final["is_open"], final["can_edit"]) == (False, False)
     url = f"{FINALS}{final['uuid']}/"
-    closed = post(client, f"{url}save-part/", {"competence": str(comps[0].pk), "text": "Trop tard"})
+    part = final["parts"][0]["id"]
+    closed = post(client, f"{url}add-block/", {"part": part, "kind": "text", "text": "Trop tard"})
     assert "débloquer" in closed.json()[0]
     assert post(client, f"{url}unlock/", {"until": (timezone.now() + timedelta(days=3)).isoformat()}).status_code == 403
 
@@ -159,7 +162,7 @@ def test_le_referent_debloque_un_etudiant_en_retard(client, promo, setup):
     assert client.get(f"{REQUESTS}{request.pk}/roster/").json() != []  # le directeur suit tout le département
 
     client.force_login(chloe)
-    assert post(client, f"{url}save-part/", {"competence": str(comps[0].pk), "text": "Rattrapé"}).status_code == 200
+    assert post(client, f"{url}add-block/", {"part": part, "kind": "text", "text": "Rattrapé"}).status_code == 200
     assert post(client, f"{url}submit/").status_code == 200
 
     # Un PAÉ remis peut être rouvert par un déblocage.

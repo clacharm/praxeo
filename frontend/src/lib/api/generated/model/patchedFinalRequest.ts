@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { FinalCompetence } from './finalCompetence';
+import type { TemplatesEnum } from './templatesEnum';
 
 export interface PatchedFinalRequest {
   readonly uuid?: string;
@@ -18,6 +19,7 @@ export interface PatchedFinalRequest {
   competences?: string[];
   readonly competence_details?: readonly FinalCompetence[];
   due_at?: string;
+  templates?: TemplatesEnum;
   readonly can_edit?: boolean;
   readonly created_at?: string;
 }

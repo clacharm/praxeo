@@ -1,69 +1,34 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 
-import { v1FinalsSavePartCreate, v1FinalsSubmitCreate, v1FinalsUnlockCreate } from "../../lib/api/generated/endpoints/v1/v1";
-import type { FinalPart, FinalPortfolio } from "../../lib/api/generated/model";
-import { STATE_LABELS, formatDeadline } from "../../lib/finals";
+import { v1FinalsSetTemplateCreate, v1FinalsSubmitCreate, v1FinalsUnlockCreate } from "../../lib/api/generated/endpoints/v1/v1";
+import type { FinalPortfolio, TemplateEnum } from "../../lib/api/generated/model";
+import { STATE_LABELS, TEMPLATE_LABELS, formatDeadline } from "../../lib/finals";
 import { apiErrorMessages } from "../../lib/situations";
 import { BUTTON_PRIMARY, BUTTON_SECONDARY } from "../../lib/ui";
+import { FinalPartView } from "./FinalPartView";
 import { UnlockForm } from "./UnlockForm";
+import { useFinalAction } from "./useFinalAction";
 
 const fullName = (u: { first_name: string; last_name: string }) => `${u.first_name} ${u.last_name}`;
 
-/** Une partie du document : la compétence, et le texte de l'étudiant. */
-function Part({ final, part, editable }: { final: string; part: FinalPart; editable: boolean }) {
+/** Choix de la trame, quand la demande le laisse à l'étudiant : rien n'est perdu en changeant. */
+function TemplateSwitch({ final }: { final: FinalPortfolio }) {
   const id = useId();
-  const queryClient = useQueryClient();
-  const [text, setText] = useState(part.text);
-  const save = useMutation({
-    mutationFn: () => v1FinalsSavePartCreate(final, { competence: part.competence.uuid, text }),
-    onSuccess: () => queryClient.invalidateQueries(),
-  });
-  const heading = `Compétence ${part.competence.number} : ${part.competence.short_name}`;
+  const change = useFinalAction((template: TemplateEnum) => v1FinalsSetTemplateCreate(final.uuid, { template }));
   return (
-    <section aria-labelledby={`${id}-titre`} className="space-y-2 border-t border-trait pt-4">
-      <h3 id={`${id}-titre`} className="font-display text-lg font-semibold">
-        {heading}
-      </h3>
-      <p className="text-sm text-slate-600">{part.competence.name}</p>
-      {editable ? (
-        <form
-          className="space-y-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            save.mutate();
-          }}
-        >
-          <label htmlFor={`${id}-texte`} className="sr-only">
-            Texte de la partie {heading}
+    <fieldset className="space-y-1">
+      <legend className="text-sm font-semibold">Trame du document</legend>
+      <div className="flex flex-wrap gap-4">
+        {(["guided", "free"] as const).map((t) => (
+          <label key={t} className="flex items-center gap-1.5">
+            <input type="radio" name={`${id}-trame`} checked={final.template === t} disabled={change.isPending} onChange={() => change.mutate(t)} />
+            {TEMPLATE_LABELS[t]}
           </label>
-          <textarea
-            id={`${id}-texte`}
-            rows={8}
-            className="w-full rounded-md border border-trait bg-white px-3 py-2 focus:border-vernis"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-          />
-          {save.isError && (
-            <p role="alert" className="text-red-800">
-              {apiErrorMessages(save.error).join(" ")}
-            </p>
-          )}
-          <div className="flex items-center gap-3">
-            <button type="submit" disabled={save.isPending || text === part.text} className={BUTTON_SECONDARY}>
-              Enregistrer la partie
-            </button>
-            {save.isSuccess && text === part.text && (
-              <span role="status" className="text-sm text-vernis">
-                Partie enregistrée
-              </span>
-            )}
-          </div>
-        </form>
-      ) : (
-        <p className="whitespace-pre-line">{part.text || <span className="text-slate-500">Partie pas encore rédigée.</span>}</p>
-      )}
-    </section>
+        ))}
+      </div>
+      <p className="text-sm text-slate-600">Changer de trame ne perd rien : le contenu est le même, seule la mise en forme change.</p>
+    </fieldset>
   );
 }
 
@@ -84,7 +49,7 @@ function Submit({ final }: { final: FinalPortfolio }) {
       )}
       {confirming ? (
         <div className="space-y-2 rounded-md border border-vernis bg-vernis-soft p-3">
-          <p>Une fois remis, votre PAÉ final ne se modifie plus. Enregistrez d'abord chaque partie.</p>
+          <p>Une fois remis, votre PAÉ final ne se modifie plus. Enregistrez d'abord vos réponses en cours.</p>
           <div className="flex gap-2">
             <button type="button" className={BUTTON_PRIMARY} disabled={submit.isPending} onClick={() => submit.mutate()}>
               Confirmer la remise
@@ -145,8 +110,13 @@ export function FinalDocument({ final, showStudent = false }: { final: FinalPort
           <p className="whitespace-pre-line text-sm">{final.request.instructions}</p>
         </div>
       )}
+      {final.can_edit && final.templates === "choice" ? (
+        <TemplateSwitch final={final} />
+      ) : (
+        <p className="text-sm text-slate-600">{TEMPLATE_LABELS[final.template]}</p>
+      )}
       {final.parts.map((part) => (
-        <Part key={`${part.competence.uuid}-${final.can_edit}`} final={final.uuid} part={part} editable={final.can_edit} />
+        <FinalPartView key={part.id} final={final.uuid} part={part} template={final.template} editable={final.can_edit} />
       ))}
       {final.can_edit && <Submit final={final} />}
       {final.can_unlock &&

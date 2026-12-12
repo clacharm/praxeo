@@ -129,6 +129,7 @@ SPECTACULAR_SETTINGS = {
     "ENUM_NAME_OVERRIDES": {
         "ProgrammeStatusEnum": "apps.referentials.models.Programme.Status",
         "TaskStatusEnum": "apps.logbook.models.Task.Status",
+        "FinalCriterionEnum": "apps.finals.models.FinalBlock.Criterion",
         "EnrollmentStatusEnum": "apps.organization.models.Enrollment.Status",
         "GroupKindEnum": "apps.organization.models.Group.Kind",
         "SituationKindEnum": "apps.situations.models.Situation.Kind",
